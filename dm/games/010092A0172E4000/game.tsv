@@ -34,7 +34,7 @@ fps_target	60
 # p50 was 8.33-8.40 ms (120 fps) in the steady stretches, GPU p50 5.1-6.3 ms, and the run averaged 87.7 fps over 816 s (the dips are shader learning and thermal).
 present_interval	display
 fps_limit	60
-fps_modes	30,60,90,120
+fps_modes	20,30,40,45,60,90,120
 fps_limit_max	120
 # The selected frame limit written into Unreal's t.MaxFPS (FPS_F32 at the value the console variable's +0x10 points to, the game thread's copy then the render
 # thread's, as SpongeBob SquarePants' reviewed row does): the host's own Unreal rows take 15 to 60 only, so 90 and 120 need this row. t.MaxFPS at 0xacf9120 in this
