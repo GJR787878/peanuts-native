@@ -3,6 +3,7 @@ package dev.peanuts.display;
 import android.app.Activity;
 import android.content.Context;
 import android.view.Display;
+import android.view.Surface;
 import android.view.WindowManager;
 
 /**
@@ -12,12 +13,30 @@ import android.view.WindowManager;
  */
 public final class RunningDisplayMode {
     public void update(Activity activity, String status, int frameGenerationEnabled) {
-        update(activity, status, frameGenerationEnabled, 0, 0);
+        update(activity, status, frameGenerationEnabled, 0);
+    }
+
+    /** savedCap: the cap the player picked for the game (Prefs), for the first seconds of a run where the host has not answered yet */
+    public void update(Activity activity, String status, int frameGenerationEnabled, int savedCap) {
+        update(activity, status, frameGenerationEnabled, savedCap, null, 0, 1);
     }
 
     /** target / mult: frame generation's target rate (0: a fixed multiplier) and multiplier, the rate the window shows then (RunningDisplayPolicy.shownRate) */
     public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult) {
+        update(activity, status, frameGenerationEnabled, 0, null, target, mult);
+    }
+
+    /**
+     * surface: the game's own surface, voted on with Surface.setFrameRate (see vote). The platform may move the display mode under us: applied, the request is
+     * checked again on every tick and asked again when the panel is elsewhere.
+     */
+    public void update(Activity activity, String status, int frameGenerationEnabled, int savedCap, Surface surface, int fgTarget, int fgMult) {
         Display display = activity.getDisplay();
+        int eff = RunningDisplayPolicy.effectiveCap(status);
+        int cap = eff > 0 ? eff : savedCap;
+        int rate = RunningDisplayPolicy.contentRate(status);
+        if (rate <= 0) rate = savedCap;
+        int shown = RunningDisplayPolicy.shownRate(rate, frameGenerationEnabled, fgMult, fgTarget);
         int selected = 0;
         if (display != null) {
             Display.Mode current = display.getMode();
@@ -27,18 +46,31 @@ public final class RunningDisplayMode {
                 Display.Mode mode = supported[i];
                 modes[i] = new RunningDisplayPolicy.Mode(mode.getModeId(), mode.getPhysicalWidth(), mode.getPhysicalHeight(), mode.getRefreshRate());
             }
-            int cap = RunningDisplayPolicy.effectiveCap(status);
             selected = RunningDisplayPolicy.mode(cap, frameGenerationEnabled, current.getPhysicalWidth(), current.getPhysicalHeight(), modes);
             if (selected == 0 && !dev.peanuts.Screens.onTv(activity)) {   // a TV keeps its own rule: its mode switches are slow and each is a moment of black
                 if (frameGenerationEnabled != 0)
-                    selected = RunningDisplayPolicy.framegenMode(RunningDisplayPolicy.shownRate(RunningDisplayPolicy.contentRate(status), frameGenerationEnabled, mult, target),
-                            activity.getWindow().getAttributes().preferredDisplayModeId, current.getPhysicalWidth(), current.getPhysicalHeight(), current.getRefreshRate(), modes);
+                    selected = RunningDisplayPolicy.framegenMode(shown, activity.getWindow().getAttributes().preferredDisplayModeId,
+                            current.getPhysicalWidth(), current.getPhysicalHeight(), current.getRefreshRate(), modes);
                 else
-                    selected = even(RunningDisplayPolicy.contentRate(status), frameGenerationEnabled, current, activity.getWindow().getAttributes().preferredDisplayModeId, modes);
+                    selected = even(rate, frameGenerationEnabled, current, activity.getWindow().getAttributes().preferredDisplayModeId, modes);
             }
             if (selected == 0 && frameGenerationEnabled == 0) selected = tv(activity, display, modes);
+            if (selected != lastRequested) {
+                lastRequested = selected;
+                tell("display: frame cap " + cap + ", rate " + rate + ", frame generation " + frameGenerationEnabled
+                        + " (target " + fgTarget + ", " + fgMult + "x), modes " + modeList(display) + ", requested mode " + selected);
+            }
+            vote(surface, shown);
         }
         apply(activity, selected);
+        // PEANUTS: the panel obeyed, then left (OPPO's picker took the window to 90 Hz in cutscenes and kept it there while the request stayed 144): ask again, and
+        // name the mode it went to in the log, so a mismatch that no request fixes is told apart from one that a request does
+        int on = display == null ? 0 : display.getMode().getModeId();
+        if (on != 0 && selected != 0 && on != selected && on != lastSeen) {
+            lastSeen = on;   // one request per drift: setAttributes lays the window out again
+            reapply(activity, selected);
+            tell("display: the panel went to mode " + on + " (" + Math.round(display.getMode().getRefreshRate()) + " Hz), requested " + selected + " again");
+        } else if (on != 0) lastSeen = on;
     }
 
     /** Below this rate (0: none) the even mode is looked for: the rate of an even mode the display did not take within WAIT updates of the request */
@@ -46,6 +78,7 @@ public final class RunningDisplayMode {
     private int waited, rate, sinceCeiling, retryAfter = RETRY;
     private static final int WAIT = 4;   // updates (500 ms each, GameActivity.fpsTick): a mode switch takes well under a second
     private static final int RETRY = 60, RETRY_MAX = 480;   // updates: a ceiling is dropped after 30 s, then after twice as long each time, at most 4 minutes
+    private int lastRequested = -1, lastSeen = -1;
 
     /**
      * The even mode for the game's rate (RunningDisplayPolicy.evenMode). A request the display has not followed after WAIT updates (a user's peak refresh rate below it
@@ -68,9 +101,37 @@ public final class RunningDisplayMode {
         return lower;
     }
 
+    /**
+     * The app's own frame rate for SurfaceFlinger (API 31): without it Android's picker is free to run the window in a slower mode it calls a seamless fit, which is
+     * the 90 Hz the cutscenes got. CHANGE_FRAME_RATE_ALWAYS so a 120 vote holds on a 144 Hz panel (the compositor then runs the window at 120).
+     */
+    private static void vote(Surface surface, int cap) {
+        if (surface == null || !surface.isValid() || cap <= 0) return;
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        try {
+            surface.setFrameRate(cap, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT, Surface.CHANGE_FRAME_RATE_ALWAYS);
+        } catch (RuntimeException e) {
+            // the surface went, or a driver refuses the rate: the mode request stands on its own
+        }
+    }
+
+    private static void tell(String line) {
+        try { dev.nxnative.android.HostLog.tell(line); } catch (RuntimeException | Error e) { /* no host loaded */ }
+    }
+
+    private static String modeList(Display display) {
+        StringBuilder b = new StringBuilder();
+        for (Display.Mode m : display.getSupportedModes()) {
+            if (b.length() > 0) b.append(',');
+            b.append(m.getModeId()).append(':').append(Math.round(m.getRefreshRate())).append("Hz@").append(m.getPhysicalWidth()).append('x').append(m.getPhysicalHeight());
+        }
+        return display.getMode().getModeId() + ":" + Math.round(display.getMode().getRefreshRate()) + "Hz of [" + b + "]";
+    }
+
     /** Released while the game is paused or in the background; on a TV the 60 Hz request stays, so the TV does not switch its mode back and forth (each switch is a moment of black) */
     public void clear(Activity activity) {
         ceiling = 0; waited = 0; rate = 0; sinceCeiling = 0; retryAfter = RETRY;   // the next start asks the fastest even mode again
+        lastRequested = -1; lastSeen = -1;
         Display display = activity.getDisplay();
         apply(activity, display == null || activity.isFinishing() ? 0 : tv(activity, display, null));
     }
@@ -99,5 +160,13 @@ public final class RunningDisplayMode {
         if (attributes.preferredDisplayModeId == mode) return;
         attributes.preferredDisplayModeId = mode;
         activity.getWindow().setAttributes(attributes);
+    }
+
+    /** Asks again with the attribute itself (the guard in apply skips a request whose value did not change) */
+    private static void reapply(Activity activity, int mode) {
+        WindowManager.LayoutParams attributes = activity.getWindow().getAttributes();
+        attributes.preferredDisplayModeId = 0;
+        activity.getWindow().setAttributes(attributes);
+        apply(activity, mode);
     }
 }

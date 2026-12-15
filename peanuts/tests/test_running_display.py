@@ -26,6 +26,15 @@ public class Activity extends android.content.Context {
 }''',
             'dev/peanuts/Screens.java': '''package dev.peanuts;
 public class Screens {public static boolean tv; public static boolean onTv(android.app.Activity a){return tv;}}''',
+            'dev/nxnative/android/HostLog.java': 'package dev.nxnative.android; public class HostLog {public static void tell(String line){}}',
+            'android/os/Build.java': 'package android.os; public class Build {public static class VERSION {public static int SDK_INT=34;}}',
+            'android/view/Surface.java': '''package android.view;
+public class Surface {
+    public static final int FRAME_RATE_COMPATIBILITY_DEFAULT=0, CHANGE_FRAME_RATE_ALWAYS=2;
+    public boolean valid; public float voted;
+    public boolean isValid(){return valid;}
+    public void setFrameRate(float fps,int compatibility,int change){voted=fps;}
+}''',
             'android/view/WindowManager.java': '''package android.view;
 public class WindowManager {public static class LayoutParams {public int preferredDisplayModeId;}}''',
             'android/view/Window.java': '''package android.view;
@@ -121,12 +130,21 @@ public class DisplayTest {
         expect(RunningDisplayPolicy.evenMode(120,0,1920,1080,60,3,0,even),1); expect(RunningDisplayPolicy.evenMode(120,0,1920,1080,120,1,0,even),1);
         expect(RunningDisplayPolicy.evenMode(90,0,1920,1080,60,3,0,even),1); expect(RunningDisplayPolicy.evenMode(90,0,1920,1080,120,1,0,even),1);
         expect(RunningDisplayPolicy.evenMode(120,1,1920,1080,60,0,0,even),0); expect(RunningDisplayPolicy.evenMode(120,0,1920,1080,60,0,120,even),0);
+        // a panel whose only 90 Hz mode is another resolution (OPPO OPD2409) still gets the 90/120 frame generation rate
+        Mode[] cross={new Mode(9,3392,2400,60),new Mode(10,2035,1440,90),new Mode(11,2035,1440,120)};
+        expect(RunningDisplayPolicy.framegenMode(90,0,3392,2400,60,cross),10);
+        expect(RunningDisplayPolicy.framegenMode(120,0,3392,2400,60,cross),11);
         Activity activity=new Activity();
         android.view.Display.Mode high=new android.view.Display.Mode(1,1920,1080,120);
         activity.display=new android.view.Display(high,new android.view.Display.Mode[]{high,new android.view.Display.Mode(4,1920,1080,60)});
         RunningDisplayMode window=new RunningDisplayMode();
+        android.view.Surface gameSurface=new android.view.Surface(); gameSurface.valid=true;
         window.update(activity,"120 0 30 30",0); expect(activity.window.attrs.preferredDisplayModeId,4);
+        window.update(activity,"45 16 60 0",1,0,gameSurface,90,2); expect(Math.round(gameSurface.voted),90); // Surface.setFrameRate vote carries the generated rate
+        window.clear(activity);
         int updates=activity.window.updates;
+        window.update(activity,"120 0 30 30",0); expect(activity.window.attrs.preferredDisplayModeId,4);
+        updates=activity.window.updates;
         window.update(activity,"120 0 30 30",0); expect(activity.window.updates,updates);
         window.update(activity,"120 0 60 60",0); expect(activity.window.attrs.preferredDisplayModeId,4);   // a 60 limit: the 30 rule's 60 Hz suits 60 too, so it stays (no switch)
         window.update(activity,"120 0 30 30",0);
@@ -235,7 +253,7 @@ public class DisplayTest {
         expect(RunningDisplayPolicy.framegenMode(180,0,1920,1080,60,panel),0);   // nothing on this panel has room for 180: the panel keeps its own mode
         expect(RunningDisplayPolicy.framegenMode(90,0,1920,1080,144,panel),6);   // 144 shows 90 unevenly (1.6 refreshes): 90 itself
         expect(RunningDisplayPolicy.framegenMode(90,0,1920,1080,60,new Mode[]{new Mode(3,1920,1080,60)}),0);   // a 60 Hz panel has no room: none
-        expect(RunningDisplayPolicy.framegenMode(90,0,1920,1080,60,new Mode[]{new Mode(5,1280,720,90)}),0);   // not at another resolution
+        expect(RunningDisplayPolicy.framegenMode(90,0,1920,1080,60,new Mode[]{new Mode(5,1280,720,90)}),5);   // a panel may list its only 90/120 Hz mode at another resolution (OPPO OPD2409)
         expect(RunningDisplayPolicy.framegenMode(0,0,1920,1080,60,panel),0);
         expect(RunningDisplayPolicy.framegenMode(60,0,1920,1080,144,panel),3);   // the exact rate is asked of a 144 Hz panel (120 divides it too, 60 is the rate itself)
         expect(RunningDisplayPolicy.framegenMode(60,0,1920,1080,120,panel),0);   // 120 Hz shows 60 evenly: no switch

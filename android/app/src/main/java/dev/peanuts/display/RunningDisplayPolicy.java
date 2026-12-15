@@ -68,8 +68,11 @@ public final class RunningDisplayPolicy {
         int id = 0; float best = 0;
         for (Mode mode : modes)
             if (mode.width == width && mode.height == height && evenFor(mode.hz, rate) && (maxHz <= 0 || mode.hz < maxHz) && mode.hz > best) { best = mode.hz; id = mode.id; }
+        if (id == 0) for (Mode mode : modes)
+            if (evenFor(mode.hz, rate) && (maxHz <= 0 || mode.hz < maxHz) && (id == 0 || better(modes, mode, id, width, height))) id = mode.id;
         return id;
     }
+
 
     /**
      * On a TV or monitor (Play on the TV, #358): a mode near 60 Hz when the display runs at a rate that is not a whole multiple of 60 (30 or 50 Hz, or 144),
@@ -112,16 +115,64 @@ public final class RunningDisplayPolicy {
     public static int framegenMode(int shown, int requested, int width, int height, float hz, Mode[] modes) {
         if (shown <= 0) return 0;
         if (whole(hz, shown)) return requested;
-        int id = 0; float best = 0;
-        for (Mode mode : modes)
-            if (mode.width == width && mode.height == height && Math.abs(mode.hz - shown) < 0.01f * shown && (id == 0 || mode.hz < best)) { best = mode.hz; id = mode.id; }
-        if (id != 0) return id;
-        for (Mode mode : modes)
-            if (mode.width == width && mode.height == height && mode.hz > 1.01f * shown && whole(mode.hz, shown) && (id == 0 || mode.hz < best)) { best = mode.hz; id = mode.id; }
-        if (id != 0) return id;
-        for (Mode mode : modes)
-            if (mode.width == width && mode.height == height && mode.hz >= 0.99f * shown && (id == 0 || mode.hz < best)) { best = mode.hz; id = mode.id; }
+        int exact = shownMode(modes, shown, width, height, true);
+        if (exact != 0) return exact;
+        int multiple = slowestWhole(modes, shown, width, height, true);
+        if (multiple != 0) return multiple;
+        int least = slowestAtLeast(modes, shown, width, height, true);
+        if (least != 0) return least;
+        // PEANUTS: a panel may list its high-refresh mode at another resolution than the window's 60 Hz default (OPPO OPD2409: 90 Hz at one size, 120 Hz at another).
+        // Reaching the rate matters more than the pixel count then.
+        exact = shownMode(modes, shown, width, height, false);
+        if (exact != 0) return exact;
+        multiple = slowestWhole(modes, shown, width, height, false);
+        if (multiple != 0) return multiple;
+        return slowestAtLeast(modes, shown, width, height, false);
+    }
+
+    private static int shownMode(Mode[] modes, int shown, int width, int height, boolean sameSize) {
+        int id = 0;
+        for (Mode mode : modes) {
+            if (sameSize && (mode.width != width || mode.height != height)) continue;
+            if (Math.abs(mode.hz - shown) < 0.01f * shown && (id == 0 || mode.hz < bestHz(modes, id))) id = mode.id;
+        }
         return id;
+    }
+
+    private static int slowestWhole(Mode[] modes, int shown, int width, int height, boolean sameSize) {
+        int id = 0;
+        for (Mode mode : modes) {
+            if (sameSize && (mode.width != width || mode.height != height)) continue;
+            if (mode.hz > 1.01f * shown && whole(mode.hz, shown) && (id == 0 || better(modes, mode, id, width, height))) id = mode.id;
+        }
+        return id;
+    }
+
+    private static int slowestAtLeast(Mode[] modes, int shown, int width, int height, boolean sameSize) {
+        int id = 0;
+        for (Mode mode : modes) {
+            if (sameSize && (mode.width != width || mode.height != height)) continue;
+            if (mode.hz >= 0.99f * shown && (id == 0 || better(modes, mode, id, width, height))) id = mode.id;
+        }
+        return id;
+    }
+
+    private static float bestHz(Mode[] modes, int id) {
+        for (Mode m : modes) if (m.id == id) return m.hz;
+        return 0;
+    }
+
+    /** Closest shape then closest area then closest rate: a 16:9 swapchain is not stretched into 20:9 */
+    private static boolean better(Mode[] modes, Mode a, int id, int width, int height) {
+        Mode b = null;
+        for (Mode m : modes) if (m.id == id) { b = m; break; }
+        if (b == null) return true;
+        double want = width / (double) height;
+        long sa = Math.round(Math.abs(a.width / (double) a.height - want) * 10000), sb = Math.round(Math.abs(b.width / (double) b.height - want) * 10000);
+        if (sa != sb) return sa < sb;
+        long aa = Math.abs((long) a.width * a.height - (long) width * height), ab = Math.abs((long) b.width * b.height - (long) width * height);
+        if (aa != ab) return aa < ab;
+        return a.hz < b.hz;
     }
 
     /** hz is a whole number of times rate (within 1 %): generated frames keep a whole number of refreshes each, uneven otherwise (evenFor lets any faster mode serve a rate above 60) */
