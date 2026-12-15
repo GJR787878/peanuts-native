@@ -1,5 +1,7 @@
 package dev.peanuts.controllers;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -745,7 +747,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         for (InputDevice s : slots) if (s != null) ds.add(s);
         String[] names = new String[ds.size()];
         for (int i = 0; i < names.length; i++) names[i] = name(ds.get(i));
-        new dev.peanuts.ui.Sheet(this).setTitle("Player 1").setItems(names, (x, w) -> {
+        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Player 1")).setItems(names, (x, w) -> {
             String desc = ds.get(w).getDescriptor();
             ControllersBridge.padFirst(this, desc == null ? "" : desc);   // as the in-game panel's Player 1
             scan(); player = 0; render();
@@ -1146,8 +1148,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         wizardSkip.setVisibility(d == null ? View.GONE : View.VISIBLE);   // the layout step too: its A may be a face button that was skipped
         wizardBack.setVisibility(d == null ? View.GONE : View.VISIBLE);
         if (d == null) {   // it went away: the set-up waits where it was
-            wizardPrompt.setText("The controller went away");
-            wizardNote.setText("Connect it again to go on where you were.");
+            wizardPrompt.setText(Zh.t("The controller went away"));
+            wizardNote.setText(Zh.t("Connect it again to go on where you were."));
             return;
         }
         Map<Integer, String> parts = keys(PadSetup.parts(PadView.kind(PadPrefs.kind(d)), d.getVendorId(), d.getProductId(), wizard.parts()));   // the drawing's own places, then what the set-up found so far

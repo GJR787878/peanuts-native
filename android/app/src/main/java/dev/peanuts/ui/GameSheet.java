@@ -880,7 +880,7 @@ public final class GameSheet {
         }
         long base = LibraryScanner.baseVersion(title);
         labels[ups.size()] = "No update" + "\nThe base game, " + versionWords(base) + stateWord(base);
-        new Sheet(a).setTitle("Update").setSingleChoiceItems(labels, at, (d, w) -> {
+        new Sheet(a).setTitle(Zh.t("Update")).setSingleChoiceItems(labels, at, (d, w) -> {
             d.dismiss();
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.TICK);
             chooseUpdate(w < ups.size() ? ups.get(w) : null, w == 0);
@@ -906,7 +906,7 @@ public final class GameSheet {
         CharSequence[] labels = new CharSequence[all.size()];
         boolean[] in = new boolean[all.size()];
         for (int i = 0; i < in.length; i++) { labels[i] = dlcName(all.get(i), all); in[i] = c.dlc(all.get(i).titleId); }
-        new Sheet(a).setTitle("DLC that goes in").setMultiChoiceItems(labels, in, (d, w, on) -> in[w] = on)
+        new Sheet(a).setTitle(Zh.t("DLC that goes in")).setMultiChoiceItems(labels, in, (d, w, on) -> in[w] = on)
                 .setPositiveButton("Done", (d, w) -> {
                     List<String> out = new ArrayList<>(c.without);   // one not found now stays left out
                     for (int i = 0; i < in.length; i++) { out.remove(all.get(i).titleId.toUpperCase(Locale.ROOT)); if (!in[i]) out.add(all.get(i).titleId); }
@@ -1149,7 +1149,7 @@ public final class GameSheet {
             lp.topMargin = PUi.dp(a, 6);
             col.addView(bar, lp);
         }
-        String said = row.value.getText().toString();
+        String said = Zh.en(row.value.getText().toString());   // PEANUTS: the row shows Chinese, the tests below compare English
         explain(row.view, () -> show(start("space", "storage", warn != null ? "Low disk space" : "Space", "What the build needs: the .nup it imports and the pack it makes, a rough "
                 + "estimate. A warning never stops Build: the build checks the space itself before it imports.", said), keys(yKey(), new String[] {"B", "Back"})));
     }
@@ -1320,10 +1320,10 @@ public final class GameSheet {
         if (t == null || t.base == null || !t.base.canReimport() || lib == null) return;
         if (lib.building(t.titleId)) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Building now: Builds shows how far it is.", Toast.LENGTH_LONG).show(); return; }
         Reimport.Plan p = plan(a, t);
-        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(p.missing).setPositiveButton("OK", null).show(); return; }
+        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle(Zh.t("Import again")).setMessage(p.missing).setPositiveButton("OK", null).show(); return; }
         if (p.lowSpace()) {
             Haptics.play(anchor, Haptics.Word.REJECT);
-            AlertDialog.Builder b = new Sheet(a).setTitle("Not enough free space").setMessage(Reimport.lowSpace(p)).setNegativeButton("Close", null);
+            AlertDialog.Builder b = new Sheet(a).setTitle(Zh.t("Not enough free space")).setMessage(Reimport.lowSpace(p)).setNegativeButton("Close", null);
             if (p.fitsWithoutOld()) b.setNeutralButton("Delete the old file first…", (d, w) -> PUi.confirmDanger(a, "Delete the old game file first?", Reimport.deleteFirst(p, t.name),
                     "Delete and import", () -> startImport(a, lib, t, companion, p, true, anyway, started)));
             b.show();
@@ -1352,7 +1352,7 @@ public final class GameSheet {
     private static void startImport(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Reimport.Plan p, boolean deleteOldFirst, boolean anyway, Runnable started) {
         View anchor = a.getWindow().getDecorView();
         String why = reimport(a, lib, t, companion, p, deleteOldFirst, anyway);
-        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(why).setPositiveButton("OK", null).show(); return; }
+        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle(Zh.t("Import again")).setMessage(why).setPositiveButton("OK", null).show(); return; }
         if (lib.building(t.titleId) || Library.queued(t.titleId) != null) { Haptics.play(anchor, Haptics.Word.HEAVY); if (started != null) started.run(); }   // accepted (a refusal by the pipeline says so in its own dialog)
     }
 
@@ -1439,7 +1439,7 @@ public final class GameSheet {
         labels[0] = dirs.isEmpty() ? "Default location" : "Default: " + dirs.get(0);
         for (int i = 0; i < dirs.size(); i++) labels[i + 1] = dirs.get(i);
         String chosen = PeanutsPrefs.chosenBuildDir(a, titleId);
-        new Sheet(a).setTitle("Build destination").setSingleChoiceItems(labels, dirs.indexOf(chosen) + 1, (d, w) -> {
+        new Sheet(a).setTitle(Zh.t("Build destination")).setSingleChoiceItems(labels, dirs.indexOf(chosen) + 1, (d, w) -> {
             d.dismiss();
             chooseBuildFolder(w == 0 ? null : dirs.get(w - 1));
         }).setPositiveButton("Add folder…", (d, w) -> LibrarySettings.addBuildFolder(a)).setNegativeButton("Cancel", null).show();
@@ -1477,7 +1477,7 @@ public final class GameSheet {
         if (s.base == null) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "No base game found", Toast.LENGTH_SHORT).show(); return; }
         if (s.home == null) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Set the game folder first in Settings › Library", Toast.LENGTH_LONG).show(); return; }
         String why = lib.startBuild(s);
-        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Build").setMessage(why).setPositiveButton("OK", null).show(); return; }
+        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle(Zh.t("Build")).setMessage(why).setPositiveButton("OK", null).show(); return; }
         if (lib.building(titleId) || Library.queued(titleId) != null) { Haptics.play(anchor, Haptics.Word.HEAVY); toTop = true; refresh(); }   // accepted or queued: the area shows its progress or its place
     }
 
@@ -1516,7 +1516,7 @@ public final class GameSheet {
             }
         } else if (request == REQ_DLC) {
             if (!dev.peanuts.build.BuildRequest.isDlcFile(f)) {
-                Toasts.makeText(a, "Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: " + f.getName(), Toast.LENGTH_LONG).show();
+                Toasts.makeText(a, "请选择 DLC 文件（.nsp、.nsz、.xci 或 .xcz）。不支持的文件：" + f.getName(), Toast.LENGTH_LONG).show();
                 return;
             }
             if (!extraDlc.contains(f)) extraDlc.add(f);

@@ -46,17 +46,17 @@ public final class PlayerWords {
         if (status == null) return null;
         int sp = status.indexOf(' ');
         String code = sp > 0 ? status.substring(0, sp) : status, why = sp > 0 ? status.substring(sp + 1).trim() : "";
-        if (why.equals("generating")) return "Now: adding frames.";
-        if (why.equals("on, waiting for a steady frame rate")) return "Now: waiting for a steady frame rate.";
+        if (why.equals("generating")) return "当前：正在插入帧。";
+        if (why.equals("on, waiting for a steady frame rate")) return "当前：等待帧率稳定。";
         Matcher hz = HZ.matcher(why);
-        if (hz.find()) return "Now: paused. At " + hz.group(1) + " Hz the screen has no room for extra frames.";
-        if (why.equals("off")) return "Now: off.";
-        if (why.startsWith("no Lossless.dll")) return "Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.";
-        if (why.startsWith("the GPU lacks")) return "Now: this phone's GPU cannot run it.";
-        if (why.startsWith("the frame generation chain could not be made")) return "Now: could not start. Share log has the details.";
-        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "Now: not in this version of the app.";
-        if (code.equals("-1") && why.contains("Lossless.dll")) return "Now: your Lossless.dll could not be read. Pick it again in Settings.";
-        if (code.equals("0") && why.isEmpty()) return "Now: not running yet.";
+        if (hz.find()) return "当前：已暂停。" + hz.group(1) + " Hz 的屏幕上没有放额外帧的余量。";
+        if (why.equals("off")) return "当前：关闭。";
+        if (why.startsWith("no Lossless.dll")) return "当前：需要你的 Lossless.dll。在 设置 › 图形 › 帧生成 里选它。";
+        if (why.startsWith("the GPU lacks")) return "当前：这台手机的 GPU 跑不了它。";
+        if (why.startsWith("the frame generation chain could not be made")) return "当前：启动失败，详情见分享的日志。";
+        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "当前：这个版本没有该功能。";
+        if (code.equals("-1") && why.contains("Lossless.dll")) return "当前：读不了你的 Lossless.dll，请在设置里重新选一次。";
+        if (code.equals("0") && why.isEmpty()) return "当前：还没开始运行。";
         return null;
     }
 }

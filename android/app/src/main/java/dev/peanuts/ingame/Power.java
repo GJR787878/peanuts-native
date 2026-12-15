@@ -26,7 +26,7 @@ public final class Power {
     }
 
     public static final int BATTERY = PowerPlan.BATTERY, BALANCED = PowerPlan.BALANCED, MAX = PowerPlan.MAX;
-    public static final String[] NAMES = {"Battery", "Balanced", "Max"};
+    public static final String[] NAMES = {"省电", "均衡", "最大"};
     /** The goal's steps (minutes): off, then 30 minutes to 5 hours */
     public static final int[] GOALS = {0, 30, 45, 60, 90, 120, 150, 180, 240, 300};
 

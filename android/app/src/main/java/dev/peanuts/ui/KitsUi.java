@@ -170,7 +170,7 @@ final class KitsUi {
         PUi.Setting check = new PUi.Setting(a, "", "Check now", null).chevron(a);
         Runnable show = () -> { boolean on = Kits.allowed(a); check.view.setEnabled(on); check.view.setAlpha(on ? 1f : 0.4f); };
         Runnable look = () -> {
-            state.setText("Checking.");
+            state.setText(Zh.t("Checking."));
             state.setVisibility(View.VISIBLE);
             android.content.Context app = a.getApplicationContext();
             new Thread(() -> {
@@ -223,7 +223,7 @@ final class KitsUi {
         }
         wrap.group(g);
         android.widget.Switch mobile = new android.widget.Switch(a);
-        mobile.setText("Use mobile data");
+        mobile.setText(Zh.t("Use mobile data"));
         mobile.setChecked(PeanutsPrefs.kitsMobile(a));
         mobile.setMinHeight(PUi.dp(a, 48));
         wrap.group(mobile);
@@ -309,8 +309,8 @@ final class KitsUi {
                 .value(games.size() == 1 ? "1 game has one" : games.size() + " games have one");
         Icons.tile((TextView) remove.view.getChildAt(0), "close");
         remove.view.setVisibility(games.isEmpty() ? View.GONE : View.VISIBLE);
-        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("Remove unsigned kits?")
-                .setMessage("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.")
+        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle(Zh.t("Remove unsigned kits?"))
+                .setMessage(Zh.t("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay."))
                 .setPositiveButton("Remove", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
                 .setNegativeButton("Cancel", null).show()));
         wrap.row(remove.view);
@@ -321,14 +321,14 @@ final class KitsUi {
             if (!on) {
                 Kits.allowUnsigned(a, false);
                 if (!Kits.unsignedGames(a).isEmpty())
-                    new Sheet(a).setTitle("Unsigned build kits off")
+                    new Sheet(a).setTitle(Zh.t("Unsigned build kits off"))
                             .setMessage("The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
                                     + "adds is not supported from the next start of the app.").setPositiveButton("OK", null).show();
                 changed.run();
                 Library.kitsChanged();
                 return;
             }
-            new Sheet(a).setTitle("Allow unsigned build kits?").setMessage(UNSIGNED_WARNING)
+            new Sheet(a).setTitle(Zh.t("Allow unsigned build kits?")).setMessage(UNSIGNED_WARNING)
                     .setPositiveButton("Allow", (d, w) -> { Kits.allowUnsigned(a, true); changed.run(); Library.kitsChanged(); })
                     .setNegativeButton("Cancel", null)
                     .setOnDismissListener(d -> { quiet[0] = true; sw.setChecked(Kits.unsignedAllowed(a)); quiet[0] = false; })
@@ -401,7 +401,7 @@ final class KitsUi {
                         button(yes, "Go on", again); button(no, "Close", d::dismiss);
                         break;
                     case OFF:
-                        head.setText("Download build kits is off, so nothing is downloaded.");
+                        head.setText(Zh.t("Download build kits is off, so nothing is downloaded."));
                         button(yes, "Close", d::dismiss); button(no, null, null);
                         break;
                     default:

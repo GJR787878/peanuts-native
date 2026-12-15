@@ -78,6 +78,7 @@ public final class PUi {
     // ---- Text ----
 
     public static TextView text(Context c, CharSequence s, float sp, int colorRes, int weight) {
+        s = Zh.t(s);   // PEANUTS: Chinese table (assets/zh.tsv, Zh.java); unmapped strings stay as they are
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(sp);
@@ -189,7 +190,7 @@ public final class PUi {
             copy = button(c, "Copy details", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
                 if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // PEANUTS: rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(c, Zh.t("Details copied"), android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -428,6 +429,7 @@ public final class PUi {
      * PRIMARY banana yellow, TONAL the soft tint, SOFT an outline, DANGER red-orange on its tint, QUIET text only in the accent. Disabled ones fade
      */
     public static Button button(Context c, CharSequence s, Kind k, View.OnClickListener l) {
+        s = Zh.t(s);   // PEANUTS: Chinese table (assets/zh.tsv, Zh.java)
         Button b = new Button(c) {
             @Override public void setEnabled(boolean on) { super.setEnabled(on); setAlpha(on ? 1f : 0.42f); }
         };

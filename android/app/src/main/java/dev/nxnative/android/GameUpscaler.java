@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -23,13 +25,13 @@ final class GameUpscaler {
 
     /** The choices in the order shown, and each one's DM_VK_NDSR value (3 nearest-neighbour blit, 1 bilinear blit, 2 FSR 1, 0 the game's network, 4 Qualcomm's SGSR 1).
      *  New choices go at the end: the stored choice is an index into this list */
-    static final String[] MODES = {"Nearest neighbor (fastest, blocky)", "Bilinear (fastest, softest)", "FSR 1 (sharp, fast; too bright on Qualcomm's driver in some games)", "Native (sharpest, slowest)", "SGSR 1 (sharp, fast, one pass)"};
+    static final String[] MODES = {"最近邻（最快、块状）", "双线性（最快、最柔）", "FSR 1（锐利、快；部分游戏在骁龙驱动上过亮）", "原生（最锐、最慢）", "SGSR 1（锐利、快，单趟）"};
     static final int[] NDSR = {3, 1, 2, 0, 4};
     static final int MODE_DEFAULT = 4;   // SGSR 1 (FSR 1 is too bright on Qualcomm's driver in Ocarina of Time: open, peanuts-docs/reference/shaders.md)
     static final int MODE_FSR = 2;
     /** RCAS sharpness in stops (0 the strongest, each stop halves it); below 0: no RCAS */
     static final float[] SHARPS = {-1f, 1f, 0.5f, 0.25f, 0f};
-    static final String[] SHARP_NAMES = {"Off", "Softer", "Soft", "Default", "Max"};
+    static final String[] SHARP_NAMES = {"关", "更柔", "柔", "默认", "最大"};
 
     /** The choice's index in MODES (stored as ndsr_choice2: the earlier key's indices meant another order): the main screen's default, then each game's own */
     static int mode(Context c) { int m = Prefs.of(c).getInt("ndsr_choice2", MODE_DEFAULT); return m >= 0 && m < MODES.length ? m : MODE_DEFAULT; }
@@ -121,13 +123,13 @@ final class GameUpscaler {
     static void rows(Context c, String titleId, LinearLayout box) {
         if (Prefs.dlssGame(titleId)) { dlssRows(c, titleId, box); return; }
         TextView head = new TextView(c);
-        head.setText("Upscaler");
+        head.setText(Zh.t("Upscaler"));
         head.setPadding(0, 24, 0, 0);
         box.addView(head);
         RadioGroup g = new RadioGroup(c);
-        for (int i = 0; i < MODES.length; i++) { RadioButton b = new RadioButton(c); b.setText(MODES[i]); b.setId(3100 + i); g.addView(b); if (i == mode(c, titleId)) b.setChecked(true); }
+        for (int i = 0; i < MODES.length; i++) { RadioButton b = new RadioButton(c); b.setText(dev.peanuts.ui.Zh.t(MODES[i])); b.setId(3100 + i); g.addView(b); if (i == mode(c, titleId)) b.setChecked(true); }
         box.addView(g);
-        TextView l = new TextView(c); l.setText("FSR sharpness"); box.addView(l);
+        TextView l = new TextView(c); l.setText(Zh.t("FSR sharpness")); box.addView(l);
         RadioGroup s = new RadioGroup(c);
         s.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < SHARPS.length; i++) { RadioButton b = new RadioButton(c); b.setText(SHARP_NAMES[i]); b.setId(3200 + i); s.addView(b); if (SHARPS[i] == sharp(c, titleId)) b.setChecked(true); }
@@ -141,7 +143,7 @@ final class GameUpscaler {
     /** A game on the DLSS stand-in: "Upscaler" (the stand-in's mode) with Motion clarity and Temporal sharpness under GSR 2, the sharpness alone ("FSR sharpness") under FSR 1. Each applied at once */
     private static void dlssRows(Context c, String titleId, LinearLayout box) {
         TextView head = new TextView(c);
-        head.setText("Upscaler");
+        head.setText(Zh.t("Upscaler"));
         head.setPadding(0, 24, 0, 0);
         box.addView(head);
         RadioGroup g = new RadioGroup(c);

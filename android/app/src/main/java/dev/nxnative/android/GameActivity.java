@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -194,7 +196,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // Paused (pause(): the in-game panel's Pause, or the screen coming back with pause-on-return on): the game is suspended until a tap, or A / Start on a gamepad.
         // Under the panel and its handle, so Stop stays reachable
         pausedView = new TextView(this);
-        pausedView.setText("Paused\n\nTap to continue  (A or Start on a gamepad)");
+        pausedView.setText(Zh.t("Paused\n\nTap to continue  (A or Start on a gamepad)"));
         pausedView.setTextColor(Color.WHITE);
         pausedView.setTextSize(22);
         pausedView.setGravity(Gravity.CENTER);
@@ -960,7 +962,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else {
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);   // Sheet scrolls it: a short screen with several warnings still reaches the box
             box.text(msg + "\n\nDetails are also in Settings › Readiness check.");
-            again.setText("Don't show this again");
+            again.setText(Zh.t("Don't show this again"));
             box.group(again);
             b.setView(box);
         }
@@ -974,7 +976,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         AlertDialog d = b.create();
         // Details opens over the notice and keeps it open; Copy report there keeps Details open
         d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            AlertDialog dd = new dev.peanuts.ui.Sheet(this).setTitle("Readiness check").setMessage(details).setPositiveButton("Close", null).setNeutralButton("Copy report", null).create();
+            AlertDialog dd = new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Readiness check")).setMessage(details).setPositiveButton("Close", null).setNeutralButton("Copy report", null).create();
             dd.setOnShowListener(y -> dd.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(u -> ReadinessActivity.copy(this, report)));
             dd.show();
         }));
@@ -1226,7 +1228,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 String msg = "not taken: " + String.join(", ", refused) + ": the launcher sets the game's paths (DM_SAVE, DM_ROMFS, DM_TEMP, DM_ROOT, DM_AOC_DIR, HOME) and online play's keys (PN_ONLINE*, PN_NEXTENDO_*)"   // PEANUTS: online play's keys (OnlineEnv)
                         + (testApp() ? "; DM_SAVE is taken from env-<title ID>.txt only" : "");
                 Native.note("[RED] env: " + msg);
-                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "Environment lines " + msg, android.widget.Toast.LENGTH_LONG).show();   // PEANUTS: Developer view off: the log only
+                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, Zh.t("Environment lines ") + msg, android.widget.Toast.LENGTH_LONG).show();   // PEANUTS: Developer view off: the log only
             }
             if (testSave != null) Native.note("[nxlaunch] test app: DM_SAVE from env-" + id + ".txt: " + testSave);
             Native.note("frame generation: " + (Lsfg.on(this, id) ? "on" : "off") + "; " + Lsfg.note);
@@ -1350,7 +1352,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fail(String why) {
         if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.failure(this, why); end(); return; }   // PEANUTS: Build owns preparation errors
-        new dev.peanuts.ui.Sheet(this).setTitle("Cannot start " + getIntent().getStringExtra("name")).setMessage(why)
+        new dev.peanuts.ui.Sheet(this).setTitle("无法启动 " + getIntent().getStringExtra("name")).setMessage(why)
                 .setPositiveButton("OK", (d, w) -> end()).setCancelable(false).show();
     }
 
@@ -1401,7 +1403,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String want = i.getStringExtra("title_id"), have = getIntent().getStringExtra("title_id");
         if (want == null || want.equals(have)) return;
         new dev.peanuts.ui.Sheet(this).setTitle(getIntent().getStringExtra("name") + " is running")
-                .setMessage("Stop it first (the in-game panel › Stop the game), then start " + i.getStringExtra("name") + ". One game runs at a time.")
+                .setMessage("请先停止（游戏内面板 › 停止游戏），再启动 " + i.getStringExtra("name") + "。同一时间只能运行一个游戏。")
                 .setPositiveButton("OK", null).show();
     }
 
@@ -1731,8 +1733,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             @Override public int[] caps() { return Prefs.limited(titleId()) ? FrameRateCaps.menu() : FrameRateCaps.targetMenu(); }
             @Override public String capLabel(int v) {   // short, for a button: paceLabel without its "(experimental)", which capNote says once
-                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps";
-                return v == 0 ? "Game owned" : v + " fps";
+                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "游戏自带" : (v <= 0 ? 60 : v) + " 帧";
+                return v == 0 ? "游戏自带" : v + " 帧";
             }
             // PEANUTS: the caps the in-game panel enables (Prefs.offeredCaps: the frame limits this display shows, else the rates the host holds now): every cap was
             // offered here before, 90 and 120 refused by the host and 45 and 40 read back as 30 (fps cap audit, 2026-11-24)
@@ -1813,7 +1815,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void noteCapPick(int v) {
         String id = titleId();
         boolean limited = Prefs.limited(id), next = limited && (fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart());
-        String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "Game owned" : v + " fps") + " picked while the game runs, "
+        String what = "帧率上限：" + (limited ? Prefs.paceLabel(v) : v == 0 ? "游戏自带" : v + " 帧") + "，游戏运行中选的，"
                 + (next ? "it applies at the next start" : "applied now");
         java.io.File f = new java.io.File(getDataDir(), "shared_prefs/launcher.xml");   // Prefs.of's file
         String key = Prefs.gameKey("fps_cap", id);
@@ -1838,7 +1840,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String pad = how == PadPanel.OPEN_OFF ? "" : how == PadPanel.OPEN_HOME ? "\nController: press Home" : how == PadPanel.OPEN_MINUS_PLUS ? "\nController: hold − and +"
                 : "\nController: press Home, or hold − and +";
         TextView h = new TextView(this);
-        h.setText("Menu: swipe in from the right edge, or press Back" + pad);
+        h.setText("菜单：从右边缘滑入，或按返回键" + pad);
         h.setTextColor(Color.WHITE);
         h.setTextSize(14);
         float dp = getResources().getDisplayMetrics().density;

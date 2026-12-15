@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -76,6 +78,7 @@ final class Ui {
     // ---- Text ----
 
     static TextView text(Context c, CharSequence s, float sp, int colorRes, int weight) {
+        s = Zh.t(s);   // PEANUTS: Chinese table (assets/zh.tsv, Zh.java)
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(sp);
@@ -150,7 +153,7 @@ final class Ui {
             copy = button(c, "Copy details", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
                 if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // PEANUTS: rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(c, Zh.t("Details copied"), android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -422,6 +425,7 @@ final class Ui {
      * PRIMARY banana yellow, TONAL the soft tint, SOFT an outline, DANGER red-orange on its tint, QUIET text only in the accent. Disabled ones fade
      */
     static Button button(Context c, CharSequence s, Kind k, View.OnClickListener l) {
+        s = Zh.t(s);   // PEANUTS: Chinese table (assets/zh.tsv, Zh.java)
         Button b = new Button(c) {
             @Override public void setEnabled(boolean on) { super.setEnabled(on); setAlpha(on ? 1f : 0.42f); }
         };
@@ -630,9 +634,9 @@ final class Ui {
             return this;
         }
 
-        Setting value(CharSequence s) { value.setText(s); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        Setting value(CharSequence s) { s = Zh.t(s); value.setText(s); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
         /** What the setting needs before it works, in a short line of its own under the value (null: none), so the value still says what the setting does */
-        Setting status(CharSequence s) { status.setText(s); status.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        Setting status(CharSequence s) { s = Zh.t(s); status.setText(s); status.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
         /** The tag on the tags' line (null: none); warn picks the warning tint (Ui.tag) */
         Setting tag(Context c, CharSequence s, boolean warn) {
             if (s == null || s.length() == 0) { tag.setVisibility(View.GONE); line(); return this; }
@@ -648,7 +652,7 @@ final class Ui {
             return this;
         }
         /** The muted line under the value (null: none) */
-        Setting note(CharSequence s) { note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        Setting note(CharSequence s) { s = Zh.t(s); note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
 
         private CharSequence onText, offText;
         /** A switch row's value line in words for each state (what On does, what Off does): it follows the switch, so it never contradicts it */

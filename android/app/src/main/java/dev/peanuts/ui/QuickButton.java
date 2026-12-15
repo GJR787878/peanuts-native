@@ -99,7 +99,7 @@ public final class QuickButton {
         int k = key(a);
         if (k == 0) { setUp(a, done); return; }
         new Sheet(a)
-                .setTitle("Quick menu button: " + name(k))
+                .setTitle("快捷菜单按键：" + name(k))
                 .setItems(new CharSequence[] {"Change the button", "Remove it"}, (d, w) -> {
                     if (w == 0) setUp(a, done);
                     else { PeanutsPrefs.quickKey(a, 0); if (done != null) done.run(); }
@@ -111,8 +111,8 @@ public final class QuickButton {
     /** Waits for the button: the controller's next press is it (Back cancels); a button games use asks first */
     public static void setUp(Activity a, Runnable done) {
         AlertDialog d = new Sheet(a)
-                .setTitle("Press a button")
-                .setMessage("Press the button on your controller that should open the quick menu in a game. Back cancels.")
+                .setTitle(Zh.t("Press a button"))
+                .setMessage(Zh.t("Press the button on your controller that should open the quick menu in a game. Back cancels."))
                 .setNegativeButton("Cancel", null)
                 .create();
         d.setOnKeyListener((dlg, k, e) -> {

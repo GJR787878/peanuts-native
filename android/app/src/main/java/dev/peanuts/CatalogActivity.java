@@ -1,5 +1,7 @@
 package dev.peanuts;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
@@ -51,7 +53,7 @@ public final class CatalogActivity extends Activity {
         forTitle = getIntent().getStringExtra(EXTRA_TITLE);
         if (forTitle == null) load();
         else {   // opened by a game's Companion section for its Install from file: the picker at once, and back to the game when it is done
-            status.setText("Pick the companion's .dsmod.zip file.");
+            status.setText(Zh.t("Pick the companion's .dsmod.zip file."));
             if (saved == null) pickFile();
         }
     }
@@ -76,7 +78,7 @@ public final class CatalogActivity extends Activity {
         if (request != REQ_FILE) return;
         android.net.Uri uri = code == RESULT_OK && data != null ? data.getData() : null;
         if (uri == null) { if (forTitle != null) finish(); return; }   // cancelled
-        status.setText("Reading the file…");
+        status.setText(Zh.t("Reading the file…"));
         new Thread(() -> {
             File zip = null; String err = null;
             String name = CompanionImport.displayName(this, uri);
@@ -92,7 +94,7 @@ public final class CatalogActivity extends Activity {
 
     /** Installs the copied file (deleted at the end, also when the answer is No to an older version) */
     private void installFile(File zip, String name, boolean allowOlder) {
-        status.setText("Installing from the file…");
+        status.setText(Zh.t("Installing from the file…"));
         new Thread(() -> {
             CompanionImport.Done done = null; String err = null, older = null;
             try {
@@ -105,7 +107,7 @@ public final class CatalogActivity extends Activity {
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) { zip.delete(); return; }
                 if (folder != null) {
-                    new dev.peanuts.ui.Sheet(this).setTitle("Install an older version?").setMessage(folder + " Install it anyway? The installed version stays on this device, and Versions can switch back to it.")
+                    new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Install an older version?")).setMessage(folder + " Install it anyway? The installed version stays on this device, and Versions can switch back to it.")
                             .setPositiveButton("Install older", (d, w) -> installFile(zip, name, true))
                             .setNegativeButton("Cancel", (d, w) -> { zip.delete(); fileDone(null, null, false); })
                             .setOnCancelListener(d -> { zip.delete(); fileDone(null, null, false); }).show();
@@ -119,7 +121,7 @@ public final class CatalogActivity extends Activity {
 
     /** The answer in a dialog (title null: none, the user said No); a game's section gets its page back after it */
     private void fileDone(String title, String message, boolean ok) {
-        status.setText("");
+        status.setText(Zh.t(""));
         if (title == null) { if (forTitle != null) finish(); else load(); return; }
         if (ok) dev.peanuts.ui.Feel.accepted(this); else dev.peanuts.ui.Feel.refused(this);
         new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(message).setPositiveButton("OK", null)
@@ -127,7 +129,7 @@ public final class CatalogActivity extends Activity {
     }
 
     private void load() {
-        status.setText("Loading the catalog…");
+        status.setText(Zh.t("Loading the catalog…"));
         list.removeAllViews();
         new Thread(() -> {
             List<Games.Entry> g = Games.load(this);
@@ -211,7 +213,7 @@ public final class CatalogActivity extends Activity {
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;   // the screen closed during the download: no dialog on a gone window
                 if (ferr == null) { status.setText("Installed " + item.packageName + " " + item.version + " into " + root); dev.peanuts.ui.Toasts.makeText(this, "Start the game to use it", Toast.LENGTH_LONG).show(); }
-                else new dev.peanuts.ui.Sheet(this).setTitle("Install failed").setMessage(ferr).setPositiveButton("OK", null).show();
+                else new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Install failed")).setMessage(ferr).setPositiveButton("OK", null).show();
                 render();
             });
         }, "peanuts-install").start();

@@ -84,7 +84,7 @@ public final class BuildLogUi {
                     text.setText(fm == null ? "The build log could not be made: " + sentence(fe) : "No build log of " + shown + " yet. A log is written from the next build on.");
                     share.setVisibility(View.GONE);
                     save.setVisibility(View.GONE);
-                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("OK");
+                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText(Zh.t("OK"));
                     return;
                 }
                 text.setText(contents(fm));
@@ -119,7 +119,7 @@ public final class BuildLogUi {
             a.startActivity(chooser, onThisDisplay(a));
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.w(TAG, "share build log: " + e);
-            new Sheet(a).setMessage("No app on this phone can share a file. Save it to a folder instead.")
+            new Sheet(a).setMessage(Zh.t("No app on this phone can share a file. Save it to a folder instead."))
                     .setPositiveButton("Save to a folder", (x, w) -> saveTo(a, zip)).setNegativeButton("Cancel", null).show();
         }
     }

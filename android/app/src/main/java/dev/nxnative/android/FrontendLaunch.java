@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -179,7 +181,7 @@ public final class FrontendLaunch extends Activity {
     }
 
     private void fail(String why) {
-        new dev.peanuts.ui.Sheet(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Cannot start the game").setMessage(why)
+        new dev.peanuts.ui.Sheet(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Zh.t("Cannot start the game")).setMessage(why)
                 .setPositiveButton("OK", null).setOnDismissListener(d -> finish()).show();
     }
 }

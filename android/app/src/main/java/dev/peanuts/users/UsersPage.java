@@ -1,5 +1,7 @@
 package dev.peanuts.users;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -446,7 +448,7 @@ public final class UsersPage {
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);
         f.setText(initial);
         f.setSelection(f.getText().length());
-        f.setHint("Name");
+        f.setHint(Zh.t("Name"));
         f.setContentDescription("Name");
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         TextView label = PUi.section(a, "Name");
@@ -496,7 +498,7 @@ public final class UsersPage {
 
     private void whoPlays() {
         String[] items = {"Ask when the app opens and before games from shortcuts or frontends", "Don't ask"};   // one setting for both questions (WhoPlays)
-        AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle("Who's playing?")
+        AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("Who's playing?"))
                 .setSingleChoiceItems(items, UsersPrefs.whoMode(a), (x, w) -> { UsersPrefs.whoMode(a, w); Feel.picked(x); x.dismiss(); refresh(); })
                 .setNegativeButton("Cancel", null).create();
         Feel.dialog(d);

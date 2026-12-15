@@ -1,5 +1,7 @@
 package dev.peanuts.mii;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -681,7 +683,7 @@ public final class MiiEditor extends Activity {
 
     private void leave() {
         if (!changed() || index < 0 && undo.isEmpty()) { setResult(RESULT_CANCELED); finish(); return; }
-        AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle("Leave without saving?").setMessage("The changes to this Mii are not kept.")
+        AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Leave without saving?")).setMessage(Zh.t("The changes to this Mii are not kept."))
                 .setPositiveButton("Leave", (x, w) -> { setResult(RESULT_CANCELED); finish(); }).setNegativeButton("Keep editing", null).create();
         Feel.dialog(d);
         d.show();

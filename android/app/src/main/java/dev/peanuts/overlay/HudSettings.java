@@ -1,5 +1,7 @@
 package dev.peanuts.overlay;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
@@ -149,9 +151,9 @@ public final class HudSettings {
         int cur = p.getInt(Hud.SCALE, 100), at = 1;
         for (int i = 0; i < SIZES.length; i++) if (SIZES[i] == cur) at = i;
         bar.setProgress(at);
-        label.setText("Size " + SIZES[at] + " %");
+        label.setText("大小 " + SIZES[at] + " %");
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText("Size " + SIZES[v] + " %"); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
+            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText("大小 " + SIZES[v] + " %"); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
@@ -197,7 +199,7 @@ public final class HudSettings {
         TextView name = new TextView(c), val = new TextView(c);
         for (TextView t : new TextView[] {name, val}) { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx); t.setSingleLine(true); }
         name.setTextColor(textColor);
-        name.setText("Items");
+        name.setText(Zh.t("Items"));
         val.setTextColor(0xFFFFD54F);   // the panel's accent (SidePanel.FOCUS)
         row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -217,7 +219,7 @@ public final class HudSettings {
     private static void choice(Context c, LinearLayout box, String title, String[] names, String[] values, Cur cur, Pick pick, int id) {
         if (title != null) {
             TextView t = new TextView(c);
-            t.setText(title);
+            t.setText(dev.peanuts.ui.Zh.t(title));
             box.addView(t);
         }
         RadioGroup g = new RadioGroup(c);
@@ -226,7 +228,7 @@ public final class HudSettings {
         for (int i = 0; i < names.length; i++) {
             RadioButton b = new RadioButton(c);
             b.setId(id + i);
-            b.setText(names[i]);
+            b.setText(dev.peanuts.ui.Zh.t(names[i]));
             g.addView(b);
         }
         g.check(id + at);
@@ -242,7 +244,7 @@ public final class HudSettings {
             View v = box.getChildAt(i);
             if (!(v instanceof CheckBox)) continue;
             CheckBox b = (CheckBox) v;
-            String text = String.valueOf(b.getText());
+            String text = dev.peanuts.ui.Zh.en(String.valueOf(b.getText()));
             if (text.startsWith(MASTER)) { b.setChecked(true); continue; }
             // under the pill, only Full turns the build tag on (Hud.tagOn: off by default there)
             for (String[] l : LABELS) if (l[1].equals(text)) {

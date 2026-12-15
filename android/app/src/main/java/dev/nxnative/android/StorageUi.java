@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
@@ -67,7 +69,7 @@ final class StorageUi {
         List<Game> games = Game.load(a);
         String why = busy(a, games);
         if (why != null) { a.error(why); return; }
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Looking at the app's storage…").setCancelable(false).show();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage(Zh.t("Looking at the app's storage…")).setCancelable(false).show();
         Context app = a.getApplicationContext();
         new Thread(() -> {
             StorageScan.Roots r = roots(app, games);
@@ -89,7 +91,7 @@ final class StorageUi {
         Runnable sum = () -> {
             long n = 0;
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) n += order.get(i).bytes;
-            total.setText("Found " + StorageScan.bytes(StorageScan.total(items)) + " that can go; " + StorageScan.bytes(n) + " ticked. Saves are never listed or removed.");
+            total.setText("可清理 " + StorageScan.bytes(StorageScan.total(items)) + "；已勾选 " + StorageScan.bytes(n) + "。存档永远不会被列出或删除。");
         };
         if (items.isEmpty()) box.note("Nothing to clean up.");
         for (Map.Entry<StorageScan.Kind, List<StorageScan.Item>> e : StorageScan.byKind(items).entrySet()) {
@@ -140,7 +142,7 @@ final class StorageUi {
         Ui.confirmDanger(a, title, m, "Remove", () -> {
             String why = busy(a, Game.load(a));   // something may have started while the list showed
             if (why != null) { a.error(why); return; }
-            AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Removing…").setCancelable(false).show();
+            AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage(Zh.t("Removing…")).setCancelable(false).show();
             new Thread(() -> {
                 StorageScan.Result res = StorageScan.delete(r, l);
                 a.runOnUiThread(() -> {

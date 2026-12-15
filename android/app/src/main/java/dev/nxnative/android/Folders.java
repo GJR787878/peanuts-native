@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.view.View;
@@ -187,7 +189,7 @@ final class Folders {
         if (list.size() == 1) { dialog(a, list.get(0)); return; }
         String[] names = new String[list.size()];
         for (int i = 0; i < names.length; i++) names[i] = list.get(i).name + "  (" + list.get(i).titleId + ")";
-        new dev.peanuts.ui.Sheet(a).setTitle("Folders of which game?").setItems(names, (d, w) -> dialog(a, list.get(w))).setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("Folders of which game?")).setItems(names, (d, w) -> dialog(a, list.get(w))).setNegativeButton("Cancel", null).show();
     }
 
     static void dialog(MainActivity a, Game g) {
@@ -218,7 +220,7 @@ final class Folders {
                 "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, "Pick the folder for " + g.name + "'s save"); },
                 savePicked ? "Default" : null, v -> { d[0].dismiss(); Prefs.folder(a, saveKey, null); dialog(a, g); });
         box.note("These are kept when the app is updated. Picking a folder never moves, copies or deletes anything without asking.");
-        d[0] = Ui.sheet(a, "Folders · " + g.name, box).setPositiveButton("Done", null).show();
+        d[0] = Ui.sheet(a, dev.peanuts.ui.Zh.t("Folders") + " · " + g.name, box).setPositiveButton("Done", null).show();
     }
 
     /** One folder: a soft card with its name, its path (selectable) and its buttons */
@@ -290,8 +292,8 @@ final class Folders {
         File old = save(a, g);
         if (old != null && old.getAbsolutePath().equals(dir.getAbsolutePath())) { dialog(a, g); return; }
         if (isEmpty(dir) && old != null && !isEmpty(old)) {
-            new dev.peanuts.ui.Sheet(a).setTitle("Copy the save?")
-                    .setMessage("The folder you picked is empty. Your current save is in " + old + ".\n\nCopy it into " + dir + "? The current folder stays as it is: nothing is deleted.")
+            new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("Copy the save?"))
+                    .setMessage("所选文件夹为空。你当前的存档在 " + old + "。\n\n要复制到 " + dir + " 吗？当前文件夹保持不变，不会删除任何内容。")
                     .setPositiveButton("Copy and use", (x, w) -> new Thread(() -> {
                         String err = null;
                         try {

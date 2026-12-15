@@ -75,12 +75,15 @@ final class SaveUi {
     static File target(Context c, Game g) { return exports(c, g) ? appBackups(c, g) : backups(g); }
 
     /** The Manage sheet's line under Back up saves */
-    static String backupLine(Context c, Game g) { return exports(c, g) ? "As a .zip, to a place you pick" : "To " + backups(g); }
+    static String backupLine(Context c, Game g) { return exports(c, g) ? "以 .zip 存到你选择的位置" : "存到 " + backups(g); }
 
     static boolean ready(MainActivity a, Game g, String what) {   // PEANUTS: not private (UserSaves.copy)
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save (UserSaves), the game's own save folder for the first user
         if (!UserSaves.ready(a, g, what)) return false;   // PEANUTS: a removed user's save is not restored or imported into
-        if (save != null && !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess()) return false;   // a save folder on shared storage (picked in Folders)
+        if (save != null && !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess()) {   // a save folder on shared storage (picked in Folders)
+            a.error("存档在共享存储上（" + save.getPath() + "），导入和还原需要“所有文件访问权限”：设置里授予后再试。");
+            return false;
+        }
         if (busy(g.titleId)) { a.error("A save backup or restore of " + g.name + " is still working."); return false; }
         if (gameRunning(a, g)) { a.error(g.name + " is running (it holds its save): stop it first (its in-game panel › Stop the game), then " + what + ". The game may be writing its save."); return false; }
         return true;
@@ -88,17 +91,17 @@ final class SaveUi {
 
     /** Runs work off the main thread with a wait dialog; done gets null or the error */
     static void run(MainActivity a, Game g, String wait, Work work, Done done) {   // PEANUTS: not private (UserSaves.copy)
-        if (!take(g.titleId)) return;
+        if (!take(g.titleId)) { a.error("上一个存档操作还没结束，请等几秒再试。"); return; }
         AlertDialog w = new dev.peanuts.ui.Sheet(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             Object r = null;
-            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); }
+            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); } catch (Throwable e) { err = e.toString(); }
             String fe = err;
             Object fr = r;
             a.runOnUiThread(() -> {
                 give(g.titleId);
-                w.dismiss();
+                try { w.dismiss(); } catch (RuntimeException ignored) { }
                 done.done(fr, fe);
                 UserSaves.changed(a, g);   // PEANUTS: the Saves tab's user cards again (their sizes)
             });
@@ -116,7 +119,7 @@ final class SaveUi {
     static void backup(MainActivity a, Game g) {
         if (!ready(a, g, "back up")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
-        if (!hasSave(save)) { a.error(UserSaves.noSave(a, g) + " yet: nothing to back up."); return; }   // PEANUTS: UserSaves.noSave (upstream: g.name + " has no save")
+        if (!hasSave(save)) { a.error(UserSaves.noSave(a, g) + "，没有可备份的内容。"); return; }   // PEANUTS: UserSaves.noSave (upstream: g.name + " has no save")
         if (exports(a, g)) {   // the picker first: the backup is made when the user has said where its zip goes
             pendingFor = g;
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
@@ -126,7 +129,7 @@ final class SaveUi {
             return;
         }
         File to = backups(g);
-        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
+        run(a, g, "正在备份 " + UserSaves.saveOf(a, g, "存档") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
             if (err != null) { Ui.explain(a, "No backup made", "The save could not be backed up. It was only read, never changed.", err + "\nSave: " + save).setPositiveButton("OK", null).show(); return; }
             SaveStore.Backup b = (SaveStore.Backup) r;
             Ui.explain(a, "Saves backed up", b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? ", with the device save" : "") + ", checked file by file. "
@@ -145,13 +148,13 @@ final class SaveUi {
         String st = stamp();
         File to = target(a, g);
         String whom = UserSaves.forWhom(a, g);   // taken now: a removed user's save, once deleted, is no longer on the tab
-        Ui.confirmDanger(a, "Delete " + UserSaves.saveOf(a, g, "save data") + "?", (UserSaves.removed(a, g) ? "" : "The game starts from the beginning" + whom + " the next time. ") + "The save is backed up first (checked), so "
-                + "Restore saves can bring it back. No backup is deleted." + UserSaves.deleteNote(a, g)
-                + (keepDevice ? " The game's device save, which every user shares, stays as it is." : "")
-                + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st),
-                "Delete", () -> {
+        Ui.confirmDanger(a, "删除 " + UserSaves.saveOf(a, g, "存档数据") + "？", (UserSaves.removed(a, g) ? "" : "下次启动时游戏将从开头开始" + whom + "。") + "会先备份存档（已勾选），"
+                + "之后可用“还原存档”找回；不会删除任何备份。" + UserSaves.deleteNote(a, g)
+                + (keepDevice ? " 所有用户共用的设备存档保持不变。" : "")
+                + "\n\n存档：" + save + "\n此存档的备份：" + new File(to, st),
+                "删除", () -> {
                     if (!ready(a, g, "delete the save")) return;
-                    run(a, g, "Backing up, then deleting " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> {
+                    run(a, g, "正在备份，然后删除 " + UserSaves.saveOf(a, g, "存档") + "…", () -> UserSaves.locked(a, g, save, () -> {
                         SaveStore.Backup b = SaveStore.backup(save, to, st);
                         try (SaveStore.Lock l = SaveStore.lock(save)) {   // the save's lock again for the delete (a game started since the backup holds it: nothing is deleted then)
                             for (java.util.Map.Entry<String, File> part : SaveStore.parts(save).entrySet()) {
@@ -185,7 +188,7 @@ final class SaveUi {
         if (!ready(a, g, "back up")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
         ContentResolver cr = a.getContentResolver();
-        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", () -> {   // PEANUTS: whose
+        run(a, g, "正在备份 " + UserSaves.saveOf(a, g, "存档") + "…", () -> {   // PEANUTS: whose
             SaveStore.Backup b = (SaveStore.Backup) UserSaves.locked(a, g, save, () -> SaveStore.backup(save, appBackups(a, g), stamp()));   // PEANUTS: the game's lock for another user's
             try (OutputStream o = cr.openOutputStream(doc, "wt")) {
                 if (o == null) throw new IOException("the picked place gave nothing to write to");
@@ -224,8 +227,8 @@ final class SaveUi {
             String from = b.source.isEmpty() ? "" : "\nfrom " + new File(b.source).getParentFile().getName() + "/" + new File(b.source).getName();
             labels[i] = UserSaves.label(a, g, b) + SaveStore.when(b.name) + "\n" + b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? " (with the device save)" : "") + from;   // PEANUTS: whose save it is (UserSaves.label)
         }
-        labels[l.size()] = "Import save… (a .zip or a folder)";
-        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "No backups of " + g.name + " here yet" : "Restore " + UserSaves.saveOf(a, g, "save") + " from")   // PEANUTS: whose
+        labels[l.size()] = "导入存档…（.zip 或文件夹）";
+        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "此处还没有 " + g.name + " 的备份" : "从备份还原 " + UserSaves.saveOf(a, g, "save"))   // PEANUTS: whose
                 .setItems(labels, (d, w) -> {
                     if (w == l.size()) importPick(a, g);
                     else confirm(a, g, l.get(w).dir, SaveStore.when(l.get(w).name), null);
@@ -236,14 +239,14 @@ final class SaveUi {
     /** Import save…: a .zip or a folder, through the system picker */
     static void importPick(MainActivity a, Game g) {
         if (!ready(a, g, "import")) return;
-        new dev.peanuts.ui.Sheet(a).setTitle("Import " + UserSaves.saveOf(a, g, "save") + " from")   // PEANUTS: whose
-                .setItems(new String[] {"A .zip (from Back up saves, or a zipped save folder)", "A save folder"}, (d, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle("从以下位置导入 " + UserSaves.saveOf(a, g, "存档"))   // PEANUTS: whose
+                .setItems(new String[] {"一个 .zip（来自“备份存档”，或压缩后的存档文件夹）", "一个存档文件夹"}, (d, w) -> {
                     pendingFor = g;
                     if (w == 0) {
                         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
                         a.startActivityForResult(i, PICK_IMPORT_ZIP);
                     } else {
-                        dev.peanuts.ui.Toasts.makeText(a, "Pick the save folder (the one that holds the save's files)", Toast.LENGTH_LONG).show();
+                        dev.peanuts.ui.Toasts.makeText(a, "选择存档文件夹（包含存档文件的那个）", Toast.LENGTH_LONG).show();
                         a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_IMPORT_DIR);
                     }
                 })
@@ -277,7 +280,7 @@ final class SaveUi {
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
-                Ui.explain(a, "Not imported", "That " + (tree ? "folder" : "zip") + " could not be read as a save. Nothing was changed.", err + "\n" + doc).setPositiveButton("OK", null).show();
+                Ui.explain(a, "未能导入", "这个" + (tree ? "文件夹" : "压缩包") + "读不出存档，什么都没改。", err + "\n" + doc).setPositiveButton("OK", null).show();
                 return;
             }
             emulator(a, g, (File) r, tree ? "the picked folder" : "the picked zip", () -> SaveStore.deleteTree(st));   // PEANUTS: this game's save inside an emulator's save folder (#375)
@@ -334,7 +337,7 @@ final class SaveUi {
         String why = EmulatorSave.refuse(from, look, g.titleId);
         if (why != null) {
             after.run();
-            Ui.explain(a, "Not imported", "That is not the save of " + g.name + ". Nothing was changed.", why).setPositiveButton("OK", null).show();
+            Ui.explain(a, "未能导入", "这不是 " + g.name + " 的存档，什么都没改。", dev.peanuts.ui.Zh.t(why)).setPositiveButton("OK", null).show();
             return;
         }
         if (look.found.isEmpty()) { confirm(a, g, from, what, after); return; }
@@ -342,7 +345,7 @@ final class SaveUi {
         String[] labels = new String[look.found.size()];
         for (int i = 0; i < labels.length; i++) labels[i] = EmulatorSave.label(look.found.get(i));
         boolean[] picked = {false};
-        new dev.peanuts.ui.Sheet(a).setTitle(look.found.size() + " users have a save of " + g.name + ". Import which?")
+        new dev.peanuts.ui.Sheet(a).setTitle("有 " + look.found.size() + " 个用户存有 " + g.name + " 的存档，导入哪一个？")
                 .setItems(labels, (d, w) -> { picked[0] = true; confirm(a, g, look.found.get(w).dir, "the save of " + g.name + " found in " + what, after); })
                 .setNegativeButton("Cancel", null).setOnDismissListener(d -> { if (!picked[0]) after.run(); }).show();
     }
@@ -391,23 +394,23 @@ final class SaveUi {
     private static void confirm(MainActivity a, Game g, File from, String what, Runnable after) {
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
         String why = SaveStore.refuseSource(from, save);
-        if (why != null) { if (after != null) after.run(); a.error("Not restored: " + why + "."); return; }
+        if (why != null) { if (after != null) after.run(); a.error("未能还原：" + why + "。"); return; }
         String st = stamp();
         File to = target(a, g);
-        Ui.confirmDanger(a, "Restore " + UserSaves.saveOf(a, g, "save") + "?", UserSaves.yours(a, g) + " is replaced with " + what + ". It is backed up first (checked), so Restore "   // PEANUTS: whose
-                + "saves… can undo this. No backup is deleted." + UserSaves.restoreNote(a, g, from) + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st + SaveStore.BEFORE_RESTORE),   // PEANUTS: restoreNote
-                "Restore", () -> {
+        Ui.confirmDanger(a, "还原 " + UserSaves.saveOf(a, g, "存档") + "？", UserSaves.yours(a, g) + " 将被替换为 " + what + "。会先备份（已勾选），"
+                + "因此可用“还原存档…”撤销此操作；不会删除任何备份。" + UserSaves.restoreNote(a, g, from) + "\n\n存档：" + save + "\n此存档的备份：" + new File(to, st + SaveStore.BEFORE_RESTORE),   // PEANUTS: restoreNote
+                "还原", () -> {
                     if (!ready(a, g, "restore")) { if (after != null) after.run(); return; }
-                    run(a, g, "Restoring " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.restore(from, save, to, st)), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
+                    run(a, g, "正在还原 " + UserSaves.saveOf(a, g, "存档") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.restore(from, save, to, st)), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
                         if (after != null) after.run();
                         if (err != null) {
-                            Ui.explain(a, "Not restored", "The save is as it was" + (SaveStore.pending(save) ? ", but for a swap that finishes at the next backup, restore or game start" : "")
-                                    + ".", err + "\nSave: " + save).setPositiveButton("OK", null).show();
+                            Ui.explain(a, "未能还原", "存档保持原样" + (SaveStore.pending(save) ? "，但有一处替换会在下次备份、还原或启动游戏时生效" : "")
+                                    + "。", err + "\n存档：" + save).setPositiveButton("OK", null).show();
                             return;
                         }
                         SaveStore.Restored x = (SaveStore.Restored) r;
-                        dev.peanuts.ui.Toasts.makeText(a, "Restored " + x.now.files + " files (" + SaveStore.size(x.now.bytes) + (x.parts.contains(SaveStore.DEVICE) ? ", with the device save" : "") + ")"
-                                + (x.before != null ? "; the old save is in " + x.before.dir : ""),
+                        dev.peanuts.ui.Toasts.makeText(a, "已还原 " + x.now.files + " 个文件（" + SaveStore.size(x.now.bytes) + (x.parts.contains(SaveStore.DEVICE) ? "，含设备存档" : "") + "）"
+                                + (x.before != null ? "；旧存档在 " + x.before.dir : ""),
                                 Toast.LENGTH_LONG).show();
                     });
                 });

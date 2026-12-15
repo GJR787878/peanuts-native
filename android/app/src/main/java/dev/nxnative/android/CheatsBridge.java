@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -237,7 +239,7 @@ public final class CheatsBridge {
                     again.run();
                 })
                 .setNeutralButton(a.getString(R.string.cheats_remove), (x, y) -> new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + s.name + "?")
-                        .setMessage("Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.")
+                        .setMessage(Zh.t("Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed."))
                         .setPositiveButton(a.getString(R.string.cheats_remove), (u, v) -> { CheatSources.remove(folder, s.id); again.run(); })
                         .setNegativeButton("Cancel", null).show())
                 .setNegativeButton("Cancel", null).show();

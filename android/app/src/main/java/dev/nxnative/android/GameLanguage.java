@@ -88,6 +88,6 @@ final class GameLanguage {
     static String label(String choice, String phoneTag) {
         if (choice != null) return name(choice);
         String c = code(phoneTag);
-        return "Phone's language · " + (c != null ? name(c) : "not a console language, so English (US)");
+        return dev.peanuts.ui.Zh.t("Phone's language") + " · " + (c != null ? name(c) : "not a console language, so English (US)");
     }
 }

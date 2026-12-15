@@ -134,7 +134,7 @@ public final class Hud {
         int pace = fresh && !Float.isNaN(target) && !Float.isNaN(rate[2]) ? FrameStats.level(rate[2], target) : 0;
         List<Row> rows = new ArrayList<>();
         if (fps) {
-            Row r = row(0, "FPS", !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? fmt("%.0f→%.0f", rate[0], rate[1]) : fmt("%.0f", rate[0]), -1, pace);
+            Row r = row(0, "帧率", !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? fmt("%.0f→%.0f", rate[0], rate[1]) : fmt("%.0f", rate[0]), -1, pace);
             r.big = true;   // medium, the same size as the other rows: the graph under it and its place at the top make it the first thing read
             rows.add(r);
         }
@@ -145,30 +145,30 @@ public final class Hud {
             rows.add(h);
         }
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
-        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
-        if (ft) rows.add(row(0, "Frame", fmt("%.1f ms", rate[2]), -1, pace));
+        if (low1 && !Float.isNaN(low)) rows.add(row(0, "最低 1%", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
+        if (ft) rows.add(row(0, "帧时间", fmt("%.1f ms", rate[2]), -1, pace));
         if (has.test("gpu")) {
             String gpuVal = gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) rows.add(row(0, "GPU", gpuVal, -1, 0));
         }
         // the main cluster's clock cap (Overlay.mainCap), not its load: never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
-        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU clock", fmt("%.0f%%", cap * 100f), -1, 0));
+        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU 频率", fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             int t = SocTemp.celsius();
-            if (t != SocZones.NONE) rows.add(row(1, "Temp", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
+            if (t != SocZones.NONE) rows.add(row(1, "温度", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
         }
         if (has.test("power")) {
             float w = power(c, charging);
-            if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
+            if (!Float.isNaN(w)) rows.add(row(1, "功耗", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         if (has.test("battery") && batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, "Battery", (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
+            rows.add(row(1, "电量", (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
         }
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
-            if (rss >= 0) rows.add(row(1, "Game", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
-            if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " low" : ""), IconSpan.RAM,
+            if (rss >= 0) rows.add(row(1, "游戏", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
+            if (memTotal > 0) rows.add(row(1, "内存", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " low" : ""), IconSpan.RAM,
                     FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow)));
         }
         String drv = driver;
@@ -426,7 +426,7 @@ public final class Hud {
             float low = FrameStats.onePercentLowFps(frames, n);
             if (low1 && !Float.isNaN(low)) {
                 s.append('\u2002');
-                put(s, "1% low", GREY, SECONDARY_SIZE, false);
+                put(s, "最低 1%", GREY, SECONDARY_SIZE, false);
                 put(s, String.format(Locale.ROOT, "%.0f", low), secondary(FrameStats.lowLevel(low, target)), SECONDARY_SIZE, false);
             }
         }

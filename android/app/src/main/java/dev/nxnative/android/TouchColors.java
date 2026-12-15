@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -144,9 +146,9 @@ public final class TouchColors extends Activity {
     private void saveDesign() {
         EditText name = new EditText(this);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        name.setHint("Name");
+        name.setHint(Zh.t("Name"));
         name.setSingleLine();
-        new dev.peanuts.ui.Sheet(this).setTitle("Save these colors").setView(name)
+        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Save these colors")).setView(name)
                 .setPositiveButton("Save", (d, b) -> {
                     String n = name.getText().toString().trim();
                     if (n.isEmpty()) return;
@@ -181,7 +183,7 @@ public final class TouchColors extends Activity {
         box.addView(grid);
         EditText hex = new EditText(ctx);
         hex.setSingleLine();
-        hex.setHint("#RRGGBB");
+        hex.setHint(Zh.t("#RRGGBB"));
         if (now != null) hex.setText(now);
         PUi.add(box, hex, 8);
         dlg[0] = new dev.peanuts.ui.Sheet(ctx).setTitle(title).setView(box)
@@ -189,7 +191,7 @@ public final class TouchColors extends Activity {
                     String t = hex.getText().toString().trim();
                     if (!t.startsWith("#")) t = "#" + t;
                     if (t.matches("#[0-9A-Fa-f]{6}")) picked.accept(t.toUpperCase(java.util.Locale.ROOT));
-                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle("Not a color").setMessage("Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.")
+                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle(Zh.t("Not a color")).setMessage(Zh.t("Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14."))
                             .setPositiveButton("OK", null).show();
                 })
                 .setNeutralButton(none, (d, b) -> picked.accept(null))

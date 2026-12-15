@@ -1,5 +1,7 @@
 package dev.peanuts.settings;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.graphics.Color;
 import android.text.TextUtils;
@@ -131,7 +133,7 @@ public final class SectionUi {
             col.addView(v);
             row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             if (toggle) { Switch sw = new Switch(c); sw.setChecked(on); sw.setOnCheckedChangeListener(tl); row.addView(sw); }
-            else if (l != null) { TextView ch = new TextView(c); ch.setText("›"); ch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); row.addView(ch); }
+            else if (l != null) { TextView ch = new TextView(c); ch.setText(Zh.t("›")); ch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); row.addView(ch); }
             return row;
         }
     }

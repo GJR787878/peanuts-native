@@ -1,5 +1,7 @@
 package dev.peanuts.ingame;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -115,7 +117,7 @@ public final class PeanutsTab extends LinearLayout {
         // Save guard (beta)
         addView(head(a, "Save guard", "Beta"));
         CheckBox guard = new CheckBox(a);
-        guard.setText("Back up each time the game saves");
+        guard.setText(Zh.t("Back up each time the game saves"));
         guard.setChecked(h.guardOn());
         addView(guard);
         TextView guardLine = note(a, guardText(h));
@@ -127,7 +129,7 @@ public final class PeanutsTab extends LinearLayout {
         // Smoother next start (experimental)
         addView(head(a, "Smoother next start", "Experimental"));
         CheckBox learn = new CheckBox(a);
-        learn.setText("Learn shaders while playing");
+        learn.setText(Zh.t("Learn shaders while playing"));
         learn.setChecked(ShaderWatch.on(a, tid));
         addView(learn);
         TextView learnLine = note(a, learnText(a, tid));
@@ -138,6 +140,12 @@ public final class PeanutsTab extends LinearLayout {
         // The session report
         addView(head(a, "Session report", null));
         addView(report(a, tid));
+
+        // PEANUTS: the build and the table, so a screen says which build it is and that the Chinese table is there
+        TextView self = text(a, 10, LABEL, false);
+        self.setText(dev.nxnative.android.BuildConfig.NX_PEANUTS_ID + " · 词条 " + dev.peanuts.ui.Zh.size() + " · 自检 " + dev.peanuts.ui.Zh.t("Back to the game"));
+        self.setPadding(0, Look.dp(a, 14), 0, Look.dp(a, 4));
+        addView(self);
 
         refresh();
     }
@@ -195,19 +203,19 @@ public final class PeanutsTab extends LinearLayout {
             played.setText(GameStats.duration((int) (Session.playedMs() / 60000)));
             long total = dev.peanuts.ui.Cracked.total(a);
             count.setText(String.format(Locale.getDefault(), "%,d", total));
-            nuts.setContentDescription(total + " peanuts cracked");
+            nuts.setContentDescription(total + " 颗花生");
             float f = Session.fps(), l = Session.low1(), w = Session.watts();
             fps[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f", f));
-            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% low %.0f", l));
+            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l));
             pow[0].setText(Session.charging() ? "Charging" : Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
             float avg = Session.average(true, 150);   // the last five minutes
-            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W average", avg));
+            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W 平均", avg));
             int lv = Session.level(), left = Session.minutesLeft();
             bat[0].setText(lv < 0 ? NONE : lv + " %");
-            bat[1].setText(left > 0 ? GameStats.duration(left) + " left" : "");
+            bat[1].setText(left > 0 ? GameStats.duration(left) + " 可用" : "");
             int s = Session.soc(), pk = Session.socPeak();
             soc[0].setText(s == dev.peanuts.overlay.SocTemp.NONE ? NONE : s + " °C");
-            soc[1].setText(pk == Integer.MIN_VALUE ? "" : "peak " + pk);
+            soc[1].setText(pk == Integer.MIN_VALUE ? "" : "峰值 " + pk);
         });
         return card;
     }
@@ -248,18 +256,18 @@ public final class PeanutsTab extends LinearLayout {
         // Export: the report's file (JSON, for tools and an issue); Share: its text (a chat, a comment)
         export.setOnClickListener(v -> {
             File f = Session.save();
-            if (f == null) { dev.peanuts.ui.Toasts.makeText(a, "The report could not be written. Try again in a moment.", Toast.LENGTH_LONG).show(); return; }
+            if (f == null) { dev.peanuts.ui.Toasts.makeText(a, "报告写入失败，请稍后再试。", Toast.LENGTH_LONG).show(); return; }
             File j = new File(f.getParentFile(), f.getName().replace(".txt", ".json"));
             android.net.Uri u = ReportProvider.uri(a, j);
             Intent send = new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, u)
-                    .putExtra(Intent.EXTRA_SUBJECT, "Peanuts session report").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    .putExtra(Intent.EXTRA_SUBJECT, "Peanuts 会话报告").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(android.content.ClipData.newRawUri(j.getName(), u));
-            start(a, Intent.createChooser(send, "Export the session report"));
+            start(a, Intent.createChooser(send, "导出会话报告"));
         });
         share.setOnClickListener(v -> {
             Session.save();
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Session.text()).putExtra(Intent.EXTRA_SUBJECT, "Peanuts session report");
-            start(a, Intent.createChooser(send, "Share the session report"));
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Session.text()).putExtra(Intent.EXTRA_SUBJECT, "Peanuts 会话报告");
+            start(a, Intent.createChooser(send, "分享会话报告"));
         });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
@@ -271,7 +279,7 @@ public final class PeanutsTab extends LinearLayout {
             graph.set(Session.fpsHistory(60));
             float f = Session.fpsAverage(), l = Session.low1Session(), w = Session.wattsAverage();
             avg[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f fps", f));
-            avg[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% low %.0f", l));
+            avg[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l));
             pow[0].setText(Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
             pow[1].setText(String.format(Locale.ROOT, "%.1f Wh used", Session.whUsed()));
             int pk = Session.socPeak();
@@ -280,8 +288,8 @@ public final class PeanutsTab extends LinearLayout {
             peak[1].setText(st == 1 ? "1 stutter" : st + " stutters");
             String drv = Session.driverNow(), set = Session.settingsNow();
             StringBuilder s = new StringBuilder();
-            if (drv != null) s.append("GPU driver: ").append(drv);
-            if (set != null && !set.isEmpty()) s.append(s.length() > 0 ? "\n" : "").append("Settings: ").append(set);
+            if (drv != null) s.append("GPU 驱动：").append(drv);
+            if (set != null && !set.isEmpty()) s.append(s.length() > 0 ? "\n" : "").append("设置：").append(set);
             facts.setText(s);
             facts.setVisibility(s.length() > 0 ? VISIBLE : GONE);
         });
@@ -314,29 +322,29 @@ public final class PeanutsTab extends LinearLayout {
     }
 
     private static void start(Activity a, Intent i) {
-        try { a.startActivity(i); } catch (RuntimeException e) { dev.peanuts.ui.Toasts.makeText(a, "No app on this device takes it.", android.widget.Toast.LENGTH_LONG).show(); }
+        try { a.startActivity(i); } catch (RuntimeException e) { dev.peanuts.ui.Toasts.makeText(a, "此设备上没有能接收的应用。", android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     // ---- Lines ----
 
-    private static String goalText(int minutes) { return minutes <= 0 ? "No goal" : GameStats.duration(minutes); }
+    private static String goalText(int minutes) { return minutes <= 0 ? "不设目标" : GameStats.duration(minutes); }
 
     private static String guardText(Host h) {
         String why = h.guardNote();
-        if (h.guardOn() && why != null) return "On. The last backup did not finish: " + why;
-        if (!h.guardOn()) return "Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.";
+        if (h.guardOn() && why != null) return "已开启。上次备份没完成：" + why;
+        if (!h.guardOn()) return "已关闭。开启后保留最近 10 份自行备份，可在游戏页的“还原存档”里找回。";
         int n = h.guardCount();
-        if (n == 0) return "On. Nothing backed up yet: the game has not saved since.";
+        if (n == 0) return "已开启。还没有备份：游戏此后尚未存档。";
         long min = (android.os.SystemClock.elapsedRealtime() - h.guardLast()) / 60000;
-        return "On. " + n + (n == 1 ? " backup" : " backups") + " this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";
+        return "已开启。本次会话备份了 " + n + " 次，最近一次" + (min < 1 ? "就在刚才" : " " + min + " 分钟前") + "。";
     }
 
     private static String learnText(Context c, String tid) {
         ShaderWatch.Status s = ShaderWatch.status(c, tid);
-        String st = "This session: " + s.stutters + (s.stutters == 1 ? " stutter" : " stutters");
-        if (!ShaderWatch.available(c, tid)) return st + ". Not available for this game yet.";
-        if (!ShaderWatch.on(c, tid)) return st + ". On: the shaders this game uses are made before its next start, so it stutters less.";
-        return st + (s.learned >= 0 ? ", " + s.learned + " shaders learned" : "") + "." + (s.ready > 0 ? " " + s.ready + " are ready for the next start." : "");
+        String st = "本次会话卡顿 " + s.stutters + " 次";
+        if (!ShaderWatch.available(c, tid)) return st + "。此游戏暂不可用。";
+        if (!ShaderWatch.on(c, tid)) return st + "。已开启：游戏用到的着色器会在下次启动前预先生成，卡顿更少。";
+        return st + (s.learned >= 0 ? "，已学习 " + s.learned + " 个着色器" : "") + "。" + (s.ready > 0 ? s.ready + " 个已为下次启动准备就绪。" : "");
     }
 
     // ---- Small views in the panel's conventions (PanelPolish styles them) ----
@@ -344,7 +352,7 @@ public final class PeanutsTab extends LinearLayout {
     /** A heading as SidePanel.head (bold 15 sp, an 18 dp gap above, no side padding), with a badge after it */
     private static View head(Context c, String s, String badge) {
         TextView h = new TextView(c);
-        h.setText(s);
+        h.setText(Zh.t(s));
         h.setTypeface(Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
         h.setPadding(0, Look.dp(c, 18), 0, 0);
@@ -354,7 +362,7 @@ public final class PeanutsTab extends LinearLayout {
         row.setGravity(Gravity.BOTTOM);
         row.addView(h);
         TextView b = new TextView(c);
-        b.setText(badge.toUpperCase(Locale.ROOT));
+        b.setText(Zh.t(badge));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setLetterSpacing(0.08f);
@@ -374,7 +382,7 @@ public final class PeanutsTab extends LinearLayout {
     /** A note as SidePanel.note (12 sp, light grey) */
     private static TextView note(Context c, String s) {
         TextView n = new TextView(c);
-        n.setText(s);
+        n.setText(Zh.t(s));
         n.setTextSize(12);
         n.setTextColor(android.graphics.Color.LTGRAY);
         return n;
@@ -385,7 +393,7 @@ public final class PeanutsTab extends LinearLayout {
         row.setOrientation(HORIZONTAL);
         row.setPadding(0, Look.dp(c, 8), 0, 0);
         TextView n = text(c, 14, Look.TEXT, false), v = text(c, 14, Look.TEXT, false);
-        n.setText(name);
+        n.setText(Zh.t(name));
         v.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         row.addView(v);
@@ -405,7 +413,7 @@ public final class PeanutsTab extends LinearLayout {
 
     private static TextView button(Context c, String s, boolean primary) {
         TextView b = text(c, 14, primary ? Look.ON_YELLOW : Look.TEXT, primary);
-        b.setText(s);
+        b.setText(Zh.t(s));
         b.setGravity(Gravity.CENTER);
         b.setBackground(Look.round(primary ? Look.YELLOW : Look.CHIP, Look.dp(c, 10)));
         b.setFocusable(true);
@@ -421,7 +429,7 @@ public final class PeanutsTab extends LinearLayout {
 
     private static TextView label(Context c, String s) {
         TextView t = text(c, 10, LABEL, true);
-        t.setText(s);
+        t.setText(Zh.t(s));
         t.setLetterSpacing(0.08f);
         return t;
     }

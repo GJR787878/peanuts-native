@@ -17,7 +17,7 @@ import java.util.function.IntConsumer;
 final class StepSlider {
     private StepSlider() {}
 
-    static String title(String label, String[] names, int index) { return label + ": " + names[index]; }
+    static String title(String label, String[] names, int index) { return label + "：" + names[index]; }
 
     /** A slider set to index; the title goes to setTitle at each step, onChange(index) at each step the user makes. left / right: words under the ends, or null */
     static LinearLayout view(Context c, String label, String[] names, int index, String left, String right, Consumer<String> setTitle, IntConsumer onChange) {
@@ -61,7 +61,7 @@ final class StepSlider {
         CheckBox def = null;
         if (dflt != null) {
             def = new CheckBox(c);
-            def.setText("Default (" + dflt + ")");
+            def.setText("默认（" + dflt + "）");
             def.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);
             def.setOnCheckedChangeListener((b, on) -> slider.setAlpha(on ? 0.4f : 1f));

@@ -39,7 +39,7 @@ public final class Toasts {
         public void show() { Toasts.show(context, text, duration); }
     }
 
-    public static Note makeText(Context c, CharSequence text, int duration) { return new Note(c, text, duration); }
+    public static Note makeText(Context c, CharSequence text, int duration) { return new Note(c, Zh.t(text), duration); }   // PEANUTS: Chinese table
 
     public static Note makeText(Context c, int text, int duration) { return new Note(c, c.getText(text), duration); }
 
@@ -88,7 +88,7 @@ public final class Toasts {
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         lp.y = PUi.dp(a, 12);   // below the status bar: a dialog's window is laid out clear of it
         lp.windowAnimations = style(a, Motion.on() ? "PeanutsNote" : "PeanutsNoteReduced");
-        lp.setTitle("Peanuts note");
+        lp.setTitle(Zh.t("Peanuts note"));
         w.setAttributes(lp);
         d.setCancelable(false);
         try { d.show(); } catch (RuntimeException e) { Toast.makeText(a, text, ms > 2000 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show(); return; }

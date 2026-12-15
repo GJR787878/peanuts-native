@@ -521,7 +521,7 @@ public final class SettingsPage {
         String heading = null;
         for (int i = 0; i < content.getChildCount(); i++) {
             View v = content.getChildAt(i);
-            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = String.valueOf(((TextView) v).getText()).trim(); continue; }
+            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = Zh.en(String.valueOf(((TextView) v).getText()).trim()); continue; }
             if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;   // the header (a row), the hint line
             LinearLayout card = (LinearLayout) v;
             List<View> kids = new ArrayList<>();
@@ -533,7 +533,7 @@ public final class SettingsPage {
             Item last = null;
             for (View k : kids) {
                 String t = title(k);
-                if (t != null) { last = new Item(k, t, heading); out.add(last); }
+                if (t != null) { last = new Item(k, Zh.en(t), heading); out.add(last); }
                 else if (last != null) last.after.add(k);
             }
         }
@@ -1149,7 +1149,7 @@ public final class SettingsPage {
         if (search != null && search.isShowing()) return;
         Sheet.Body box = new Sheet.Body(a);
         android.widget.EditText q = new android.widget.EditText(a);
-        q.setHint("Search every setting");
+        q.setHint(Zh.t("Search every setting"));
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);

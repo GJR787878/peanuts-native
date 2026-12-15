@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.text.Editable;
 import android.text.InputType;
@@ -42,7 +44,7 @@ final class AdvancedPage {
         Ui.add(content, Ui.small(a, titleId == null ? "Every switch starts at Auto: nothing is written and the app decides. A change applies at the next start; a line in env.txt or Extra environment wins."
                 : "For " + name + " only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start."), 6);
         EditText q = new EditText(a);
-        q.setHint("Search a name, a symptom or DM_...");
+        q.setHint(Zh.t("Search a name, a symptom or DM_..."));
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -50,8 +52,8 @@ final class AdvancedPage {
         LinearLayout sw = new LinearLayout(a);
         sw.setOrientation(LinearLayout.HORIZONTAL);
         Switch exp = new Switch(a), dv = new Switch(a);
-        exp.setText("Experimental  ");
-        dv.setText("Developer  ");
+        exp.setText(Zh.t("Experimental  "));
+        dv.setText(Zh.t("Developer  "));
         exp.setChecked(experimental);
         dv.setChecked(dev);
         sw.addView(exp, Ui.wrap());
@@ -110,7 +112,7 @@ final class AdvancedPage {
             for (AdvancedTable.Row r : AdvancedTable.visible(rows, titleId, true, "")) if (r.area.equals(area)) mine.add(r);
             if (mine.isEmpty()) continue;
             boolean isOpen = open.contains(area);
-            TextView h = Ui.section(a, (isOpen ? "▾ " : "▸ ") + area + " (" + mine.size() + ")");
+            TextView h = Ui.section(a, (isOpen ? "▾ " : "▸ ") + Zh.t(area) + " (" + mine.size() + ")");
             h.setOnClickListener(v -> { if (!open.remove(area)) open.add(area); refresh.run(); });
             list.addView(h);
             if (!isOpen) continue;
@@ -221,7 +223,7 @@ final class AdvancedPage {
         String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + " (from Settings)" : "Auto" + (r.deflt.isEmpty() ? "" : ": " + r.deflt);
         if (r.owned()) {
             s.value("Set in " + r.owner + ".");
-            s.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(a).setTitle(r.title()).setMessage("This one has its own control: " + r.owner + ".").setPositiveButton("OK", null).show());
+            s.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(a).setTitle(r.title()).setMessage("此项有自己的控制器：" + r.owner + "。").setPositiveButton("OK", null).show());
         } else {
             s.value(shown).chevron(a);
             s.view.setOnClickListener(v -> edit(a, r, titleId, s));
@@ -255,7 +257,7 @@ final class AdvancedPage {
             String v = t.getText().toString().trim();
             if (v.isEmpty()) AdvancedSettings.set(a, r.name, titleId, null);
             else if (r.accepts(v)) AdvancedSettings.set(a, r.name, titleId, v);
-            else android.widget.Toast.makeText(a, "Not a value this row takes", android.widget.Toast.LENGTH_SHORT).show();
+            else android.widget.Toast.makeText(a, Zh.t("Not a value this row takes"), android.widget.Toast.LENGTH_SHORT).show();
             after.run();
         }).setNeutralButton("Auto", (x, w) -> { AdvancedSettings.set(a, r.name, titleId, null); after.run(); }).setNegativeButton("Cancel", null).show();
     }

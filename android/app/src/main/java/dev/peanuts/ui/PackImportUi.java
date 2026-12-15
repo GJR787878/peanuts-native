@@ -97,7 +97,7 @@ final class PackImportUi {
     /** What to import: a .zip made by Export pack…, or a pack folder (upstream's own question), then the system picker. replaces: the pack folder whose pack
      *  the player agreed to replace, null when none was there */
     private static void choose(Activity a, FirstImport.Game g, File replaces) {
-        new Sheet(a).setTitle("Import " + g.name + "'s pack from…")
+        new Sheet(a).setTitle("从以下位置导入 " + g.name + " 的整合包…")
                 .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
                     pending = new FirstImport.Pick(g.titleId, replaces);
                     PeanutsPrefs.packImportPick(a, pending.text());
@@ -176,7 +176,7 @@ final class PackImportUi {
             return;
         }
         Sheet.Body box = new Sheet.Body(a);
-        box.text("Importing " + g.name + "'s pack…");
+        box.text("正在导入 " + g.name + " 的整合包…");
         box.note("It is checked before it replaces anything.");
         ProgressBar bar = PUi.progress(a);
         bar.setIndeterminate(true);

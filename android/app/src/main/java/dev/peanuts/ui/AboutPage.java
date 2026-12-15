@@ -214,7 +214,7 @@ final class AboutPage {
         glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(glass, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         EditText e = new EditText(a);
-        e.setHint("Name, short name or title ID");
+        e.setHint(Zh.t("Name, short name or title ID"));
         e.setText(query);
         e.setSelection(query.length());
         e.setSingleLine(true);
@@ -232,7 +232,7 @@ final class AboutPage {
         x.setPadding(PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10));
         x.setContentDescription("Clear the search");
         x.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 999), 0, 0)));
-        x.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> e.setText("")));
+        x.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> e.setText(Zh.t(""))));
         x.setVisibility(query.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         f.addView(x, new LinearLayout.LayoutParams(PUi.dp(a, 40), PUi.dp(a, 40)));
         e.addTextChangedListener(new android.text.TextWatcher() {

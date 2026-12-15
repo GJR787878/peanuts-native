@@ -62,7 +62,7 @@ public final class PlayersTab extends LinearLayout {
     }
 
     /** The online players' heading (the card's own words would need Nextendo's classes here) */
-    static final String PLAYING_WITH = "Playing with you";
+    static final String PLAYING_WITH = "正在和你一起玩";
 
     private final Consumer<View> style;
     private final Card card;
@@ -318,10 +318,10 @@ public final class PlayersTab extends LinearLayout {
         pad.setPadding(Look.dp(c, 20), Look.dp(c, 4), Look.dp(c, 20), 0);
         pad.addView(in);
         AlertDialog d = new AlertDialog.Builder(c)
-                .setTitle(LocalText.CODE_BUTTON)
+                .setTitle(dev.peanuts.ui.Zh.t(LocalText.CODE_BUTTON))
                 .setView(pad)
-                .setPositiveButton(LocalText.JOIN_BUTTON, (x, w) -> typed(in.getText().toString()))
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(dev.peanuts.ui.Zh.t(LocalText.JOIN_BUTTON), (x, w) -> typed(in.getText().toString()))
+                .setNegativeButton(dev.peanuts.ui.Zh.t("Cancel"), null)
                 .create();
         in.setOnEditorActionListener((v, action, e) -> {
             if (action != EditorInfo.IME_ACTION_GO) return false;
@@ -430,7 +430,7 @@ public final class PlayersTab extends LinearLayout {
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         hl.leftMargin = Look.dp(c, 12);
         card.addView(hint, hl);
-        StringBuilder spelled = new StringBuilder("Room code");
+        StringBuilder spelled = new StringBuilder("房间代码");
         for (char ch : code.toCharArray()) spelled.append(' ').append(ch);   // read out one character at a time
         card.setContentDescription(spelled + ". " + LocalText.CODE_FOR);
         card.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -463,8 +463,8 @@ public final class PlayersTab extends LinearLayout {
     /** One player: the initial, the name (and This device, or when they joined), the Host mark, and for the host a Remove that asks first */
     private View row(Context c, PlayersList.Row w, String joined) {
         String name = w.node.name;
-        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "This device" : joined);
-        if (w.node.isHost()) r.addView(pill(c, "Host", Look.YELLOW, Look.ON_YELLOW));
+        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "这台设备" : joined);
+        if (w.node.isHost()) r.addView(pill(c, "房主", Look.YELLOW, Look.ON_YELLOW));
         StringBuilder desc = new StringBuilder(w.name());
         if (w.node.isHost()) desc.append(", host");
         if (w.self) desc.append(", this device");
@@ -478,7 +478,7 @@ public final class PlayersTab extends LinearLayout {
             r.addView(rm);
             r.setClickable(true);
             r.setOnClickListener(v -> ask(w));
-            desc.append(". Remove from the room");
+            desc.append("。从房间移除");
         }
         r.setFocusable(true);   // every row: the controller steps through the list
         r.setTag("node:" + w.node.index);

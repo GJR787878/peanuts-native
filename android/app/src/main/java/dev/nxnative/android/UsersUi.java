@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.text.InputType;
 import android.widget.EditText;
@@ -27,7 +29,7 @@ final class UsersUi {
         String[] items = new String[l.size()];
         for (int i = 0; i < l.size(); i++) items[i] = l.get(i).name + (l.get(i).uid.equals(def) ? "  ·  games start with this user" : "");
         dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(a);
-        b.setTitle("Users").setItems(items, (d, w) -> user(a, l.get(w), changed)).setNegativeButton("Close", null);
+        b.setTitle(Zh.t("Users")).setItems(items, (d, w) -> user(a, l.get(w), changed)).setNegativeButton("Close", null);
         if (l.size() < Users.MAX) b.setPositiveButton("Add user", (d, w) -> name(a, "Add user", "", n -> { Users.add(a, n); changed.run(); dialog(a, changed); }));
         b.show();
     }
@@ -46,7 +48,7 @@ final class UsersUi {
     private static void name(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
         EditText f = new EditText(a);
         f.setSingleLine(true); f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        f.setText(initial); f.setSelection(f.getText().length()); f.setHint("Name");
+        f.setText(initial); f.setSelection(f.getText().length()); f.setHint(Zh.t("Name"));
         FrameLayout box = new FrameLayout(a);
         box.addView(f);
         new dev.peanuts.ui.Sheet(a).setTitle(title).setView(box).setPositiveButton("OK", (d, w) -> {

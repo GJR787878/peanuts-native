@@ -1,5 +1,7 @@
 package dev.peanuts.ingame;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Outline;
@@ -42,10 +44,33 @@ public final class GameMenu extends FrameLayout {
         String valueText;
         boolean valueBad;
 
-        public Item(String icon, String title, boolean chevron, Runnable run) { this.icon = icon; this.title = title; this.chevron = chevron; this.run = run; }
+        final String key;   // the English title the row was made with (its comparisons use this)
+
+        public Item(String icon, String title, boolean chevron, Runnable run) {
+            this.icon = icon; this.key = title; this.title = fixed(title); this.chevron = chevron; this.run = run;
+        }
+
+        /** PEANUTS: the row's Chinese. The table first, then this file's own few, so a row reads Chinese even if the table is not there */
+        private static String fixed(String s) {
+            String t = Zh.t(s);
+            if (!t.equals(s)) return t;
+            switch (s) {
+                case "Back to the game": return "回到游戏";
+                case "Pause the game": return "暂停游戏";
+                case "Quick menu": return "快捷菜单";
+                case "Back up the save": return "备份存档";
+                case "Controllers": return "手柄";
+                case "Share log": return "分享日志";
+                case "Stop the game": return "停止游戏";
+                case "Companion": return "伴侣屏";
+                case "Arrange screens": return "排列屏幕";
+                default: return s;
+            }
+        }
 
         public String icon() { return icon; }
         public String title() { return title; }
+        public String key() { return key; }
         public boolean chevron() { return chevron; }
         public void run() { if (run != null) run.run(); }
         /** A value view of another menu that shows this row (GameRows) */
@@ -57,7 +82,7 @@ public final class GameMenu extends FrameLayout {
         public void value(String v, boolean bad) {
             valueText = v; valueBad = bad;
             for (TextView value : values) {
-                value.setText(v == null ? "" : v);
+                value.setText(v == null ? "" : Zh.t(v));
                 value.setTextColor(bad ? Look.BAD : Look.QUIET);
                 value.setVisibility(v == null || v.isEmpty() ? GONE : VISIBLE);
             }
@@ -230,7 +255,7 @@ public final class GameMenu extends FrameLayout {
         r.addView(ic, new LinearLayout.LayoutParams(is, is));
         TextView t = label(c, 15, Look.TEXT, Typeface.NORMAL);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        t.setText(it.title);
+        t.setText(Zh.t(it.title));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setPadding(Look.dp(c, 10), 0, Look.dp(c, 8), 0);
@@ -249,7 +274,7 @@ public final class GameMenu extends FrameLayout {
             r.addView(ch, cl);
         }
         r.setClickable(true);
-        r.setContentDescription(it.title);
+        r.setContentDescription(Zh.t(it.title));
         r.setOnClickListener(v -> { pad = false; sel = indexOf(it); paint(); press(it); });
         return r;
     }
@@ -271,16 +296,16 @@ public final class GameMenu extends FrameLayout {
         ask.setOrientation(LinearLayout.VERTICAL);
         ask.setPadding(Look.dp(c, 8), Look.dp(c, 4), Look.dp(c, 8), Look.dp(c, 2));
         TextView q = label(c, 15, Look.TEXT, Typeface.BOLD);
-        q.setText("Stop the game?");
+        q.setText(Zh.t("Stop the game?"));
         ask.addView(q);
         TextView w = label(c, 13, Look.QUIET, Typeface.NORMAL);
-        w.setText("Unsaved progress is lost. The log stays for Share log.");
+        w.setText(Zh.t("Unsaved progress is lost. The log stays for Share log."));
         w.setPadding(0, Look.dp(c, 4), 0, Look.dp(c, 8));
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.HORIZONTAL);
-        keep = button(c, "Keep playing", v -> { pad = false; cancelStop(); });
-        stopNow = button(c, "Stop", v -> { pad = false; if (stop.run != null) stop.run.run(); });
+        keep = button(c, "继续玩", v -> { pad = false; cancelStop(); });
+        stopNow = button(c, "停止", v -> { pad = false; if (stop.run != null) stop.run.run(); });
         stopNow.setTextColor(Look.BAD);
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(0, rowPx, 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, rowPx, 1);
@@ -452,8 +477,8 @@ public final class GameMenu extends FrameLayout {
         long t = startedAt.getAsLong();
         if (t <= 0) return "";
         long min = (android.os.SystemClock.elapsedRealtime() - t) / 60000;
-        if (min < 1) return "Just started";
-        if (min < 60) return "Playing for " + min + " min";
-        return "Playing for " + (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : "");
+        if (min < 1) return "刚刚开始";
+        if (min < 60) return "已玩 " + min + " 分钟";
+        return "已玩 " + (min / 60) + " 小时" + (min % 60 > 0 ? " " + (min % 60) + " 分钟" : "");
     }
 }

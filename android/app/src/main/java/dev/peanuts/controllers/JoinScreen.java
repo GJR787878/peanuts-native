@@ -1,5 +1,7 @@
 package dev.peanuts.controllers;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Typeface;
@@ -113,7 +115,7 @@ public final class JoinScreen extends FrameLayout {
         if (againRow.getChildCount() > 1) againRow.removeViewAt(1);
         againRow.addView(pill(c, null, "Switch to Docked", true, v -> {
             docked.run();
-            againText.setText("Docked now.");
+            againText.setText(Zh.t("Docked now."));
             againRow.removeView(v);
         }));
         againRow.setVisibility(VISIBLE);

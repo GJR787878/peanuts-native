@@ -113,7 +113,7 @@ public final class ModShareActivity extends Activity {
     private void list(File zip, boolean own, String name, List<String[]> built) {
         String[] labels = new String[built.size()];
         for (int k = 0; k < labels.length; k++) labels[k] = built.get(k)[1];
-        show(new dev.peanuts.ui.Sheet(this).setTitle("Which game is " + (name == null ? "this mod" : name) + " for?")
+        show(new dev.peanuts.ui.Sheet(this).setTitle("这个 Mod 属于哪个游戏？" + (name == null ? "" : "（" + name + "）"))
                 .setItems(labels, (x, w) -> { moving = true; install(zip, own, name, built.get(w)); }).setNegativeButton("Cancel", null), zip, own);
     }
 

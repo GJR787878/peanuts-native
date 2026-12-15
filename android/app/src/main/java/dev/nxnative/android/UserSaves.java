@@ -98,8 +98,8 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
 
     /** "Mario Kart's save" with one user, "Anna's save of Mario Kart" with more; word is "save" or "save data" */
     static String saveOf(Context a, Game g, String word) {
-        if (!several(a, g)) return g.name + "'s " + word;
-        return current(a, g).said + "'s " + word + " of " + g.name;
+        if (!several(a, g)) return g.name + " 的" + word;
+        return g.name + "（" + current(a, g).said + "）的" + word;
     }
 
     /** "Mario Kart has no save", or "Anna has no save of Mario Kart" */
@@ -308,7 +308,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
             t.row.addView(c, lp);
             if (w.uid.equals(had)) c.post(c::requestFocus);   // a controller's focus stays on the card it picked
         }
-        if (t.where != null) { File s = save(a, t.g); t.where.setText("The save: " + (s != null ? s.getPath() : "not set")); }
+        if (t.where != null) { File s = save(a, t.g); t.where.setText("存档：" + (s != null ? s.getPath() : "未设置")); }
         if (t.copy != null) copyLine(a, t.g, t.copy);
         if (base == null) return;
         new Thread(() -> {
@@ -351,7 +351,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
         String[] labels = new String[to.size()];
         for (int i = 0; i < labels.length; i++)
             labels[i] = to.get(i).name + "\n" + (SaveStore.hasFiles(Users.saveDir(base, to.get(i).uid)) ? "Has a save of this game: it is backed up, then replaced" : "No save of this game yet");
-        new dev.peanuts.ui.Sheet(a).setTitle("Copy " + saveOf(a, g, "save") + " to")
+        new dev.peanuts.ui.Sheet(a).setTitle("将 " + saveOf(a, g, "存档") + " 复制到")
                 .setItems(labels, (d, w) -> confirmCopy(a, g, src, from, to.get(w)))
                 .setNegativeButton("Cancel", null).show();
     }

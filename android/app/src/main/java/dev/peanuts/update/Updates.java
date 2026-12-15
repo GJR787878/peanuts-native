@@ -1,5 +1,7 @@
 package dev.peanuts.update;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -380,7 +382,7 @@ public final class Updates {
 
     private static void open(Activity a, Intent i) {
         try { a.startActivity(i); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(a, "This device has no app for that.", android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { android.widget.Toast.makeText(a, Zh.t("This device has no app for that."), android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     // ---- What's new in the version in hand

@@ -251,7 +251,7 @@ public final class PictureActivity extends Activity {
     /** The bar for the pick as it is now: its background ringed and named, Edit this Mii only for a Mii, Use this picture once there is one */
     private void markBar() {
         if (barLabel == null) return;
-        barLabel.setText("Background: " + UserPictures.BACKGROUND_NAMES[pick.background]);
+        barLabel.setText("背景：" + dev.peanuts.ui.Zh.t(UserPictures.BACKGROUND_NAMES[pick.background]));
         for (int k = 0; k < swatches.size(); k++) {
             boolean on = k == pick.background;
             swatches.get(k).setBackground(PUi.ripple(this, PUi.round(0xff000000 | UserPictures.BACKGROUNDS[k], PUi.dp(this, 11), PUi.col(this, on ? R.color.bn_banana : R.color.bn_card_stroke), PUi.dp(this, on ? 3 : 1))));

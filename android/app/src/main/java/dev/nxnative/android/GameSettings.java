@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.AlertDialog;
 import android.text.InputType;
 import android.view.Gravity;
@@ -150,8 +152,8 @@ final class GameSettings {
             seg[0] = Ui.add(card, new Ui.Segmented(a, new String[] {"Recommended", "Custom"}, 0, k -> {
                 if (k == 1) { custom = true; refresh[0].run(); return; }   // Custom keeps the player's values: nothing to change
                 if (Recommend.changedCount(Prefs.recStates(a, id)) == 0) { custom = false; refresh[0].run(); return; }
-                new dev.peanuts.ui.Sheet(a).setTitle("Use recommended \u00b7 " + g.name)
-                        .setMessage("The settings you changed for this game that have a recommendation for this phone take it again. Your other settings stay.")
+                new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Use recommended") + " \u00b7 " + g.name)
+                        .setMessage(Zh.t("The settings you changed for this game that have a recommendation for this phone take it again. Your other settings stay."))
                         .setPositiveButton("Use recommended", (x, w) -> { Prefs.backToRecommended(a, id); custom = false; again.run(); })
                         .setNegativeButton("Cancel", (x, w) -> seg[0].select(1)).setOnCancelListener(x -> seg[0].select(1)).show();
             }), 10);
@@ -313,7 +315,7 @@ final class GameSettings {
         controls.add(new Ui.Setting(a, "📳", "Rumble", null).toggle(a, Prefs.rumble(a, id), (b, on) -> Prefs.rumble(a, id, on)).says("The controller, or the phone without one", "No rumble"));
         controls.add(new Ui.Setting(a, "🕹️", "Button mapping", v -> PadMapUi.forGame(a, g, again)).value(PadMapUi.label(a, id)).chevron(a));
         controls.add(new Ui.Setting(a, "🎮", "On-screen controller", v -> TouchPage.open(a, id, g.name)).value(TouchPage.gameLabel(a, id)).chevron(a));   // this game's own settings and layout
-        controls.add(new Ui.Setting(a, "🎯", "Motion sensitivity", v -> motionSens(a, g, again)).value(Prefs.MOTION_NAMES[Prefs.motionSens(a, id)]).note("How far the phone's gyro turns the aim; from the next start").chevron(a));
+        controls.add(new Ui.Setting(a, "🎯", "体感灵敏度", v -> motionSens(a, g, again)).value(Prefs.MOTION_NAMES[Prefs.motionSens(a, id)]).note("手机陀螺仪转动的幅度；下次启动生效").chevron(a));
         // PEANUTS: the Xbox button labels row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
 
         // ---- Advanced: for testers ----
@@ -345,8 +347,8 @@ final class GameSettings {
         options.rows.addView(dev.peanuts.mods.CheatsPage.entry(a, id, g.name, g.gameDir, g.packDir, again));   // PEANUTS: Mods & Cheats, above Companion: its page has the cheats and the Mods section (install, on/off, delete; a code mod's build with mods)
         options.rows.addView(dev.peanuts.settings.CompanionSection.view(a, id, dev.peanuts.settings.CompanionSection.root(g.packDir)));   // PEANUTS: the Companion section (install/update/remove, second screen)
         Section[] all = GamePagePort.harvesting() ? new Section[] {picture, speed, options, controls, advanced} : perf ? new Section[] {picture, speed, advanced} : new Section[] {options, controls};   // Performance: what changes speed and picture; Game: the game's own options, language and controls   // PEANUTS: the page in areas takes every section's rows from one build
-        View reset = recLine != null ? null : Ui.button(a, "Reset to defaults", Ui.Kind.SOFT, v -> new dev.peanuts.ui.Sheet(a).setTitle("Reset to defaults \u00b7 " + g.name)
-                .setMessage("The game will follow global settings. Extra environment lines are kept.")
+        View reset = recLine != null ? null : Ui.button(a, "Reset to defaults", Ui.Kind.SOFT, v -> new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Reset to defaults") + " \u00b7 " + g.name)
+                .setMessage(Zh.t("The game will follow global settings. Extra environment lines are kept."))
                 .setPositiveButton("Reset", (x, w) -> { Prefs.resetGame(a, id); again.run(); }).setNegativeButton("Cancel", null).show());
         if (wide) rail(a, content, all, reset, again);
         else column(a, content, all, reset);
@@ -483,7 +485,7 @@ final class GameSettings {
     static String drsValue(int i) { return i <= 0 ? "Off" : "Between " + Prefs.DRS_NAMES[i] + " and 100% of the window"; }
 
     /** A list's choice without its explanation in brackets, as a row's value ("FSR 1 (sharp, fast)" reads "FSR 1"); the list shows it whole */
-    static String shortName(String s) { int i = s.indexOf(" ("); return i > 0 ? s.substring(0, i) : s; }
+    static String shortName(String s) { int i = s.indexOf(" ("); if (i < 0) i = s.indexOf("（"); return i > 0 ? s.substring(0, i) : s; }
 
     /** The GPU driver row's value: System, or the installed driver's name and version */
     static String driverShort(MainActivity a, String id) { GpuDriver.Info i = GpuDriver.selected(a, id); return i == null ? "System" : i.label(); }
@@ -509,11 +511,11 @@ final class GameSettings {
         if (!Prefs.limited(id) && Prefs.ownRate(a, id)) return "Game owned";
         if (Prefs.limited(id)) {   // PEANUTS: a stored 90 or 120 the display cannot show is kept, the game runs at the display's highest rate (fps cap audit B5)
             int v = Prefs.paceCap(a, id), hz = Prefs.displayMaxHz(a);
-            return Prefs.paceLabel(v) + (FrameRateCaps.onScreen(v, hz) != v ? ", runs at " + FrameRateCaps.limitRate(v, hz) + " fps on this screen" : "");
+            return Prefs.paceLabel(v) + (FrameRateCaps.onScreen(v, hz) != v ? "，此屏按 " + FrameRateCaps.limitRate(v, hz) + " 帧运行" : "");
         }
         int v = Prefs.fpsCap(a, id);
         Profile p = Profile.of(id);
-        if (v < 0 && p != null && p.fpsTarget > 0) return p.fpsTarget + " fps";   // PEANUTS: the profile's own target, which the game starts at (fps cap audit B3)
+        if (v < 0 && p != null && p.fpsTarget > 0) return p.fpsTarget + " 帧";   // PEANUTS: the profile's own target, which the game starts at (fps cap audit B3)
         return MainActivity.capLabel(v);
     }
 
@@ -534,7 +536,7 @@ final class GameSettings {
     static String gpuTsLabel(MainActivity a, String id) {
         String m = Prefs.gpuTs(a, id);
         Profile p = Profile.of(id);
-        return m != null ? gpuTsName(m) : "Game default · " + gpuTsName(p == null ? "segment" : p.gpuTs);
+        return m != null ? gpuTsName(m) : dev.peanuts.ui.Zh.t("Game default") + " · " + gpuTsName(p == null ? "segment" : p.gpuTs);
     }
 
     /**
@@ -565,7 +567,7 @@ final class GameSettings {
             done.run();
         });
         box.group(rg);
-        d[0] = Ui.sheet(a, "GPU timing · " + g.name, box).setNegativeButton("Cancel", null).show();
+        d[0] = Ui.sheet(a, dev.peanuts.ui.Zh.t("GPU timing") + " · " + g.name, box).setNegativeButton("Cancel", null).show();
     }
 
     /** The pack's scene_res rows (Pack.scenes), empty without a pack or from one that cannot be read */
@@ -606,7 +608,7 @@ final class GameSettings {
                 ResPresets.Preset p = ps.get(k);
                 boolean missing = p.overlay() && SceneRes.overlay(rows, pd, p.id) == null;
                 rb.setText(ResPresets.itemText(p, k == 0, p.id.equals(recPreset)) + (missing ? " \u00b7 needs Prepare again" : ""));
-            } else rb.setText("Advanced (for testers)\nwindow and 3D scene set apart");
+            } else rb.setText(Zh.t("Advanced (for testers)\nwindow and 3D scene set apart"));
             rb.setId(k + 1);
             rg.addView(rb);
         }
@@ -620,7 +622,7 @@ final class GameSettings {
             done.run();
         });
         box.group(rg);
-        d[0] = Ui.sheet(a, "Resolution \u00b7 " + g.name, box).setNegativeButton("Cancel", null).show();
+        d[0] = Ui.sheet(a, dev.peanuts.ui.Zh.t("Resolution") + " \u00b7 " + g.name, box).setNegativeButton("Cancel", null).show();
     }
 
     /** Game settings' value of Advanced › 3D scene: the choice's label, and when the pack has no overlay for it (made before the option, or the pack step refused the palette), what to do */
@@ -680,7 +682,7 @@ final class GameSettings {
         System.arraycopy(GameLanguage.NAMES, 0, labels, 1, GameLanguage.NAMES.length);
         String m = Prefs.ownGameLang(a, g.titleId);
         int checked = m == null ? 0 : 1 + Math.max(0, Arrays.asList(GameLanguage.CODES).indexOf(m));
-        new dev.peanuts.ui.Sheet(a).setTitle("Game language \u00b7 " + g.name).setSingleChoiceItems(labels, checked, (x, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Game language") + " \u00b7 " + g.name).setSingleChoiceItems(labels, checked, (x, w) -> {
             Prefs.gameLang(a, g.titleId, w == 0 ? null : GameLanguage.CODES[w - 1]);
             x.dismiss();
             done.run();
@@ -824,19 +826,19 @@ final class GameSettings {
             Integer rc = Prefs.recCap(a, g.titleId);
             // PEANUTS: Describe the game-owned default for an optional presentation cap.
             Profile p = Profile.of(g.titleId);
-            if (rc != null) labels[0] = "Recommended (" + Prefs.paceLabel(rc) + ")";
-            else if (FrameRateCaps.ownedBefore(p)) labels[0] = "Default (" + Prefs.paceLabel(FrameRateCaps.defaultLimit(p)) + ")";   // PEANUTS: opt-in present pacing and fps_owned_default: 60 fps, 30 without 60
-            else if (pl > 0) labels[0] = "Default (this game's: " + Prefs.paceLabel(Prefs.paceOf(pl)) + ")";
-            else labels[0] = "Default (Settings: " + Prefs.paceLabel(Prefs.paceOf(Prefs.fpsCap(a))) + ")";
+            if (rc != null) labels[0] = "推荐（" + Prefs.paceLabel(rc) + "）";
+            else if (FrameRateCaps.ownedBefore(p)) labels[0] = "默认（" + Prefs.paceLabel(FrameRateCaps.defaultLimit(p)) + "）";   // PEANUTS: opt-in present pacing and fps_owned_default: 60 fps, 30 without 60
+            else if (pl > 0) labels[0] = "默认（本游戏：" + Prefs.paceLabel(Prefs.paceOf(pl)) + "）";
+            else labels[0] = "默认（设置：" + Prefs.paceLabel(Prefs.paceOf(Prefs.fpsCap(a))) + "）";
             int checked = 0, cur = Prefs.paceCap(a, g.titleId), hz = Prefs.displayMaxHz(a);
             // PEANUTS: a rate the game has but this display cannot show is greyed with the reason; a stored one stays checked (it runs at the display's rate: capLabel)
             for (int k = 0; k < choices.length; k++) {
                 boolean has = FrameRateCaps.contains(allowed, choices[k]);
                 enabled[k + 1] = has && FrameRateCaps.contains(FrameRateCaps.onScreen(allowed, hz), choices[k]);
-                labels[k + 1] = Prefs.paceLabel(choices[k]) + (enabled[k + 1] ? "" : has ? ", this screen shows up to " + FrameRateCaps.screenMax(hz) + " fps" : ", unavailable for this game");   // PEANUTS: a comma, not a middle dot (build-text-style.md)
+                labels[k + 1] = Prefs.paceLabel(choices[k]) + (enabled[k + 1] ? "" : has ? "，此屏最高 " + FrameRateCaps.screenMax(hz) + " 帧" : "，此游戏不可用");   // PEANUTS: a comma, not a middle dot (build-text-style.md)
                 if (Prefs.ownFpsCap(a, g.titleId) && choices[k] == cur) checked = k + 1;
             }
-            new dev.peanuts.ui.Sheet(a).setTitle("Frame rate cap \u00b7 " + g.name).setSingleChoiceItems(capItems(a, labels, enabled), checked, (x, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Frame rate cap") + " \u00b7 " + g.name).setSingleChoiceItems(capItems(a, labels, enabled), checked, (x, w) -> {
                 if (!enabled[w]) return;
                 Prefs.fpsCap(a, g.titleId, w == 0 ? null : choices[w - 1]);
                 x.dismiss(); done.run();
@@ -865,7 +867,7 @@ final class GameSettings {
             if (!enabled[k + 2]) labels[k + 2] += FrameRateCaps.contains(FrameRateCaps.targetCaps(tp, FrameRateCaps.ALL_RATES), choices[k]) ? why : ", unavailable for this game";   // 90, 120 and a rate fps_modes leaves out: never
             if (own && choices[k] == cur) checked = k + 2;
         }
-        new dev.peanuts.ui.Sheet(a).setTitle("Frame rate cap \u00b7 " + g.name).setSingleChoiceItems(capItems(a, labels, enabled), checked, (x, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Frame rate cap") + " \u00b7 " + g.name).setSingleChoiceItems(capItems(a, labels, enabled), checked, (x, w) -> {
             if (!enabled[w]) return;
             Prefs.fpsCap(a, g.titleId, w == 0 ? null : w == 1 ? -1 : choices[w - 2]);
             x.dismiss();
@@ -879,12 +881,12 @@ final class GameSettings {
         t.setMinLines(4);
         t.setTypeface(android.graphics.Typeface.MONOSPACE);
         t.setTextSize(13);
-        t.setHint("DM_WATCH_STALL=25");
+        t.setHint(Zh.t("DM_WATCH_STALL=25"));
         t.setText(Prefs.gameEnv(a, g.titleId));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text("KEY=VALUE lines for the host, one a line (# starts a comment). They come after env.txt and win over it, for " + g.name + " only.");
         box.group(t);
-        Ui.sheet(a, "Extra environment · " + g.name, box).setPositiveButton("Save", (x, w) -> { Prefs.gameEnv(a, g.titleId, t.getText().toString()); done.run(); })
+        Ui.sheet(a, dev.peanuts.ui.Zh.t("Extra environment") + " · " + g.name, box).setPositiveButton("Save", (x, w) -> { Prefs.gameEnv(a, g.titleId, t.getText().toString()); done.run(); })
                 .setNeutralButton("Clear", (x, w) -> { Prefs.gameEnv(a, g.titleId, null); done.run(); }).setNegativeButton("Cancel", null).show();
     }
 
@@ -904,22 +906,22 @@ final class GameSettings {
     }
 
     private static void upscaler(MainActivity a, Game g, Runnable done) {   // the Upscaler (GameUpscaler: DM_VK_NDSR and the present's scaling); the in-game panel changes it live
-        choose(a, "Upscaler · " + g.name, GameUpscaler.MODES, firstLabel(recLabel(GameUpscaler.MODES, Recommend.UPSCALERS, Prefs.rec(a, g.titleId, Recommend.UPSCALER)), GameUpscaler.MODES[GameUpscaler.mode(a)]), GameUpscaler.ownMode(a, g.titleId), GameUpscaler.mode(a, g.titleId),
+        choose(a, dev.peanuts.ui.Zh.t("Upscaler") + " · " + g.name, GameUpscaler.MODES, firstLabel(recLabel(GameUpscaler.MODES, Recommend.UPSCALERS, Prefs.rec(a, g.titleId, Recommend.UPSCALER)), GameUpscaler.MODES[GameUpscaler.mode(a)]), GameUpscaler.ownMode(a, g.titleId), GameUpscaler.mode(a, g.titleId),
                v -> GameUpscaler.mode(a, g.titleId, v), done);
     }
 
     private static void sharpness(MainActivity a, Game g, Runnable done) {   // FSR's RCAS sharpening (GameUpscaler, DM_VK_NDSR_SHARP)
-        choose(a, "FSR sharpness · " + g.name, GameUpscaler.SHARP_NAMES, firstLabel(null, GameUpscaler.sharpName(GameUpscaler.sharp(a))), GameUpscaler.ownSharp(a, g.titleId),
+        choose(a, dev.peanuts.ui.Zh.t("FSR sharpness") + " · " + g.name, GameUpscaler.SHARP_NAMES, firstLabel(null, GameUpscaler.sharpName(GameUpscaler.sharp(a))), GameUpscaler.ownSharp(a, g.titleId),
                GameUpscaler.sharpIndex(GameUpscaler.sharp(a, g.titleId)), v -> GameUpscaler.sharp(a, g.titleId, v == null ? null : GameUpscaler.SHARPS[v]), done);
     }
 
     private static void crt(MainActivity a, Game g, Runnable done) {   // PEANUTS: the CRT filter (CrtFilter, DM_VK_CRT); the in-game panel changes it live
-        choose(a, "CRT filter · " + g.name, CrtFilter.MODES, firstLabel(null, CrtFilter.label(CrtFilter.mode(a))), CrtFilter.ownMode(a, g.titleId), CrtFilter.mode(a, g.titleId),
+        choose(a, dev.peanuts.ui.Zh.t("CRT filter") + " · " + g.name, CrtFilter.MODES, firstLabel(null, CrtFilter.label(CrtFilter.mode(a))), CrtFilter.ownMode(a, g.titleId), CrtFilter.mode(a, g.titleId),
                v -> CrtFilter.mode(a, g.titleId, v), done);
     }
 
     private static void dlssMode(MainActivity a, Game g, Runnable done) {   // the DLSS stand-in's mode (GameUpscaler.dlssMode, DM_VK_DLSS); the in-game panel changes it live
-        choose(a, "Upscaler · " + g.name, DlssTune.MODE_NAMES, firstLabel(recLabel(DlssTune.MODE_NAMES, Recommend.DLSS_MODES, Prefs.rec(a, g.titleId, Recommend.UPSCALER)), DlssTune.MODE_NAMES[DlssTune.MODE_DEFAULT]), GameUpscaler.ownDlssMode(a, g.titleId), GameUpscaler.dlssMode(a, g.titleId),
+        choose(a, dev.peanuts.ui.Zh.t("Upscaler") + " · " + g.name, DlssTune.MODE_NAMES, firstLabel(recLabel(DlssTune.MODE_NAMES, Recommend.DLSS_MODES, Prefs.rec(a, g.titleId, Recommend.UPSCALER)), DlssTune.MODE_NAMES[DlssTune.MODE_DEFAULT]), GameUpscaler.ownDlssMode(a, g.titleId), GameUpscaler.dlssMode(a, g.titleId),
                v -> GameUpscaler.dlssMode(a, g.titleId, v), done);
     }
 
@@ -934,7 +936,7 @@ final class GameSettings {
     }
 
     private static void motionSens(MainActivity a, Game g, Runnable done) {   // the phone's gyro scale (Prefs.MOTION_PCT, DM_MOTION_SENS); read when the game starts
-        StepSlider.dialog(a, "Motion sensitivity", " · " + g.name, Prefs.MOTION_NAMES, Prefs.motionSens(a, g.titleId), "Slower", "Faster",
+        StepSlider.dialog(a, "体感灵敏度", " · " + g.name, Prefs.MOTION_NAMES, Prefs.motionSens(a, g.titleId), "更慢", "更快",
                           Prefs.MOTION_NAMES[Prefs.MOTION_DEFAULT], Prefs.ownMotionSens(a, g.titleId), v -> Prefs.motionSens(a, g.titleId, v), done);
     }
     private static void drs(MainActivity a, Game g, Runnable done) {   // the render size's range (Prefs.DRS), from the next start; the in-game panel changes it live
@@ -970,7 +972,7 @@ final class GameSettings {
                     : " (3D view follows it; HUD and menus keep their 16:9 layout)");
         String cur = Prefs.aspect(a, g.titleId);
         int checked = cur == null ? 0 : Math.max(0, as.indexOf(cur) + 1);
-        new dev.peanuts.ui.Sheet(a).setTitle("Aspect ratio \u00b7 " + g.name).setSingleChoiceItems(labels, checked, (x, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Zh.t("Aspect ratio") + " \u00b7 " + g.name).setSingleChoiceItems(labels, checked, (x, w) -> {
             Prefs.aspect(a, g.titleId, w == 0 ? null : as.get(w - 1));
             x.dismiss();
             done.run();

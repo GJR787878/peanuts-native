@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -127,7 +129,7 @@ public final class TouchPage extends Activity {
 
         LinearLayout show = card(content, "Show");
         PUi.Setting mode = row("eye", "Show", modeLabel(TouchControls.mode(this, titleId)), null).chevron(this);
-        mode.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Show")
+        mode.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Show"))
                 .setSingleChoiceItems(TouchControls.MODE_NAMES, TouchControls.mode(this, titleId), (d, w) -> { prefs().edit().putInt(k("mode"), w).commit(); mode.value(modeLabel(w)); d.dismiss(); })
                 .setNegativeButton("Cancel", null).show());
         show.addView(mode.view);
@@ -137,7 +139,7 @@ public final class TouchPage extends Activity {
             String[] names = new String[secs.length];
             int at = 0, now = prefs().getInt(r("hide_after"), ControllerSettings.HIDE_AFTER);
             for (int k = 0; k < secs.length; k++) { names[k] = secs[k] == 0 ? "Off" : secs[k] + " s"; if (secs[k] == now) at = k; }
-            new dev.peanuts.ui.Sheet(this).setTitle("Hide after no touch").setSingleChoiceItems(names, at, (d, w) -> {
+            new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Hide after no touch")).setSingleChoiceItems(names, at, (d, w) -> {
                 prefs().edit().putInt(k("hide_after"), secs[w]).commit();
                 after.value(afterLabel(secs[w]));
                 d.dismiss();
@@ -239,13 +241,13 @@ public final class TouchPage extends Activity {
     private void games() {
         java.util.List<String> ids = new java.util.ArrayList<>(GameLayouts.games(prefs().getAll()));
         if (ids.isEmpty()) {
-            new dev.peanuts.ui.Sheet(this).setTitle("Games with their own layout")
-                    .setMessage("None yet. In a game, Edit layout changes that game's own layout first.").setPositiveButton("OK", null).show();
+            new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Games with their own layout"))
+                    .setMessage(Zh.t("None yet. In a game, Edit layout changes that game's own layout first.")).setPositiveButton("OK", null).show();
             return;
         }
         String[] names = new String[ids.size()];
         for (int k = 0; k < names.length; k++) names[k] = dev.peanuts.build.BuildLogShare.gameName(this, ids.get(k));
-        new dev.peanuts.ui.Sheet(this).setTitle("Games with their own layout")
+        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Games with their own layout"))
                 .setItems(names, (d, k) -> Ui.confirmDanger(this, "Reset " + names[k] + "'s layout?", "It uses the layout for all games again.", "Reset", () -> {
                     prefs().edit().remove(GameLayouts.key(ids.get(k))).commit();   // only that game's own layout
                     gamesRow.value(gamesLabel(GameLayouts.games(prefs().getAll()).size()));
@@ -264,8 +266,8 @@ public final class TouchPage extends Activity {
     /** A layout moved in groups by an earlier version moves over in the first game, where the picture's place is known: editing here would keep it for a guessed picture */
     private boolean oldLayoutWaits() {
         if (!preview.legacyPending()) return false;
-        new dev.peanuts.ui.Sheet(this).setTitle("Start a game first")
-                .setMessage("The controls you moved in an earlier version move over to the new layout the first time a game runs, because the picture's place is known only there. Edit the layout after that.")
+        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Start a game first"))
+                .setMessage(Zh.t("The controls you moved in an earlier version move over to the new layout the first time a game runs, because the picture's place is known only there. Edit the layout after that."))
                 .setPositiveButton("OK", null).show();
         return true;
     }

@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -19,7 +21,7 @@ final class CrtFilter {
     private CrtFilter() {}
 
     /** The choices in the order shown; the index is DM_VK_CRT's value. New choices go at the end: the stored choice is an index into this list */
-    static final String[] MODES = {"Off", "Scanlines", "CRT (scanlines, mask, vignette)", "Curved CRT (as CRT, with a curved screen)", "Dot matrix (a handheld LCD's dots)", "LCD3x (an LCD's RGB subpixels)"};
+    static final String[] MODES = {"关", "扫描线", "CRT（扫描线、荫罩、暗角）", "曲面 CRT（同 CRT，屏幕弯曲）", "点阵（掌机 LCD 的点）", "LCD3x（LCD 的 RGB 子像素）"};
     static final int OFF = 0;
 
     /** The default for every game (Settings › Graphics › Picture) */
@@ -36,7 +38,7 @@ final class CrtFilter {
     /** Whether the look is drawn on the companion's page on the bottom screen too (every game; dev.peanuts.CompanionCrt reads it, live) */
     static boolean bottom(Context c) { return Prefs.of(c).getBoolean("crt_bottom", false); }
     static void bottom(Context c, boolean on) { Prefs.of(c).edit().putBoolean("crt_bottom", on).commit(); }
-    static String label(int m) { return GameSettings.shortName(MODES[clamp(m)]); }
+    static String label(int m) { return dev.peanuts.ui.Zh.t(GameSettings.shortName(MODES[clamp(m)])); }
     private static int clamp(int m) { return m >= 0 && m < MODES.length ? m : OFF; }
 
     /** The host's switch for a run (env.txt lines come after it and win) */
@@ -53,12 +55,12 @@ final class CrtFilter {
     /** The in-game panel's rows (Display tab, under its "CRT filter" heading): one choice, applied at once and kept for this game */
     static void rows(Context c, LinearLayout box, String titleId) {
         RadioGroup g = new RadioGroup(c);
-        for (int i = 0; i < MODES.length; i++) { RadioButton b = new RadioButton(c); b.setText(MODES[i]); b.setId(3400 + i); g.addView(b); if (i == mode(c, titleId)) b.setChecked(true); }
+        for (int i = 0; i < MODES.length; i++) { RadioButton b = new RadioButton(c); b.setText(dev.peanuts.ui.Zh.t(MODES[i])); b.setId(3400 + i); g.addView(b); if (i == mode(c, titleId)) b.setChecked(true); }
         g.setOnCheckedChangeListener((gr, id) -> mode(c, titleId, id - 3400));
         box.addView(g);
         if (dev.peanuts.CompanionCrt.supported()) {   // the bottom screen's companion page, live (dev.peanuts.CompanionPage follows it)
             android.widget.CheckBox b = new android.widget.CheckBox(c);
-            b.setText("Also on the bottom screen (the companion)");
+            b.setText(Zh.t("Also on the bottom screen (the companion)"));
             b.setChecked(bottom(c));
             b.setOnCheckedChangeListener((v, on) -> bottom(c, on));
             box.addView(b);

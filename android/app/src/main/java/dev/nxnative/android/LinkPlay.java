@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -44,7 +46,7 @@ final class LinkPlay {
 
     static void dialog(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
-        new dev.peanuts.ui.Sheet(a).setTitle("Link Play")
+        new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("Link Play"))
                 .setSingleChoiceItems(new String[] {"Off", "Join PC host"}, "visit".equals(mode(a, id)) ? 1 : 0, (x, w) -> {
                     x.dismiss();
                     if (w == 0) {
@@ -61,12 +63,12 @@ final class LinkPlay {
         EditText addr = new EditText(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
-        addr.setHint("Host IPv4 address (optional :port)");
+        addr.setHint(Zh.t("Host IPv4 address (optional :port)"));
         addr.setText(get(a, "addr", id));
         box.group(addr);
 
         CheckBox inet = new CheckBox(a);
-        inet.setText("Internet / Tailscale");
+        inet.setText(Zh.t("Internet / Tailscale"));
         inet.setChecked(internet(a, id));
         box.group(inet);
         box.note("Use the same Internet setting as the PC host. A room code is required when this is on.");
@@ -74,7 +76,7 @@ final class LinkPlay {
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);
-        code.setHint("Host room code: XXXX-XXXX-XXXX-XXXX");
+        code.setHint(Zh.t("Host room code: XXXX-XXXX-XXXX-XXXX"));
         code.setText(room(a, id));
         code.setEnabled(inet.isChecked());
         inet.setOnCheckedChangeListener((v, on) -> { code.setEnabled(on); code.setError(null); addr.setError(null); });

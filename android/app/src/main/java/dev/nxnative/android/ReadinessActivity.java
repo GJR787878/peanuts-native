@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
@@ -109,8 +111,8 @@ public final class ReadinessActivity extends Activity {
     private void run() {
         if (running) return;
         running = true;
-        verdict.setText("Checking…");
-        summary.setText("");
+        verdict.setText(Zh.t("Checking…"));
+        summary.setText(Zh.t(""));
         setMark(-1);
         Context app = getApplicationContext();
         new Thread(() -> {

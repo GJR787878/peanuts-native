@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -264,7 +266,7 @@ final class TouchControls extends View {
     private boolean wouldShow() { return available && (mode == MODE_ON || mode == MODE_AUTO && !rule.padUsed()) && (shown || !button); }
 
     static final int MODE_AUTO = 0, MODE_ON = 1, MODE_OFF = 2;
-    static final String[] MODE_NAMES = {"Auto", "On", "Off"};
+    static final String[] MODE_NAMES = {"自动", "开", "关"};
     /** Show: Auto (hidden once a controller is used, until it disconnects), On or Off; a game's own when it has one (titleId null: every game's) */
     static int mode(Context c, String titleId) {
         SharedPreferences p = Prefs.open(c, "touch_controls");
@@ -777,7 +779,7 @@ final class TouchControls extends View {
         for (String p : Colors.PRESETS) looks.add(Colors.preset(p));
         for (java.util.Map.Entry<String, ControlsDoc.Look> e : Colors.readDesigns(prefs().getString("designs", null)).entrySet()) { names.add(e.getKey()); looks.add(e.getValue()); }
         int at = Colors.CUSTOM.equals(doc.look.preset) ? -1 : Math.max(0, Arrays.asList(Colors.PRESETS).indexOf(doc.look.preset));
-        new dev.peanuts.ui.Sheet(getContext()).setTitle("Colors for all games")
+        new dev.peanuts.ui.Sheet(getContext()).setTitle(Zh.t("Colors for all games"))
                 .setSingleChoiceItems(names.toArray(new String[0]), at, (d, k) -> { setLook(looks.get(k)); d.dismiss(); })
                 .setNegativeButton("Close", null).show();
     }
@@ -796,7 +798,7 @@ final class TouchControls extends View {
     /** The picture's position on this screen (the in-game panel's Picture rows): Top / Centre / Bottom of the free space */
     void positionRows(Context ctx, LinearLayout box) {
         TextView t = new TextView(ctx);
-        t.setText("Position (this screen)");
+        t.setText(Zh.t("Position (this screen)"));
         android.widget.RadioGroup rg = new android.widget.RadioGroup(ctx);
         rg.setOrientation(LinearLayout.HORIZONTAL);
         String[] names = {"Top", "Centre", "Bottom"};
@@ -978,7 +980,7 @@ final class TouchControls extends View {
         boolean[] begun = {false};
         Runnable step = () -> { if (!begun[0]) { begun[0] = true; editor.begin(); } };
         dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(getContext());
-        b.setTitle("Buttons")
+        b.setTitle(Zh.t("Buttons"))
                 .setMultiChoiceItems(names, on, (d, k, v) -> { step.run(); editor.setShown(at.get(k), v); relayout(); saveEdits(); })
                 .setNeutralButton("Show all", (d, w) -> { step.run(); editor.showAll(); relayout(); saveEdits(); })
                 .setPositiveButton("Done", null)
@@ -986,7 +988,7 @@ final class TouchControls extends View {
         if (closed == null)   // in the editor: a button of your own, in the middle, pressing what you pick
             b.setNegativeButton("Add a button", (d, w) -> pressesDialog("Add a button", null, got -> {
                 editor.begin();
-                if (editor.add(got, 0.5f, 0.5f) < 0) { editor.undo(); android.widget.Toast.makeText(getContext(), "A screen takes at most " + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads", android.widget.Toast.LENGTH_LONG).show(); return; }
+                if (editor.add(got, 0.5f, 0.5f) < 0) { editor.undo(); android.widget.Toast.makeText(getContext(), Zh.t("A screen takes at most ") + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads", android.widget.Toast.LENGTH_LONG).show(); return; }
                 relayout(); saveEdits();
                 note("on-screen controls: a button of your own pressing " + got);
             }));
@@ -1014,8 +1016,8 @@ final class TouchControls extends View {
             if (!(getContext() instanceof Activity)) return;
             if (gameKey == null)
                 Ui.confirmDanger((Activity) getContext(), "Reset the layout?", "Every control on this screen goes back to its default place and size. The picture goes back to its default place.", "Reset", this::resetLayout);
-            else new dev.peanuts.ui.Sheet(getContext()).setTitle("Reset the layout?")   // in a game: which layout
-                    .setMessage("This game: this screen goes back to the layout for all games.\n\nAll games: the layout for all games goes back to the default on this screen, and the picture to its default place. Games with their own layout keep it.")
+            else new dev.peanuts.ui.Sheet(getContext()).setTitle(Zh.t("Reset the layout?"))   // in a game: which layout
+                    .setMessage(Zh.t("This game: this screen goes back to the layout for all games.\n\nAll games: the layout for all games goes back to the default on this screen, and the picture to its default place. Games with their own layout keep it."))
                     .setNeutralButton("This game", (d, b) -> resetGame())
                     .setPositiveButton("All games", (d, b) -> { if (forGame) switchScope(); resetLayout(); })
                     .setNegativeButton("Cancel", null).show();
@@ -1415,7 +1417,7 @@ final class TouchControls extends View {
         mg.setOnCheckedChangeListener((g, id) -> { prefs().edit().putInt(ControllerSettings.gameKey("mode", titleId), id - 4000).commit(); setMode(id - 4000); });
         if (titleId != null) {   // in a game the rows are this game's own; the page in Settings has them for every game
             TextView hint = new TextView(ctx);
-            hint.setText("For this game. Settings › Controls › On-screen controller sets them for every game.");
+            hint.setText(Zh.t("For this game. Settings › Controls › On-screen controller sets them for every game."));
             box.addView(hint);
         }
         box.addView(mg);
@@ -1425,8 +1427,8 @@ final class TouchControls extends View {
         os.setMax(90); os.setProgress(Math.round(opacity * 100) - 10);   // 10..100 %
         ss.setMax(90); ss.setProgress(Math.round(scale * 100) - 60);     // 60..150 %
         os.setKeyProgressIncrement(5); ss.setKeyProgressIncrement(5);   // the D-pad's left / right: 5 % a press
-        lb.setText("Show the log over the game"); lb.setChecked(showLog(ctx));
-        Runnable labels = () -> { ol.setText("Opacity " + (os.getProgress() + 10) + " %"); sl.setText("Size " + (ss.getProgress() + 60) + " %"); };
+        lb.setText(Zh.t("Show the log over the game")); lb.setChecked(showLog(ctx));
+        Runnable labels = () -> { ol.setText("不透明度 " + (os.getProgress() + 10) + " %"); sl.setText("大小 " + (ss.getProgress() + 60) + " %"); };
         labels.run();
         SeekBar.OnSeekBarChangeListener live = new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar b, int v, boolean user) {
@@ -1445,7 +1447,7 @@ final class TouchControls extends View {
         lb.setOnCheckedChangeListener((b, v) -> prefs().edit().putBoolean("log", v).commit());
         box.addView(ol); box.addView(os); box.addView(sl); box.addView(ss);
         android.widget.Button ed = new android.widget.Button(ctx);   // the layout editor (runs onEditStart); the picture's position is in the panel's Picture rows (positionRows)
-        ed.setText("Edit layout");
+        ed.setText(Zh.t("Edit layout"));
         ed.setOnClickListener(v -> startEditLayout());
         box.addView(ed);
         box.addView(lb);

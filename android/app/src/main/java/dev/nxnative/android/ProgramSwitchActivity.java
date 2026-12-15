@@ -125,7 +125,7 @@ public final class ProgramSwitchActivity extends Activity {
             if (isFinishing() || isDestroyed()) return;
             dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(message).setCancelable(false)
                     .setNegativeButton("Close", (d, w) -> finish());
-            if (menu != null && Profile.missing(menu.titleId, menu.name) == null) b.setPositiveButton("Return to " + menu.name, (d, w) -> launch(req, menu, null));
+            if (menu != null && Profile.missing(menu.titleId, menu.name) == null) b.setPositiveButton("返回 " + menu.name, (d, w) -> launch(req, menu, null));
             b.show();
         });
     }

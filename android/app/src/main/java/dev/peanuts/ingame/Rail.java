@@ -1,5 +1,7 @@
 package dev.peanuts.ingame;
 
+import dev.peanuts.ui.Zh;   // PEANUTS: Chinese table (assets/zh.tsv)
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -225,7 +227,7 @@ public final class Rail {
         k.setBackground(dot);
         a.addView(k, new LinearLayout.LayoutParams(Look.dp(c, 24), Look.dp(c, 24)));
         TextView t = new TextView(c);
-        t.setText(label);
+        t.setText(dev.peanuts.ui.Zh.t(label));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         t.setTextColor(Look.TEXT);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -269,7 +271,7 @@ public final class Rail {
         gameFoot.setVisibility(View.VISIBLE);
         gameRows.scrollTo(0, 0);
         head.setVisibility(View.GONE);   // Game's own header (the cover, the name) is the top, as in the game menu: its first row goes back to the game
-        title.setText("Game");
+        title.setText(Zh.t("Game"));
         paintIcons();
         if (!focused()) focusable(false);
         moveBlock(gameItem, placed);
@@ -356,7 +358,7 @@ public final class Rail {
         paintIcons();
         for (int i = 0; i < items.size(); i++) items.get(i).setSelected(i == tab);
         if (!focused()) focusable(false);
-        title.setText(titleOf(tab >= 0 && tab < names.length ? names[tab] : ""));
+        title.setText(dev.peanuts.ui.Zh.t(titleOf(tab >= 0 && tab < names.length ? names[tab] : "")));
         if (tab >= 0 && tab < items.size()) moveBlock(items.get(tab), placed);
     }
 
@@ -449,5 +451,5 @@ public final class Rail {
     }
 
     /** A tab's title in the header ("General", the menu's own settings, reads Menu settings) */
-    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : tab; }
+    public static String titleOf(String tab) { return "General".equals(tab) ? "菜单设置" : tab; }
 }

@@ -128,7 +128,7 @@ public final class ModKitUi {
         }
         if (notes.isEmpty()) wrap.text("No notes for this mod kit yet.");
         android.app.AlertDialog.Builder d = PUi.sheet(a, "What's new in " + name, wrap).setNegativeButton(s.update != null ? "Later" : "Close", null);
-        if (s.update != null) d.setPositiveButton("Update to " + s.update.version, Feel.confirm((x, w) -> change.accept(s.update)));
+        if (s.update != null) d.setPositiveButton("更新到 " + s.update.version, Feel.confirm((x, w) -> change.accept(s.update)));
         if (s.back != null) d.setNeutralButton("Go back to " + s.back.version, Feel.confirm((x, w) -> change.accept(s.back)));
         d.show();
     }
