@@ -122,7 +122,7 @@ public final class Rail {
         b.setFocusable(true);
         b.setClickable(true);
         b.setDefaultFocusHighlightEnabled(false);   // the panel's yellow frame alone shows the focus (no grey veil over the button)
-        b.setContentDescription("Back");
+        b.setContentDescription(dev.peanuts.ui.Zh.t("Back"));
         b.setOnClickListener(v -> back.run());
         head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
         title = new TextView(c);
@@ -187,7 +187,7 @@ public final class Rail {
         item.setFocusable(true);
         item.setClickable(true);
         item.setDefaultFocusHighlightEnabled(false);   // the yellow frame alone, over the peanut block
-        item.setContentDescription(name);
+        item.setContentDescription(dev.peanuts.ui.Zh.t(name));
         item.setId(View.generateViewId());
         return item;
     }
@@ -215,7 +215,7 @@ public final class Rail {
         a.setPadding(Look.dp(c, 5), Look.dp(c, 4), Look.dp(c, 14), Look.dp(c, 4));
         a.setBackground(Look.round(Look.ROW, Look.dp(c, 999)));
         TextView k = new TextView(c);
-        k.setText(key);
+        k.setText(dev.peanuts.ui.Zh.t(key));
         k.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         k.setTypeface(Typeface.DEFAULT_BOLD);
         k.setTextColor(Look.SHEET | 0xFF000000);
@@ -236,7 +236,7 @@ public final class Rail {
         a.addView(t);
         a.setFocusable(false);
         a.setClickable(true);
-        a.setContentDescription(label);
+        a.setContentDescription(dev.peanuts.ui.Zh.t(label));
         a.setOnClickListener(v -> run.run());
         head.addView(a, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         action = a;

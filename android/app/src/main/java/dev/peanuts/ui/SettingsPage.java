@@ -278,7 +278,7 @@ public final class SettingsPage {
         PUi.add(t, line, 4);
         t.setClickable(true);
         t.setFocusable(true);
-        t.setContentDescription(s.label + ". " + SettingsSections.summary(s, kind));
+        t.setContentDescription(dev.peanuts.ui.Zh.t(s.label + ". " + SettingsSections.summary(s, kind)));
         t.setOnClickListener(v -> open(v, s.key));
         return t;
     }
@@ -333,8 +333,8 @@ public final class SettingsPage {
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s));
-            c.setContentDescription(s.label + ", Peanuts Native. " + line.getText());
+            line.setText(dev.peanuts.ui.Zh.t(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s)));
+            c.setContentDescription(dev.peanuts.ui.Zh.t(s.label + ", Peanuts Native. " + line.getText()));
         };
         g.run();
         glances.add(g);
@@ -370,8 +370,8 @@ public final class SettingsPage {
         PUi.add(t, line, 10);
         Runnable g = () -> {
             CharSequence x = glance(a, s);
-            line.setText(x);
-            t.setContentDescription(s.label + ". " + x);
+            line.setText(dev.peanuts.ui.Zh.t(x));
+            t.setContentDescription(dev.peanuts.ui.Zh.t(s.label + ". " + x));
             if (s.key.equals("users")) { faceBox.removeAllViews(); faceBox.addView(face(a, s)); }
         };
         g.run();
@@ -774,7 +774,7 @@ public final class SettingsPage {
         e.addView(t, tp);
         e.setFocusable(true);
         e.setClickable(true);
-        e.setContentDescription(s.label);
+        e.setContentDescription(dev.peanuts.ui.Zh.t(s.label));
         e.setOnClickListener(l);
         style(e, s.key.equals(current));
         return e;
@@ -1235,13 +1235,13 @@ public final class SettingsPage {
             for (int i = 0; i < shown; i++) {
                 AdvancedPort.Hit h = adv.get(i);
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
+                        .value(h.tryIf.isEmpty() ? null : dev.peanuts.ui.Zh.t("Try this if ") + dev.peanuts.ui.Zh.t(h.tryIf) + "。").chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, "settings");
                 card.addView(r.view);
             }
             if (adv.size() > shown) {
-                PUi.Setting more = new PUi.Setting(a, "", "All " + adv.size() + " in Advanced", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
+                PUi.Setting more = new PUi.Setting(a, "", "高级设置中的全部 " + adv.size() + " 项", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
                 likeUpstream(more.view);
                 tileIcon(more.view, "search");
                 card.addView(more.view);

@@ -129,7 +129,7 @@ public final class ModShareActivity extends Activity {
         AlertDialog wait = PUi.sheet(this, "Adding to " + g[1], box).setCancelable(false).create();
         wait.show();   // before the install, which can end before it returns (a zip too large for the free space)
         String problem = dev.peanuts.settings.ModsSection.installShared(this, g[0], g[1], g[2], g[3], zip, own, name, (done, total, file) -> {
-            text.setText(total > 0 ? PUi.joined((done * 100 / total) + " %", file) : file);
+            text.setText(dev.peanuts.ui.Zh.t(total > 0 ? PUi.joined((done * 100 / total) + " %", file) : file));
             bar.setIndeterminate(total <= 0);
             if (total > 0) bar.setProgress((int) (done * 1000 / total));
         }, (ok, message) -> {

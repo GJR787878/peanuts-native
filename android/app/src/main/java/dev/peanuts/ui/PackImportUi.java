@@ -51,15 +51,15 @@ final class PackImportUi {
 
     /** Why Import pack… cannot run for this title now: {code, sentence} (the control interface's codes), null when it can */
     static String[] refusal(Activity a, Library lib, LibraryScanner.Title t, String titleId) {
-        if (lib == null) return new String[] {"no_home", "Home was not drawn yet."};
-        if (t == null) return new String[] {"unknown_title", titleId + " is not in the library (scan first)."};
+        if (lib == null) return new String[] {"no_home", "主页尚未绘制完成。"};
+        if (t == null) return new String[] {"unknown_title", titleId + " 不在资料库中（请先扫描）。"};
         if (t.status == LibraryScanner.Status.NO_PROFILE) return new String[] {"not_in_app", String.valueOf(Upstream.profileMissing(t.titleId, t.name))};
-        if (t.status == LibraryScanner.Status.READY) return new String[] {"built", t.name + " is built: import a pack on its page, on the Storage tab."};
-        if (t.base == null) return new String[] {"no_base", "No base game of " + t.name + " was found. Only an update or DLC is in the folder."};
-        if (!t.base.file.exists()) return new String[] {"file_gone", t.base.file.getName() + " is no longer where the app found it. Rescan, then import the pack."};
-        if (lib.building(t.titleId)) return new String[] {"busy", "Building now: the progress is on the game's card."};
-        if (PackImport.busy(t.titleId)) return new String[] {"busy", "An import of " + t.name + "'s pack is still working."};
-        if (!Environment.isExternalStorageManager()) return new String[] {"no_access", "The app needs All files access to read the pack. Allow it, then import the pack."};
+        if (t.status == LibraryScanner.Status.READY) return new String[] {"built", "《" + t.name + "》已构建：请在其游戏页的“存储”标签导入整合包。"};
+        if (t.base == null) return new String[] {"no_base", "未找到《" + t.name + "》的本体游戏，文件夹中只有更新或 DLC。"};
+        if (!t.base.file.exists()) return new String[] {"file_gone", t.base.file.getName() + " 已不在应用找到它的位置。请重新扫描，然后导入整合包。"};
+        if (lib.building(t.titleId)) return new String[] {"busy", "正在构建：进度显示在游戏卡片上。"};
+        if (PackImport.busy(t.titleId)) return new String[] {"busy", "《" + t.name + "》的整合包仍在导入中。"};
+        if (!Environment.isExternalStorageManager()) return new String[] {"no_access", "应用需要“所有文件访问权限”才能读取整合包，请授权后再导入。"};
         return null;
     }
 
@@ -116,7 +116,7 @@ final class PackImportUi {
         if (p == null || result != Activity.RESULT_OK || data == null || data.getData() == null) return true;
         String path = request == REQ_ZIP ? Upstream.documentToPath(data.getData()) : Upstream.treeToPath(data.getData());
         if (path == null) {
-            refused(a, "That " + (request == REQ_ZIP ? "file" : "folder") + " is not on the phone's storage by a path the app can read. Pick it from the phone's storage (the menu, then the phone's name), not from Recent, Downloads or a cloud provider.", String.valueOf(data.getData()));
+            refused(a, "该" + (request == REQ_ZIP ? "文件" : "文件夹") + "不在应用可读取的本机存储路径中。请从“手机存储”（菜单 → 手机名称）中选择，不要从“最近”“下载”或云盘中选择。", String.valueOf(data.getData()));
             return true;
         }
         if (!Library.scannedOnce() && PeanutsPrefs.gameDir(a) != null) {   // a process made anew: the library knows the game once its first scan ended

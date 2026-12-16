@@ -381,8 +381,20 @@ static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h);
 // list under every driver, and on Qualcomm's driver, which takes no such view, the images lost UBWC and drew in strips (the file is the game's, whichever driver runs it)
 static _Thread_local int t_vl_run;
 static pthread_mutex_t g_vlmu;
+static int target_cube_compat(const vka_img *a, const tex_t *t) {
+    if (a->d.target == t->d.target) return a->d.depth == t->d.depth;
+    // PEANUTS(upstream-candidate): 2D_ARRAY, CUBEMAP and CUBEMAP_ARRAY share one layered 2D block-linear layout (nvn_tex.c) and one
+    // VK_IMAGE_TYPE_2D image when CUBE_COMPATIBLE was set at creation (img_create_: square, layers a multiple of 6, 1 sample, non-sparse).
+    // MLB The Show 26 builds its HDR IBL cubemaps as 2D_ARRAY (target 4) and samples them as CUBEMAP (target 8) over the same storage.
+    int at = a->d.target, tt = t->d.target;
+    int ac = at == NVN_TEXTURE_TARGET_2D_ARRAY || at == NVN_TEXTURE_TARGET_CUBEMAP || at == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY;
+    int tc = tt == NVN_TEXTURE_TARGET_2D_ARRAY || tt == NVN_TEXTURE_TARGET_CUBEMAP || tt == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY;
+    if (!ac || !tc) return 0;
+    uint32_t tl = t->L.layers ? t->L.layers : 1;
+    return !a->base && a->layers == tl && (a->cflags & VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT) != 0;
+}
 static int same_shape(const vka_img *a, const tex_t *t, const vka_fmt *f, int learn) {   // learn = 0: a diagnostic's question (vka_cap_shared), nothing learned or logged
-    if (a->mem != t->mem || a->d.target != t->d.target || a->d.width != t->d.width || a->d.height != t->d.height || a->d.depth != t->d.depth || a->d.levels != t->d.levels || a->d.samples != t->d.samples) return 0;
+    if (a->mem != t->mem || !target_cube_compat(a, t) || a->d.width != t->d.width || a->d.height != t->d.height || a->d.levels != t->d.levels || a->d.samples != t->d.samples) return 0;
     if (a->f.vk == f->vk) return 1;
     if (!(a->f.kind <= 2 && f->kind <= 2 && a->f.bpb == f->bpb && !compressed(&a->f) && !compressed(f))) return 0;
     int lv = img_lists(a, f->vk), lw = img_lists(a, f->view);

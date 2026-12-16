@@ -82,7 +82,7 @@ public final class GameMenu extends FrameLayout {
         public void value(String v, boolean bad) {
             valueText = v; valueBad = bad;
             for (TextView value : values) {
-                value.setText(v == null ? "" : Zh.t(v));
+                value.setText(dev.peanuts.ui.Zh.t(v == null ? "" : Zh.t(v)));
                 value.setTextColor(bad ? Look.BAD : Look.QUIET);
                 value.setVisibility(v == null || v.isEmpty() ? GONE : VISIBLE);
             }
@@ -118,7 +118,7 @@ public final class GameMenu extends FrameLayout {
         scrim = new View(c);
         scrim.setBackgroundColor(Look.SCRIM);
         scrim.setOnClickListener(v -> close(null));
-        scrim.setContentDescription("Back to the game");
+        scrim.setContentDescription(dev.peanuts.ui.Zh.t("Back to the game"));
         addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         sheet = new LinearLayout(c);
@@ -211,13 +211,13 @@ public final class GameMenu extends FrameLayout {
 
     /** The game: its name, its version (null until read) and when this session started (SystemClock.elapsedRealtime, 0 unknown; asked at each opening) */
     public void game(String gameName, String ver, java.util.function.LongSupplier started) {
-        name.setText(gameName == null ? "" : gameName);
+        name.setText(dev.peanuts.ui.Zh.t(gameName == null ? "" : gameName));
         version(ver);
         startedAt = started == null ? () -> 0 : started;
     }
 
     public void version(String ver) {
-        version.setText(ver == null ? "" : ver);
+        version.setText(dev.peanuts.ui.Zh.t(ver == null ? "" : ver));
         version.setVisibility(ver == null || ver.isEmpty() ? GONE : VISIBLE);
     }
 
@@ -323,7 +323,7 @@ public final class GameMenu extends FrameLayout {
     private TextView button(Context c, String s, View.OnClickListener l) {
         TextView t = label(c, 14, Look.TEXT, Typeface.NORMAL);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setGravity(Gravity.CENTER);
         t.setBackground(Look.round(Look.ROW, Look.dp(c, 10)));
         t.setClickable(true);
@@ -407,7 +407,7 @@ public final class GameMenu extends FrameLayout {
 
     /** A line under the rows (a backup that did not finish), null to hide it */
     public void note(String s, boolean bad) {
-        note.setText(s == null ? "" : s);
+        note.setText(dev.peanuts.ui.Zh.t(s == null ? "" : s));
         note.setTextColor(bad ? Look.BAD : Look.TAN);
         note.setVisibility(s == null ? GONE : VISIBLE);
     }
@@ -434,7 +434,7 @@ public final class GameMenu extends FrameLayout {
         if (stopRow != null && stopRow.getParent() == null) { bottom.removeAllViews(); bottom.addView(stopRow); }
         sel = 0;
         note(null, false);
-        time.setText(played());
+        time.setText(dev.peanuts.ui.Zh.t(played()));
         paint();
         scroll.scrollTo(0, 0);
         setVisibility(VISIBLE);

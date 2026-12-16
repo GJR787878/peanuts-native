@@ -135,9 +135,9 @@ public final class FirstImport {
     /** For a game with a dump folder or .nup: a pack made from another build than that file (BuildCheck's OTHER_BUILD and MISSING) */
     public static String otherBuild(Game g, String packVersion) {
         long v = parse(packVersion);
-        return (v < 0 ? "That pack was made from another build of " + g.name + " than the game file here."
-                : "That pack was made from " + label(v, g.builds) + " of " + g.name + ", another build than the game file here.")
-                + " Import a pack made from this game file, or use Build.";
+        return (v < 0 ? "该整合包由 " + g.name + " 的另一个构建版本制作，与这里的游戏文件不一致。"
+                : "该整合包由 " + g.name + " 的 " + label(v, g.builds) + " 制作，与这里的游戏文件是不同构建。")
+                + " 请导入由当前游戏文件制作的整合包，或使用“构建”。";
     }
 
     /** Where the game a pack is for stands in the library: not in it, in it and not built (its sheet has Import pack…), built (its page's Storage tab has it) */

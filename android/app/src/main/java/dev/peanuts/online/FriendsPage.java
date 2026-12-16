@@ -256,8 +256,8 @@ final class FriendsPage {
         f.setSingleLine(true);
         f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        f.setHint(NextendoText.FRIEND_CODE_HINT);
-        f.setContentDescription(NextendoText.FRIEND_CODE);
+        f.setHint(dev.peanuts.ui.Zh.t(NextendoText.FRIEND_CODE_HINT));
+        f.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.FRIEND_CODE));
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(f);
@@ -380,7 +380,7 @@ final class FriendsPage {
         wl.rightMargin = PUi.dp(c, 8);
         r.addView(words, wl);
         String said = x.favorite ? n + ", " + NextendoText.FAVORITE : n;
-        r.setContentDescription(line == null ? said : said + ". " + line);
+        r.setContentDescription(dev.peanuts.ui.Zh.t(line == null ? said : said + ". " + line));
         return r;
     }
 }

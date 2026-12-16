@@ -130,7 +130,7 @@ public final class GameCatalogPage extends Activity {
         ClipboardManager cm = getSystemService(ClipboardManager.class);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Title ID", game.titleId));
         Haptics.play(getWindow().getDecorView(), Haptics.Word.TICK);
-        Toasts.makeText(this, "Title ID " + game.titleId + " copied.", Toast.LENGTH_SHORT).show();
+        Toasts.makeText(this, "已复制 Title ID " + game.titleId, Toast.LENGTH_SHORT).show();
     }
 
     // ---- The page
@@ -229,9 +229,9 @@ public final class GameCatalogPage extends Activity {
     /** In your library, and its state in Home's words; null when it is not in the library */
     private View state() {
         String s = state;
-        if (s == null) return PUi.small(this, "Not in your library");
+        if (s == null) return PUi.small(this, "不在你的资料库中");
         boolean ready = s.equals("Ready");
-        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.bn_leaf : s.equals("Build needed") ? R.color.bn_text_2 : R.color.bn_danger);
+        TextView t = PUi.status(this, "已在资料库：" + dev.peanuts.ui.Zh.t(s), ready ? R.color.bn_leaf : s.equals("Build needed") ? R.color.bn_text_2 : R.color.bn_danger);
         t.setMaxLines(2);
         return t;
     }
@@ -295,8 +295,8 @@ public final class GameCatalogPage extends Activity {
         }
         if ("Wrong version".equals(state)) {   // the files are a version this app does not build
             LinearLayout w = PUi.inner(this, R.color.bn_warn_tint);
-            w.addView(PUi.text(this, "Your files have an update this app does not build", 15, R.color.bn_text, 700));
-            PUi.add(w, PUi.body(this, "Dump update " + GameCatalog.or(game.updates()) + " (title ID " + game.updateId() + ") and add it, then build again."), 4);
+            w.addView(PUi.text(this, "你的文件版本暂不支持构建", 15, R.color.bn_text, 700));
+            PUi.add(w, PUi.body(this, "请转储更新 " + GameCatalog.or(game.updates()) + "（Title ID " + game.updateId() + "）并添加，然后重新构建。"), 4);
             LinearLayout.LayoutParams lp = PUi.fill();
             if (wide) lp.bottomMargin = PUi.dp(this, 10); else lp.topMargin = PUi.dp(this, 14);
             column.addView(w, wide ? 0 : column.indexOfChild(need.card) - 1, lp);
@@ -318,12 +318,12 @@ public final class GameCatalogPage extends Activity {
         String base = "Title ID " + game.titleId;
         if (ups.isEmpty()) {
             String v = game.versions.isEmpty() ? "" : game.versions.get(0);
-            s.row("The base game", base + (v.isEmpty() ? ". No update." : ". Version " + v + ", no update."));
+            s.row("本体游戏", base + (v.isEmpty() ? "。无更新。" : "。版本 " + v + "，无更新。"));
         } else {
             s.row("The base game", base);
             String newest = ups.get(ups.size() - 1);
-            String more = (ups.size() > 1 ? " " + newest + " is the newest." : "") + (game.baseAlone() ? " Without it, the base game builds too." : "");
-            s.row("Update " + GameCatalog.or(ups), "Title ID " + game.updateId() + (more.isEmpty() ? "" : "." + more));   // a title ID alone ends as the base game's does
+            String more = (ups.size() > 1 ? " " + newest + " 为最新版。" : "") + (game.baseAlone() ? "没有更新时，本体游戏也能构建。" : "");
+            s.row("更新 " + GameCatalog.or(ups), "Title ID " + game.updateId() + (more.isEmpty() ? "" : "。" + more));   // a title ID alone ends as the base game's does
         }
         s.row("DLC", "Optional. DLC you own goes with the game into the build.");
         if (state != null) s.row("Your files", yours(state));
@@ -373,7 +373,7 @@ public final class GameCatalogPage extends Activity {
         if (f.linkPlay) s.row("Link Play", "Plays together with a PC that hosts the game.");
         if (f.fpsMax > 60) s.row("Up to " + f.fpsMax + " fps", "Frame rate cap, in the game's Graphics.");
         if (f.fill) s.row("Display Fill", f.fillUntested ? "Not tested on this game yet." : "The picture takes the shape of your screen.");
-        if (f.options > 0) s.row(f.options == 1 ? "A game option of its own" : f.options + " game options of its own", "In the game's Game options.");
+        if (f.options > 0) s.row(f.options == 1 ? "拥有 1 个专属游戏选项" : "拥有 " + f.options + " 个专属游戏选项", "位于游戏的 游戏选项 中。");
         return s;
     }
 
@@ -410,7 +410,7 @@ public final class GameCatalogPage extends Activity {
         Button reports = PUi.button(this, "Reports on GitHub", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> AboutPage.open(this, AboutData.REPO + "/issues?q=" + game.titleId)));
         reports.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(this, "external", Icons.Ink.NORMAL), null);
         reports.setCompoundDrawablePadding(PUi.dp(this, 6));
-        reports.setContentDescription("Reports on GitHub, opens the browser");
+        reports.setContentDescription(dev.peanuts.ui.Zh.t("Reports on GitHub, opens the browser"));
         reports.setOnFocusChangeListener((v, has) -> { if (has) explain(s, "Reports on GitHub"); });
         PUi.add(column, reports, 4, PUi.wrap());
         sections.add(s);
@@ -461,9 +461,9 @@ public final class GameCatalogPage extends Activity {
         Section need = sections.isEmpty() ? null : sections.get(0);
         if (s == null) {
             e.icon = "dlc";
-            e.title = "What you need";
-            e.text = game.updates().isEmpty() ? "Dump the base game. This app builds it without an update."
-                    : "Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.";
+            e.title = "你需要准备";
+            e.text = game.updates().isEmpty() ? "转储本体游戏即可，本应用无需更新即可构建。"
+                    : "转储本体游戏及其任意一个更新。它们的 Title ID 仅最后三位不同：000 是本体，800 是更新。";
             e.rows = need == null ? new ArrayList<>() : need.rows;
             e.key = "need";
         } else {
@@ -481,7 +481,7 @@ public final class GameCatalogPage extends Activity {
         e.place = game.name;
         List<String[]> keys = new ArrayList<>();
         if (press != null) keys.add(new String[] {"A", press});   // a section's card has nothing to press
-        keys.add(new String[] {"X", "Copy title ID"});
+        keys.add(new String[] {"X", "复制 Title ID"});
         keys.add(new String[] {"B", "Back"});
         e.keys = keys;
         BottomScreen.pageExplain(e);

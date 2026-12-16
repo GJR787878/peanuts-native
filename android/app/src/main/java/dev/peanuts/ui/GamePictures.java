@@ -260,7 +260,7 @@ public final class GamePictures {
                 if (request == REQ_COVER) setCover(a, id, in); else setBanner(a, id, in);
                 mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), "own");   // the player's own: the frontend's no longer replaces it
             }
-        }, "That file is not a picture this phone can read.");
+        }, "该文件不是这台手机可读取的图片。");
         return true;
     }
 
@@ -323,19 +323,19 @@ public final class GamePictures {
         int n;
         while ((n = in.read(buf)) > 0) {
             out.write(buf, 0, n);
-            if (out.size() > MAX_BYTES) throw new IOException("larger than " + (MAX_BYTES >> 20) + " MB");
+            if (out.size() > MAX_BYTES) throw new IOException("文件超过 " + (MAX_BYTES >> 20) + " MB");
         }
         byte[] data = out.toByteArray();
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("not a picture");
+        if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("不是有效图片");
         o.inJustDecodeBounds = false;
         o.inSampleSize = 1;
         int side = longSide ? Math.max(o.outWidth, o.outHeight) : Math.min(o.outWidth, o.outHeight);
         while (side / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2;
         Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        if (b == null) throw new IOException("not a picture");
+        if (b == null) throw new IOException("不是有效图片");
         return b;
     }
 

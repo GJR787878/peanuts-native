@@ -57,7 +57,7 @@ public final class Toasts {
 
     private static void note(Activity a, CharSequence text, int ms) {
         if (showing != null && showing.isShowing() && showing.getOwnerActivity() == a) {   // in place of the one showing, its time again
-            words.setText(text);
+            words.setText(dev.peanuts.ui.Zh.t(text));
             words.announceForAccessibility(text);
             UI.removeCallbacks(GONE);
             UI.postDelayed(GONE, timeout(a, ms));

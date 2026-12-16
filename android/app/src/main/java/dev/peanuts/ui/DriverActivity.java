@@ -65,15 +65,15 @@ public final class DriverActivity extends Activity {
     /** What a source is, in a sentence; a source upstream adds later shows its address only */
     private static final Map<String, String> ABOUT = new HashMap<>();
     static {
-        ABOUT.put("MrPurple666/purple-turnip", "Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.");
-        ABOUT.put("K11MCH1/AdrenoToolsDrivers", "Turnip builds, and Qualcomm's own drivers taken from other devices.");
-        ABOUT.put("whitebelyash/freedreno_turnip-CI", "Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.");
-        ABOUT.put("Weab-chan/freedreno_turnip-CI", "Turnip built from Mesa every two weeks, with builds for some phones' quirks.");
-        ABOUT.put("crueter/GameHub-8Elite-Drivers", "Qualcomm's drivers from GameHub, for Adreno 8xx (Snapdragon 8 Elite).");
-        ABOUT.put("StevenMXZ/Adreno-Tools-Drivers", "Turnip builds and Qualcomm's own drivers, most of them for Adreno 8xx.");
-        ABOUT.put("Balemuni/Balemunis-Aurora", "Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.");
-        ABOUT.put("JimVulkan/mali-panvk", "Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver.");
-        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "PanVK builds for Mali-G57, G77, G610 and G710; from v1.1.4 games also draw right on the Immortalis-G925 (older builds leave stray marks there). From v1.1.5 with placed memory maps on G57 and G77.");
+        ABOUT.put("MrPurple666/purple-turnip", "Turnip 是开源的 Mesa 驱动，此构建同时支持 Adreno 6xx、7xx 和 8xx。");
+        ABOUT.put("K11MCH1/AdrenoToolsDrivers", "Turnip 构建版本，以及从其他设备提取的高通官方驱动。");
+        ABOUT.put("whitebelyash/freedreno_turnip-CI", "面向 Adreno 8xx 的 Turnip 测试构建，作者称其不稳定。");
+        ABOUT.put("Weab-chan/freedreno_turnip-CI", "每两周从 Mesa 构建的 Turnip，包含针对部分手机特殊表现适配的版本。");
+        ABOUT.put("crueter/GameHub-8Elite-Drivers", "来自 GameHub 的高通驱动，适用于 Adreno 8xx（骁龙 8 Elite）。");
+        ABOUT.put("StevenMXZ/Adreno-Tools-Drivers", "Turnip 构建版本和高通官方驱动，大多面向 Adreno 8xx。");
+        ABOUT.put("Balemuni/Balemunis-Aurora", "面向 Adreno 的 Turnip 构建版本，包含针对骁龙 8 Gen 2 优化的版本。");
+        ABOUT.put("JimVulkan/mali-panvk", "面向所支持 Mali 与 Immortalis GPU 的 Mesa PanVK 构建，需 Arm 的 kbase 内核驱动。");
+        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "面向 Mali-G57、G77、G610 和 G710 的 PanVK 构建；从 v1.1.4 起在 Immortalis-G925 上游戏也能正常绘制（旧版会留下杂点）。从 v1.1.5 起 G57 和 G77 支持固定地址内存映射。");
     }
 
     static final class Asset {
@@ -168,13 +168,13 @@ public final class DriverActivity extends Activity {
     // ---- The main page ----
 
     private void main() {
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU driver", gameName, null));
-        PUi.add(content, PUi.body(this, "System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. "
-                + (gameTitleId != null ? "Your choice applies to this game on its next start." : "Your choice applies to games using the app default.")), 4);
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU 驱动", gameName, null));
+        PUi.add(content, PUi.body(this, "“系统”是手机自带驱动。自定义驱动可能让某个游戏更快或画面正常，也可能让另一个游戏变差。"
+                + (gameTitleId != null ? "你的选择将在此游戏下次启动时生效。" : "你的选择将应用于使用应用默认驱动的游戏。")), 4);
 
         List<DriverPort.Driver> drivers = new ArrayList<>();
         String chosen = null;
-        String defaultTitle = "Default (System)";
+        String defaultTitle = "默认（系统）";
         try {
             drivers = DriverPort.installed(this);
             File appDriver = DriverPort.selected(this);
@@ -184,28 +184,28 @@ public final class DriverActivity extends Activity {
             } else {
                 chosen = DriverPort.gameChoice(this, gameTitleId);
                 String recommended = DriverPort.gameRecommendation(this, gameTitleId);
-                defaultTitle = recommended == null ? "Default (" + driverName(drivers, appChoice) + ")"
-                        : "Recommended (" + driverName(drivers, recommended) + ")";
+                defaultTitle = recommended == null ? "默认（" + driverName(drivers, appChoice) + "）"
+                        : "推荐（" + driverName(drivers, recommended) + "）";
             }
         }
         catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String gpu = DriverPort.gpu();
 
-        PUi.add(content, PUi.section(this, "On this phone"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "本机驱动"), PUi.SECTION_GAP);
         LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
         boolean useDefault = gameTitleId != null && chosen == null;
         if (gameTitleId != null)
-            list.addView(choice(defaultTitle, "Follow the recommendation for this game or the app default.", useDefault, null, true));
+            list.addView(choice(defaultTitle, "遵循此游戏的推荐驱动或应用默认驱动。", useDefault, null, true));
         boolean useSystem = !useDefault && pickedDriver(drivers, chosen) == null;
-        list.addView(choice("System", gpu != null ? "The phone's own driver for its " + gpu + "." : "The phone's own driver.", useSystem, null, false));
+        list.addView(choice("系统", gpu != null ? "手机为其 " + gpu + " 自带的驱动。" : "手机自带驱动。", useSystem, null, false));
         for (DriverPort.Driver d : drivers) list.addView(choice(d.name, withProblem(about(d), problem(d)), d.dir.getName().equals(chosen), d, false));
 
-        PUi.add(content, PUi.section(this, "Add a driver"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "添加驱动"), PUi.SECTION_GAP);
         String family = DriverMatch.family(gpu);
-        if (gpu != null) PUi.add(content, PUi.small(this, "This phone's GPU is " + gpu + ". "
-                + (family == null ? "Check each release's supported GPUs."
+        if (gpu != null) PUi.add(content, PUi.small(this, "本机 GPU 为 " + gpu + "。"
+                + (family == null ? "请查看各版本支持的 GPU。"
                 : family.equals(DriverMatch.MALI) ? MaliDriver.hint()
-                : "Look for drivers made for Adreno " + family + ".")), 8);
+                : "请寻找适用于 Adreno " + family + " 的驱动。")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
         String[][] all = new String[0][];
         try { all = DriverPort.sources(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
@@ -218,18 +218,18 @@ public final class DriverActivity extends Activity {
             if (s[0].equals(focusSource)) focus = r;
         }
 
-        PUi.add(content, PUi.section(this, "From a file"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "从文件安装"), PUi.SECTION_GAP);
         LinearLayout files = PUi.add(content, PUi.listCard(this), 8);
         List<File> zips = new ArrayList<>();
         try { zips = DriverPort.zips(this); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver zips: " + e); }
         for (File z : zips) {
-            LinearLayout r = row(z.getName(), "In the app's driver folder.", null);
-            Button b = PUi.button(this, "Install", PUi.Kind.TONAL, v -> installFile(z.getName(), () -> DriverPort.install(this, z)));
+            LinearLayout r = row(z.getName(), "位于应用的驱动文件夹中。", null);
+            Button b = PUi.button(this, "安装", PUi.Kind.TONAL, v -> installFile(z.getName(), () -> DriverPort.install(this, z)));
             b.setEnabled(!installing);
             r.addView(b);
             files.addView(r);
         }
-        LinearLayout pick = row("Pick a zip file", "A driver zip with its meta.json, from anywhere on the phone.", v -> pickZip());
+        LinearLayout pick = row("选择 zip 文件", "包含 meta.json 的驱动 zip，可从手机任意位置选择。", v -> pickZip());
         pick.addView(chevron());
         files.addView(pick);
         if (installing) {
@@ -249,7 +249,7 @@ public final class DriverActivity extends Activity {
 
     private static String driverName(List<DriverPort.Driver> drivers, String folder) {
         DriverPort.Driver d = pickedDriver(drivers, folder);
-        return d == null ? "System" : d.name;
+        return d == null ? "系统" : d.name;
     }
 
     /** A known bad build's line for this phone (KnownDrivers through DriverPort.problem), null for none */
@@ -271,10 +271,10 @@ public final class DriverActivity extends Activity {
     /** A driver's line under its name: version and author, and the app's recommendation */
     private static String about(DriverPort.Driver d) {
         StringBuilder s = new StringBuilder();
-        if (!d.version.isEmpty()) s.append("Version ").append(d.version);
-        if (!d.author.isEmpty()) s.append(s.length() > 0 ? ", by " : "By ").append(d.author);
-        if (s.length() > 0) s.append('.');
-        if (d.recommended) s.append(s.length() > 0 ? " " : "").append("Recommended for this phone.");
+        if (!d.version.isEmpty()) s.append("版本 ").append(d.version);
+        if (!d.author.isEmpty()) s.append(s.length() > 0 ? "，作者 " : "作者 ").append(d.author);
+        if (s.length() > 0) s.append("。");
+        if (d.recommended) s.append(s.length() > 0 ? " " : "").append("推荐用于本机。");
         return s.toString();
     }
 
@@ -287,8 +287,8 @@ public final class DriverActivity extends Activity {
         radio.setFocusable(false);
         radio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(radio, 0);
-        r.setContentDescription(title + (on ? ", in use" : ""));
-        if (d != null) r.addView(PUi.button(this, "Remove", PUi.Kind.QUIET, v -> remove(d)));
+        r.setContentDescription(title + (on ? "，正在使用" : ""));
+        if (d != null) r.addView(PUi.button(this, "移除", PUi.Kind.QUIET, v -> remove(d)));
         return r;
     }
 
@@ -343,7 +343,7 @@ public final class DriverActivity extends Activity {
         new Thread(() -> {
             String msg; boolean failed = false;
             try { DriverPort.Driver d = install.run(); select(this, d, false); msg = installedMessage(d); }
-            catch (Throwable e) { failed = true; msg = "Not installed: " + reason(e) + ". The drivers and your choice are as they were."; Log.w(TAG, "driver " + name + ": " + e); }
+            catch (Throwable e) { failed = true; msg = "未安装：" + reason(e) + "。已安装的驱动和你的选择保持不变。"; Log.w(TAG, "driver " + name + ": " + e); }
             String m = msg; boolean f = failed;
             ui.post(() -> { fileResult = m; fileFailed = f; installFinished(); });
         }, "peanuts-driver-file").start();
@@ -369,19 +369,19 @@ public final class DriverActivity extends Activity {
             return;
         }
         if (r.error != null) {
-            PUi.add(content, PUi.body(this, "The releases did not load: " + r.error + ". Check the connection and try again."), 16);
+            PUi.add(content, PUi.body(this, "加载版本失败：" + r.error + "。请检查网络连接后重试。"), 16);
             LinearLayout row = PUi.row(this);
-            row.addView(PUi.button(this, "Try again", PUi.Kind.TONAL, v -> { READ.remove(repo); render(); }), PUi.wrap());
+            row.addView(PUi.button(this, "重试", PUi.Kind.TONAL, v -> { READ.remove(repo); render(); }), PUi.wrap());
             PUi.add(content, row, 10);
             return;
         }
-        if (r.releases.isEmpty()) { PUi.add(content, PUi.body(this, "This source has no driver zips in its releases."), 16); return; }
+        if (r.releases.isEmpty()) { PUi.add(content, PUi.body(this, "此下载源的版本中没有驱动 zip。"), 16); return; }
         String phone = DriverMatch.family(DriverPort.gpu());
         Map<String, String> from = installedFrom();
         for (int i = 0; i < r.releases.size() && i < shown; i++) PUi.add(content, release(r.releases.get(i), phone, from), i == 0 ? 16 : 12);
         if (r.releases.size() > shown) {
             LinearLayout row = PUi.row(this);
-            row.addView(PUi.button(this, "Show older releases", PUi.Kind.TONAL, v -> { shown += SHOWN; render(); }), PUi.wrap());
+            row.addView(PUi.button(this, "显示更早版本", PUi.Kind.TONAL, v -> { shown += SHOWN; render(); }), PUi.wrap());
             PUi.add(content, row, 12);
         }
     }
@@ -391,7 +391,7 @@ public final class DriverActivity extends Activity {
     private View release(Release r, String phone, Map<String, String> from) {
         LinearLayout card = PUi.card(this);
         card.setPadding(PUi.dp(this, 18), PUi.dp(this, 12), PUi.dp(this, 12), PUi.dp(this, 12));
-        String when = (r.prerelease ? "Pre-release, " : "") + day(r.date);
+        String when = (r.prerelease ? "预发布，" : "") + day(r.date);
         TextView notes = null;
         Button toggle = null;
         if (!r.notes.trim().isEmpty()) {
@@ -400,12 +400,12 @@ public final class DriverActivity extends Activity {
             n.setFocusable(false);   // the buttons are the stops; the page scrolls with them
             n.setPadding(0, 0, 0, 0);
             n.setVisibility(openNotes.contains(key) ? View.VISIBLE : View.GONE);
-            Button t = toggle = PUi.button(this, openNotes.contains(key) ? "Hide notes" : "Notes", PUi.Kind.QUIET, null);
+            Button t = toggle = PUi.button(this, openNotes.contains(key) ? "收起说明" : "更新说明", PUi.Kind.QUIET, null);
             t.setOnClickListener(v -> {
                 boolean open = !openNotes.remove(key);
                 if (open) openNotes.add(key);
                 n.setVisibility(open ? View.VISIBLE : View.GONE);
-                t.setText(open ? "Hide notes" : "Notes");
+                t.setText(open ? "收起说明" : "更新说明");
             });
         }
         if (r.assets.size() == 1) card.addView(file(r.assets.get(0), r.title, when, phone, from, toggle));
@@ -414,7 +414,7 @@ public final class DriverActivity extends Activity {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.addView(PUi.text(this, r.title, 17, R.color.bn_text, 700));
-            col.addView(PUi.small(this, when + ", " + r.assets.size() + " files."));
+            col.addView(PUi.small(this, when + "，" + r.assets.size() + " 个文件。"));
             head.addView(col, PUi.weight());
             if (toggle != null) head.addView(toggle);
             card.addView(head);
@@ -435,16 +435,16 @@ public final class DriverActivity extends Activity {
         col.addView(title != null ? PUi.text(this, title, 17, R.color.bn_text, 700) : PUi.text(this, a.name, 15, R.color.bn_text, 600));
         String gpus = DriverMatch.words(a.gpus);
         boolean other = DriverMatch.otherGpu(a.gpus, phone);
-        col.addView(PUi.small(this, (when != null ? when + ", " : "") + mb(a.size) + (gpus.isEmpty() ? "." : ", for " + gpus + ".")));
+        col.addView(PUi.small(this, (when != null ? when + "，" : "") + mb(a.size) + (gpus.isEmpty() ? "。" : "，适用于 " + gpus + "。")));
         boolean installed = from.containsKey(a.url);
         boolean mine = job != null && job.url.equals(a.url);
-        if (other) PUi.add(col, PUi.status(this, "Not made for this phone's " + DriverPort.gpu(), R.color.bn_danger), 2);
-        else if (installed && !(mine && job.finished)) PUi.add(col, PUi.status(this, "Installed from this file", R.color.bn_leaf), 2);   // else the install's own line says it
+        if (other) PUi.add(col, PUi.status(this, "不是为本机 " + DriverPort.gpu() + " 制作的", R.color.bn_danger), 2);
+        else if (installed && !(mine && job.finished)) PUi.add(col, PUi.status(this, "已从此文件安装", R.color.bn_leaf), 2);   // else the install's own line says it
         top.addView(col, PUi.weight());
-        Button b = PUi.button(this, installed ? "Install again" : "Install", other || installed ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> {
+        Button b = PUi.button(this, installed ? "重新安装" : "安装", other || installed ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> {
             if (!other) { download(a); return; }
-            new Sheet(this).setTitle("安装 " + a.name + "？").setMessage("It is made for " + gpus + ". This phone's GPU is " + DriverPort.gpu()
-                    + ", so games may not start with it. You can pick System again at any time.").setPositiveButton("Install", (d, w) -> download(a)).setNegativeButton("Cancel", null).show();
+            new Sheet(this).setTitle("安装 " + a.name + "？").setMessage("它适用于 " + gpus + "，而本机 GPU 是 " + DriverPort.gpu()
+                    + "，安装后游戏可能无法启动。你可以随时重新选择“系统”驱动。").setPositiveButton("安装", (d, w) -> download(a)).setNegativeButton("取消", null).show();
         });
         b.setEnabled(!installing);
         if (beside != null) top.addView(beside);
@@ -468,7 +468,7 @@ public final class DriverActivity extends Activity {
         if (jobBar == null || job == null) return;
         jobBar.setIndeterminate(job.total <= 0);
         if (job.total > 0) { jobBar.setMax(1000); jobBar.setProgress((int) (job.done * 1000 / job.total)); }
-        jobText.setText(job.done >= job.total && job.total > 0 ? "Installing" : mb(job.done) + " of " + mb(job.total));
+        jobText.setText(job.done >= job.total && job.total > 0 ? "正在安装" : mb(job.done) + " / " + mb(job.total));
     }
 
     /** Downloads a file into the cache with its progress, installs it through upstream and picks it */
@@ -483,7 +483,7 @@ public final class DriverActivity extends Activity {
             String msg; boolean failed = false;
             File tmp = null;
             try {
-                if (a.size > MAX_ZIP) throw new IOException("the file is larger than 512 MB, so it is no driver package");
+                if (a.size > MAX_ZIP) throw new IOException("文件超过 512 MB，不是驱动包");
                 tmp = File.createTempFile("driver-", ".zip", app.getCacheDir());
                 HttpsURLConnection c = open(a.url, "application/octet-stream");
                 long last = 0;
@@ -492,7 +492,7 @@ public final class DriverActivity extends Activity {
                     int k;
                     while ((k = in.read(buf)) > 0) {
                         j.done += k;
-                        if (j.done > MAX_ZIP) throw new IOException("the download is larger than 512 MB, so it is no driver package");
+                        if (j.done > MAX_ZIP) throw new IOException("下载内容超过 512 MB，不是驱动包");
                         out.write(buf, 0, k);
                         long now = System.currentTimeMillis();
                         if (now - last > 250) { last = now; ui.post(this::progress); }
@@ -506,7 +506,7 @@ public final class DriverActivity extends Activity {
                 msg = installedMessage(d);
             } catch (Throwable e) {
                 failed = true;
-                msg = "Not installed: " + reason(e) + ". The drivers and your choice are as they were.";
+                msg = "未安装：" + reason(e) + "。已安装的驱动和你的选择保持不变。";
                 Log.w(TAG, "driver download " + a.url + ": " + e);
             } finally { if (tmp != null && !tmp.delete()) tmp.deleteOnExit(); }
             String m = msg; boolean f = failed;
@@ -515,8 +515,8 @@ public final class DriverActivity extends Activity {
     }
 
     private String installedMessage(DriverPort.Driver d) {
-        return "Installed and picked " + d.name + (gameTitleId == null ? "." : " for this game.")
-                + " It applies from the next game start.";
+        return "已安装并选用 " + d.name + (gameTitleId == null ? "。" : "（仅限此游戏）。")
+                + " 将在下次启动游戏时生效。";
     }
 
     private void load(String repo) {
@@ -560,7 +560,7 @@ public final class DriverActivity extends Activity {
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
         URL u = new URL(url);
-        if (!"https".equals(u.getProtocol())) throw new IOException("not an https address");
+        if (!"https".equals(u.getProtocol())) throw new IOException("不是 https 地址");
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-page");
         c.setRequestProperty("Accept", accept);
@@ -568,15 +568,15 @@ public final class DriverActivity extends Activity {
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);   // a release file redirects to GitHub's storage (https to https)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new IOException("GitHub's limit for this hour is reached"); }
-        if (code != 200) { c.disconnect(); throw new IOException("GitHub answered " + code); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new IOException("已达到 GitHub 每小时访问上限"); }
+        if (code != 200) { c.disconnect(); throw new IOException("GitHub 返回状态码 " + code); }
         return c;
     }
 
     /** A failure for the page: what went wrong in a few words (the details go to the log) */
     private static String reason(Throwable e) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "no connection to GitHub";
-        if (e instanceof SocketTimeoutException) return "GitHub did not answer in time";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "无法连接 GitHub";
+        if (e instanceof SocketTimeoutException) return "GitHub 响应超时";
         String m = e.getMessage();
         return m != null && !m.isEmpty() ? m : e.getClass().getSimpleName();
     }
@@ -625,7 +625,7 @@ public final class DriverActivity extends Activity {
 
     /** "2026-08-17T12:38:01Z" → "17 Aug 2026" */
     private static String day(String date) {
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)); }
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.CHINESE)); }
         catch (RuntimeException e) { return date; }
     }
 

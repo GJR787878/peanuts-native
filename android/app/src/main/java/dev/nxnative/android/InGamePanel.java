@@ -182,7 +182,7 @@ public final class InGamePanel {
             else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) downX[0] = -1;
             return true;
         });
-        left.setContentDescription("Open the game menu");
+        left.setContentDescription(dev.peanuts.ui.Zh.t("Open the game menu"));
         left.setFocusable(false);   // never the controller's focus (its default highlight would show over the game)
         left.setDefaultFocusHighlightEnabled(false);
         left.setOnClickListener(v -> openGame(a, false));
@@ -758,7 +758,7 @@ public final class InGamePanel {
 
     private static TextView head(SidePanel p, String s) {
         TextView h = new TextView(p.getContext());
-        h.setText(s);
+        h.setText(dev.peanuts.ui.Zh.t(s));
         h.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
         h.setPadding(0, Math.round(18 * p.getResources().getDisplayMetrics().density), 0, 0);
@@ -985,7 +985,7 @@ public final class InGamePanel {
             android.widget.RadioButton b = new android.widget.RadioButton(a);
             ids[i] = View.generateViewId();
             b.setId(ids[i]);
-            b.setText(names[i]);
+            b.setText(dev.peanuts.ui.Zh.t(names[i]));
             g.addView(b);
         }
         int now = dev.peanuts.PeanutsPrefs.menuLayout(a);
@@ -993,12 +993,12 @@ public final class InGamePanel {
         g.check(ids[now]);
         box.addView(g);
         TextView n = new TextView(a);
-        n.setText(notes[now]);
+        n.setText(dev.peanuts.ui.Zh.t(notes[now]));
         n.setTextSize(12);
         n.setTextColor(android.graphics.Color.LTGRAY);
         box.addView(n);
         g.setOnCheckedChangeListener((group, id) -> {
-            for (int i = 0; i < ids.length; i++) if (ids[i] == id && id != 0) { dev.peanuts.PeanutsPrefs.menuLayout(a, i); n.setText(notes[i]); layoutChanged(); }
+            for (int i = 0; i < ids.length; i++) if (ids[i] == id && id != 0) { dev.peanuts.PeanutsPrefs.menuLayout(a, i); n.setText(dev.peanuts.ui.Zh.t(notes[i])); layoutChanged(); }
         });
     }
 }

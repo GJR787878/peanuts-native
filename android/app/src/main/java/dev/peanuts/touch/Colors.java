@@ -20,7 +20,7 @@ public final class Colors {
 
     public static final String DEFAULT = "default", LIGHT = "light", APP_THEME = "app_theme", RED_BLUE = "red_blue", FOUR = "four_colors", CUSTOM = "custom";
     public static final String[] PRESETS = {DEFAULT, LIGHT, APP_THEME, RED_BLUE, FOUR};
-    public static final String[] NAMES = {"Default", "Light", "App theme", "Red and blue", "Four colors"};
+    public static final String[] NAMES = {"默认", "浅色", "应用主题", "红蓝", "四色"};
     /** No colour of its own: the default dark look, drawn more see-through than a colour */
     public static final int NONE = -1;
     public static final int DARK = 0x121213, LIGHT_FILL = 0xF4F4F6, BLUE = 0x0096C8, RED = 0xE63728;
@@ -30,7 +30,7 @@ public final class Colors {
 
     /** A preset's name for the player ("Custom" for a custom look, Default for one this version does not know) */
     public static String name(ControlsDoc.Look look) {
-        if (CUSTOM.equals(look.preset)) return "Custom";
+        if (CUSTOM.equals(look.preset)) return "自定义";
         int i = Arrays.asList(PRESETS).indexOf(look.preset);
         return NAMES[Math.max(0, i)];
     }

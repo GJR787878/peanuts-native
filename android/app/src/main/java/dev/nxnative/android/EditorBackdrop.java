@@ -21,7 +21,7 @@ final class EditorBackdrop {
 
     static final String PREF = "backdrop", GAME = "game", OWN = "own", NONE = "none";
     static final String[] MODES = {GAME, OWN, NONE};
-    static final String[] NAMES = {"The last game played", "A picture of your own", "None"};
+    static final String[] NAMES = {"上次游玩的游戏", "自己的图片", "无"};
     static final int MAX_SIDE = 1280;
 
     static File dir(Context c) { return new File(c.getFilesDir(), "touch-frames"); }

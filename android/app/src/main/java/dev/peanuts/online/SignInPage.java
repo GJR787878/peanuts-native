@@ -74,7 +74,7 @@ final class SignInPage {
                 r.animate().alpha(1f).scaleX(1.03f).scaleY(1.03f).setDuration(900).withEndAction(() -> r.animate().scaleX(1f).scaleY(1f).alpha(0.7f).setDuration(900).start()).start();
             } else r.setAlpha(0.7f);
         }
-        f.setContentDescription(u.name);
+        f.setContentDescription(dev.peanuts.ui.Zh.t(u.name));
         if (!badge) return f;
         TextView globe = PUi.text(c, "", 15, R.color.bn_on_banana, 400);
         globe.setGravity(Gravity.CENTER);
@@ -96,7 +96,7 @@ final class SignInPage {
         Bitmap icon = BitmapFactory.decodeFile(new File(dev.peanuts.PeanutsPrefs.iconsDir(a), titleId + ".png").getPath());
         if (icon != null) PUi.tileIcon((TextView) ((LinearLayout) s.view).getChildAt(0), icon);
         else UserFace.rowIcon(a, s.view, "game");
-        s.view.setContentDescription(name + ". " + chip);
+        s.view.setContentDescription(dev.peanuts.ui.Zh.t(name + ". " + chip));
         return s.view;
     }
 

@@ -119,7 +119,7 @@ public final class QuickButton {
             if (k == KeyEvent.KEYCODE_BACK || !fromController(e)) return false;   // Back cancels; a keyboard's keys and the screen's work the dialog
             if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() > 0) return true;
             String no = refused(k);
-            if (no != null) { Sheet.message(d, no + " Press another button, or Back to cancel."); return true; }
+            if (no != null) { Sheet.message(d, no + " 请按另一个按键，或按返回键取消。"); return true; }
             d.dismiss();
             if (games(k)) warn(a, k, done); else take(a, k, done);
             return true;
@@ -130,7 +130,7 @@ public final class QuickButton {
     /** A button games use: taken only when the player says so */
     private static void warn(Activity a, int k, Runnable done) {
         new Sheet(a)
-                .setTitle(name(k) + " is a button games use")
+                .setTitle(name(k) + " 是游戏会使用的按键")
                 .setMessage("While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. "
                         + "A button games leave free, such as an extra button on the back of the controller, is better.")
                 .setPositiveButton("Use it anyway", (x, w) -> take(a, k, done))
@@ -140,7 +140,7 @@ public final class QuickButton {
 
     private static void take(Activity a, int k, Runnable done) {
         PeanutsPrefs.quickKey(a, k);
-        Toasts.makeText(a, name(k) + " now opens the quick menu in a game", Toast.LENGTH_SHORT).show();
+        Toasts.makeText(a, name(k) + " 现在会在游戏内打开快捷菜单", Toast.LENGTH_SHORT).show();
         if (done != null) done.run();
     }
 }

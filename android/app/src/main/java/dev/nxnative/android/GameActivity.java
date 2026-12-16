@@ -137,7 +137,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.CompanionBeside.attach(this, root, surface, controls);   // PEANUTS: the companion beside the game on one screen, with a controller (#1013)
         // The build tag: an overlay item, on by default (fpsTick follows the switches); bold, flush in the top-left corner
         tag = overlayText(Gravity.TOP | Gravity.START, 1f);
-        tag.setText(Prefs.buildTag(this));
+        tag.setText(dev.peanuts.ui.Zh.t(Prefs.buildTag(this)));
         tag.setTypeface(Typeface.DEFAULT_BOLD);
         tag.setVisibility(overlayOn() && dev.peanuts.overlay.Hud.tagOn(this) ? View.VISIBLE : View.GONE);   // PEANUTS: Hud.tagOn (off by default under the pill)
         root.addView(tag, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START));
@@ -185,7 +185,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) downX[0] = -1;
             return true;
         });
-        handle.setContentDescription("Open the in-game panel");
+        handle.setContentDescription(dev.peanuts.ui.Zh.t("Open the in-game panel"));
         handle.setOnClickListener(v -> panel.open());   // TalkBack's double tap
         root.addView(handle, root.indexOfChild(panel), new FrameLayout.LayoutParams(Math.round(20 * dp), Math.round(140 * dp), Gravity.END | Gravity.TOP));
         // Auto with a gamepad connected, or Off: the handle goes with the controls (Back or a gamepad's Home button opens the panel)
@@ -196,7 +196,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // Paused (pause(): the in-game panel's Pause, or the screen coming back with pause-on-return on): the game is suspended until a tap, or A / Start on a gamepad.
         // Under the panel and its handle, so Stop stays reachable
         pausedView = new TextView(this);
-        pausedView.setText(Zh.t("Paused\n\nTap to continue  (A or Start on a gamepad)"));
+        pausedView.setText("已暂停\n\n点击屏幕继续（手柄按 A 或 Start）");
         pausedView.setTextColor(Color.WHITE);
         pausedView.setTextSize(22);
         pausedView.setGravity(Gravity.CENTER);
@@ -224,7 +224,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else if (saved == null) start();
         else {
             String why = ExitWatch.restoredCause(this);   // what Android said about the end, told here once (the launcher does not tell it again)
-            fail("The game was stopped while it was in the background (Android ended its process)." + (why != null ? " " + why : "") + " Unsaved progress is lost; start it again from the launcher.");
+            fail("游戏在后台时被停止了（Android 结束了它的进程）。" + (why != null ? " " + why : "") + " 未保存的进度已丢失，请从启动器重新开始。");
         }
     }
 
@@ -423,7 +423,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String st = Native.skipStatus();
         Native.note("skipped work: notice shown (" + pct + " % of draws; driver: " + (drv == null ? "system" : drv.label()) + ")");
         TextView h = new TextView(this);
-        h.setText(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
+        h.setText(dev.peanuts.ui.Zh.t(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label())));
         h.setTextColor(Color.WHITE);
         h.setTextSize(13);
         float dp = getResources().getDisplayMetrics().density;
@@ -474,7 +474,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 rootView.addView(warmView, panel != null ? rootView.indexOfChild(panel) : rootView.getChildCount(), lp);
                 Native.note("preparing graphics: notice shown (" + n + " pipelines waiting)");
             }
-            warmView.setText(dev.peanuts.ui.WarmNotice.text(n));
+            warmView.setText(dev.peanuts.ui.Zh.t(dev.peanuts.ui.WarmNotice.text(n)));
         } else if (warmView != null) {
             rootView.removeView(warmView);
             warmView = null;
@@ -512,7 +512,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         tag.setVisibility(!host && g != null ? View.VISIBLE : View.GONE);
         if (!host && t != null) {
             String k = Overlay.key(t);
-            if (!k.equals(fpsShown)) { fps.setText(t); fpsShown = k; }   // the same text again would lay the window out again for nothing
+            if (!k.equals(fpsShown)) { fps.setText(dev.peanuts.ui.Zh.t(t)); fpsShown = k; }   // the same text again would lay the window out again for nothing
         }
         ui.postDelayed(this::fpsTick, 500);
     }
@@ -582,16 +582,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         File app = AppStorage.save(this, id), old = Prefs.oldSaveDefault(game, id);
         if (Prefs.migratedFrom(this, id) != null) return app;
         SaveMigrate.Result r = SaveMigrate.migrate(old, app);
-        String into = SaveStore.same(app, AppStorage.appSave(this, id)) ? "the app's storage" : "your saves folder";
+        String into = SaveStore.same(app, AppStorage.appSave(this, id)) ? "应用内部存储" : "你的存档文件夹";
         switch (r.state) {
             case COPIED:
                 Prefs.migratedFrom(this, id, old.getPath());
-                saveNote = "copied once from " + old + " (" + r.copied.files + " files, " + SaveStore.size(r.copied.bytes) + ", checked); that folder is kept as it was";
-                dev.peanuts.ui.Toasts.makeText(this, "Your save was copied into " + into + " (" + app + "). The old folder " + old + " is kept as it was.", Toast.LENGTH_LONG).show();
+                saveNote = "已从 " + old + " 复制一次（" + r.copied.files + " 个文件，" + SaveStore.size(r.copied.bytes) + "，已校验）；原文件夹保持不变";
+                dev.peanuts.ui.Toasts.makeText(this, "存档已复制到 " + into + "（" + app + "）。旧文件夹 " + old + " 保持不变。", Toast.LENGTH_LONG).show();
                 return app;
             case FAILED:
-                saveNote = "not copied into " + into + " (" + r.message + "): this start plays the save in " + old + "; the next start tries again";
-                dev.peanuts.ui.Toasts.makeText(this, "Your save could not be copied into " + into + " (" + r.message + "). This start plays it where it is, " + old + ".", Toast.LENGTH_LONG).show();
+                saveNote = "未能复制到 " + into + "（" + r.message + "）：本次启动直接使用 " + old + " 中的存档，下次启动会再次尝试";
+                dev.peanuts.ui.Toasts.makeText(this, "存档无法复制到 " + into + "（" + r.message + "）。本次将直接使用原位置 " + old + " 的存档。", Toast.LENGTH_LONG).show();
                 return old;
             default:   // the app has a save already, or there is none to copy
                 return app;
@@ -848,7 +848,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);
-        overlay.setText(getIntent().getStringExtra("name") + ": checking this phone's GPU…");
+        overlay.setText(dev.peanuts.ui.Zh.t(getIntent().getStringExtra("name") + ": checking this phone's GPU…"));
         final boolean[] answered = {false};
         Runnable decide = () -> {   // on the UI thread, once: with the facts, or without them after READINESS_WAIT_MS
             if (answered[0] || isFinishing()) return;
@@ -914,11 +914,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             boolean android12 = Build.VERSION.SDK_INT < 33 && Readiness.failed(fails, "android.sdk");
             if (android12) m.append(android12Note(custom));   // PEANUTS
             else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // PEANUTS: on Mali a PanVK build with placed maps, never System (#262)
-            else if (placed && drv == null && !custom) m.append(".\n\nThis GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
-                    + "The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.");
-            else if (placed) m.append(".\n\nWith this GPU driver (").append(drv == null ? "System" : drv.label()).append(") nothing is drawn: the screen stays black while the game runs. ")
-                    .append(drv == null ? "Pick a custom driver that has placed memory maps" : "Pick System (the phone's own driver)")
-                    .append(" in Settings › GPU driver, or in this game's Game settings.");
+            else if (placed && drv == null && !custom) m.append("。\n\n当前 GPU 自带驱动不支持 placed memory maps，无法绘制画面：游戏运行期间屏幕会保持黑屏。应用可安装的自定义驱动仅适用于 Adreno GPU，因此此手机目前无法绘制该游戏。");
+            else if (placed) m.append("。\n\n使用此 GPU 驱动（").append(drv == null ? "系统" : drv.label()).append("）时无法绘制画面：游戏运行期间屏幕会保持黑屏。请在 设置 › GPU 驱动 或此游戏的 游戏设置 中选择")
+                    .append(drv == null ? "支持 placed memory maps 的自定义驱动" : "系统（手机自带驱动）")
+                    .append("。");
             else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
             readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
@@ -961,7 +960,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (again == null) b.setMessage(msg);
         else {
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);   // Sheet scrolls it: a short screen with several warnings still reaches the box
-            box.text(msg + "\n\nDetails are also in Settings › Readiness check.");
+            box.text(msg + "\n\n详细信息也可在 设置 › 就绪检查 中查看。");
             again.setText(Zh.t("Don't show this again"));
             box.group(again);
             b.setView(box);
@@ -1078,7 +1077,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // PEANUTS begin: direct NSP/XCI runtime launch needs DM_NX_KEYS (prod.keys in app files)
             if (romfs.startsWith("nsp:") || dev.peanuts.build.NspDirect.isDirect(game)) {
                 File nxKeys = dev.peanuts.PeanutsPrefs.keysFile(this);
-                if (!nxKeys.isFile() || nxKeys.length() == 0) throw new IOException("prod.keys is missing: add your keys in Settings › Console before launching a direct NSP/XCI game.");
+                if (!nxKeys.isFile() || nxKeys.length() == 0) throw new IOException("缺少 prod.keys：启动直接运行的 NSP/XCI 游戏前，请在 设置 › 主机 中添加密钥。");
                 env.add("DM_NX_KEYS=" + nxKeys.getPath());
             }
             // PEANUTS end
@@ -1242,7 +1241,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             input = Native.hasInput();
             started = true;
             hostSetup();
-            overlay.setText(name + ": starting. Log: " + log);
+            overlay.setText(name + "：正在启动。日志：" + log);
             ui.postDelayed(this::tail, 500);
             ui.postDelayed(this::fpsTick, 500);
         } catch (IOException | RuntimeException e) {
@@ -1639,7 +1638,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String[] lines = text.split("\n");
             StringBuilder s = new StringBuilder();
             for (int i = Math.max(from > 0 ? 1 : 0, lines.length - 8); i < lines.length; i++) s.append(lines[i]).append('\n');
-            overlay.setText(s.toString().trim());
+            overlay.setText(dev.peanuts.ui.Zh.t(s.toString().trim()));
         } catch (IOException ignored) { /* next time */ }
         ui.postDelayed(this::tail, dev.peanuts.ui.StartCover.next(1000));   // PEANUTS: every 250 ms while the start screen waits for the first frame
     }
@@ -1781,7 +1780,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public float frameGenShown() { float[] r = new float[6]; return Native.fps(r) && r[3] == 1 ? r[1] : Float.NaN; }
             @Override public Runnable frameGenRows(LinearLayout box) {
                 TextView st = Lsfg.rows(act, box, frameGenNow(), titleId(), () -> Lsfg.push(act, titleId()));
-                return st == null ? null : () -> st.setText(frameGenNow());
+                return st == null ? null : () -> st.setText(dev.peanuts.ui.Zh.t(frameGenNow()));
             }
             @Override public int paused() { return started ? (paused ? 1 : 0) : -1; }   // PEANUTS: the stats page's pause button
             @Override public void paused(boolean p) { if (p) pause(); else unpause(); }
@@ -1804,7 +1803,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private String frameGenNow() {
         String st = Native.frameGenStatus();
         int sp = st.indexOf(' ');
-        return dev.peanuts.smooth.DevView.frameGen(this, st, "Now: " + (sp > 0 ? st.substring(sp + 1) : st));
+        return dev.peanuts.smooth.DevView.frameGen(this, st, "当前：" + (sp > 0 ? st.substring(sp + 1) : st));
     }
 
     /**
@@ -1837,8 +1836,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.panelHinted(this)) return;
         Prefs.panelHinted(this, true);
         int how = Prefs.panelPad(this);
-        String pad = how == PadPanel.OPEN_OFF ? "" : how == PadPanel.OPEN_HOME ? "\nController: press Home" : how == PadPanel.OPEN_MINUS_PLUS ? "\nController: hold − and +"
-                : "\nController: press Home, or hold − and +";
+        String pad = how == PadPanel.OPEN_OFF ? "" : how == PadPanel.OPEN_HOME ? "\n手柄：按 Home 键" : how == PadPanel.OPEN_MINUS_PLUS ? "\n手柄：按住 − 和 +"
+                : "\n手柄：按 Home 键，或按住 − 和 +";
         TextView h = new TextView(this);
         h.setText("菜单：从右边缘滑入，或按返回键" + pad);
         h.setTextColor(Color.WHITE);

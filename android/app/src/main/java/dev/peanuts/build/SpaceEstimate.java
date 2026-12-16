@@ -60,12 +60,12 @@ public final class SpaceEstimate {
         StringBuilder s = new StringBuilder();
         if (needsImport) {
             long free = freeBytes(gameDir);
-            if (free < importBytes) s.append("Needs about ").append(words(importBytes)).append(" free in the game folder, and ").append(words(free)).append(" is free there now.");
+            if (free < importBytes) s.append("需要约 ").append(words(importBytes)).append(" 的游戏文件夹空间，当前仅可用 ").append(words(free)).append("。");
         }
         long packNeed = packBytes(packBasisBytes), appFree = freeBytes(appExternal);
         if (appFree < packNeed) {
             if (s.length() > 0) s.append(' ');
-            s.append("Needs about ").append(words(packNeed)).append(" free on this device for the build, and ").append(words(appFree)).append(" is free now.");
+            s.append("构建需要约 ").append(words(packNeed)).append(" 的本设备空间，当前仅可用 ").append(words(appFree)).append("。");
         }
         return s.length() == 0 ? null : s.toString();
     }
@@ -78,12 +78,12 @@ public final class SpaceEstimate {
     /** The words for the part of the need a solid .nsz takes only while it imports (issue #149: unpacked into a temporary file beside the .nup, deleted
      *  at the end), "" without one: " About 6.2 GB of it only while the compressed game is unpacked." */
     public static String unpackSentence(long unpackBytes) {
-        return unpackBytes <= 0 ? "" : " About " + words(unpackBytes) + " of it only while the compressed game is unpacked.";
+        return unpackBytes <= 0 ? "" : " 其中约 " + words(unpackBytes) + " 仅在解压压缩游戏时占用。";
     }
 
     /** A byte count in words, close enough for a warning: "6.2 GB" */
     public static String words(long bytes) {
-        if (bytes == Long.MAX_VALUE) return "an unknown amount";
+        if (bytes == Long.MAX_VALUE) return "未知容量";
         return String.format(Locale.US, "%.1f GB", bytes / (1024.0 * 1024 * 1024));
     }
 }

@@ -120,8 +120,8 @@ final class LetterRail extends View {
             b.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             frame.addView(b, new FrameLayout.LayoutParams(s, s, Gravity.CENTER));
         }
-        b.setText(letter);
-        b.setContentDescription(letter);
+        b.setText(dev.peanuts.ui.Zh.t(letter));
+        b.setContentDescription(dev.peanuts.ui.Zh.t(letter));
         b.animate().cancel();
         b.setAlpha(1f);
         b.animate().alpha(0f).setStartDelay(520).setDuration(Motion.on() ? 220 : 0).withEndAction(() -> {

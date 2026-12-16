@@ -83,9 +83,9 @@ public final class CheatStatus {
     public static String line(CheatFile.Cheat c, boolean bad, boolean inHost, String reason, long number) {
         if (bad) return why(reason, c);
         String d = CheatFile.describe(c, number);
-        if (!inHost) return d + " It is in the game from the next start.";
-        if (reason.startsWith("wait:")) return d + " Its change waits for a moment when the game can be stopped.";
-        if (reason.startsWith("access:")) return d + " It found nothing to change yet: the game has not made that part.";
+        if (!inHost) return d + " 游戏下次启动时生效。";
+        if (reason.startsWith("wait:")) return d + " 修改将在游戏可暂停的时刻生效。";
+        if (reason.startsWith("access:")) return d + " 暂未找到可修改的内容：游戏尚未生成该部分。";
         return d;
     }
 
@@ -94,11 +94,11 @@ public final class CheatStatus {
         if (c.reason != null) return MncfWords.reason(c.reason);   // a cheat of a source's check data that does not run on this build: why, before the game ran
         String token = reason == null ? "" : reason.contains(":") ? reason.substring(0, reason.indexOf(':')) : reason;
         switch (token) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
-            case "nolist": return "This build of the game does not list the places Peanuts rewrote. Build the game again to use code cheats.";
-            case "region": return "It writes a part of the game's memory this host does not give it.";
-            case "unsupported": return "It uses a part of the cheat format Peanuts does not run" + (c.why != null ? " (" + c.why + ")" : "") + ".";
-            default: return "The game stopped this cheat. The others go on.";
+            case "rewritten": return "Peanuts 在构建时重写了游戏代码的这一位置，因此此金手指无法修改它。";
+            case "nolist": return "此游戏构建未列出 Peanuts 重写的位置。请重新构建游戏以使用代码金手指。";
+            case "region": return "它试图写入此宿主未分配给游戏的内存区域。";
+            case "unsupported": return "它使用了 Peanuts 不支持的金手指格式部分" + (c.why != null ? "（" + c.why + "）" : "") + "。";
+            default: return "游戏阻止了此金手指，其余金手指仍会继续生效。";
         }
     }
 }

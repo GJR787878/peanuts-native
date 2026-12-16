@@ -132,7 +132,7 @@ final class ScreensCard {
         if (a.isDestroyed()) return;
         DeviceScreens.State s = state(a);
         picture.show(DeviceScreens.picture(kind, s));
-        line.setText(DeviceScreens.line(kind, s));
+        line.setText(dev.peanuts.ui.Zh.t(DeviceScreens.line(kind, s)));
         tvChip.setVisibility(s.tv ? View.VISIBLE : View.GONE);
     }
 
@@ -210,7 +210,7 @@ final class ScreensCard {
             default: fill = PUi.col(c, R.color.bn_card); stroke = PUi.col(c, R.color.bn_card_stroke); ink = text2; break;   // ANDROID
         }
         TextView t = new TextView(c);
-        t.setText(b.word);
+        t.setText(dev.peanuts.ui.Zh.t(b.word));
         t.setTextColor(ink);
         t.setTypeface(PUi.face(700));
         t.setGravity(Gravity.CENTER);
@@ -224,7 +224,7 @@ final class ScreensCard {
         if (b.group != null) {
             t.setClickable(true);
             t.setFocusable(true);
-            t.setContentDescription(b.says + ". Goes to " + b.group + ".");
+            t.setContentDescription(dev.peanuts.ui.Zh.t(b.says + ". Goes to " + b.group + "."));
             t.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> SettingsPage.toGroup(b.group)));
         }
         return t;

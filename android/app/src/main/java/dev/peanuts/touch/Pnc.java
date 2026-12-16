@@ -266,9 +266,9 @@ public final class Pnc {
     public static Bundle read(List<Input> files, String land, float w, float h) {
         Bundle b = new Bundle();
         for (Input f : files) one(b, f, land, w, h);
-        if (skinBytes(b) > MAX_UNPACKED) throw new IllegalArgumentException("Their skins are larger than " + (MAX_UNPACKED >> 20) + " MB together: not a controller's.");
+        if (skinBytes(b) > MAX_UNPACKED) throw new IllegalArgumentException("其皮肤合计超过 " + (MAX_UNPACKED >> 20) + " MB，不是有效的触控配置。");
         if (b.layout == null && b.skins.isEmpty() && b.settings.isEmpty() && b.games.isEmpty())
-            throw new IllegalArgumentException("This file is not an on-screen controller layout.");
+            throw new IllegalArgumentException("此文件不是屏幕触控布局。");
         return b;
     }
 
@@ -300,7 +300,7 @@ public final class Pnc {
             return;
         }
         Object root;
-        try { root = Json.read(text); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("This file is not an on-screen controller layout."); }
+        try { root = Json.read(text); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("此文件不是屏幕触控布局。"); }
         if (Armsx2Import.looksLike(root)) {
             if (land == null) throw new IllegalArgumentException("The preview is not ready yet. Try again.");
             Armsx2Import.Result r = Armsx2Import.read(text);
@@ -337,7 +337,7 @@ public final class Pnc {
                 layouts.add(n);
             }
         }
-        if (layouts.size() > 1) throw new IllegalArgumentException("This zip holds more than one layout (" + String.join(", ", layouts) + "). Keep one in it.");
+        if (layouts.size() > 1) throw new IllegalArgumentException("此 zip 中包含多个布局（" + String.join("、", layouts) + "）。请只保留一个。");
         if (pictures.isEmpty()) return;
         if (!layouts.isEmpty() && b.layout != null && b.layout.name != null && !"My layout".equals(b.layout.name)) base = b.layout.name;   // the profile's name
         byte[] man = pictures.get(SkinZip.MANIFEST);
@@ -347,10 +347,10 @@ public final class Pnc {
             SkinZip.read(man == null ? null : text(man), names, base);
         } catch (SkinZip.Refused r) {
             if (layouts.isEmpty()) throw new IllegalArgumentException(r.getMessage());
-            b.left.add(names.size() == 1 ? "a picture that fills no control (" + names.get(0) + ")" : names.size() + " pictures that fill no control");
+            b.left.add(names.size() == 1 ? "未匹配任何控件的图片（" + names.get(0) + "）" : names.size() + " 张未匹配任何控件的图片");
             return;
         }
-        if (b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("These files hold more than " + MAX_SKINS + " skins.");
+        if (b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("这些文件包含超过 " + MAX_SKINS + " 个皮肤。");
         b.skins.put(base, pictures);
         b.settings.put("skin", base);   // the installed folder takes its place (edits)
     }
@@ -387,7 +387,7 @@ public final class Pnc {
             if (n.toLowerCase(Locale.ROOT).endsWith(".touch.json")) profiles.put(n, text(e.getValue()));
             else if (e.getKey().startsWith("prefs/")) prefs.append(text(e.getValue()));
         }
-        if (profiles.isEmpty()) throw new IllegalArgumentException("This ARMSX2 backup has no touch profile.");
+        if (profiles.isEmpty()) throw new IllegalArgumentException("此 ARMSX2 备份中没有触控配置。");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"touch\\.active\">([^<]*)</string>").matcher(prefs);
         String active = m.find() ? xml(m.group(1)) : null, pick = null;
         Map<String, String> named = new LinkedHashMap<>();
@@ -402,11 +402,11 @@ public final class Pnc {
         text(b, profiles.get(pick), file, land, w, h);
         List<String> others = new ArrayList<>();
         for (Map.Entry<String, String> p : named.entrySet()) if (!p.getKey().equals(pick)) others.add(p.getValue());
-        if (!others.isEmpty()) b.left.add("its other profiles (" + String.join(", ", others) + ")");
+        if (!others.isEmpty()) b.left.add("其他配置（" + String.join("、", others) + "）");
         Set<String> games = new java.util.TreeSet<>();
         java.util.regex.Matcher g = java.util.regex.Pattern.compile("name=\"touch\\.layout\\.game\\.([^\".]+)").matcher(prefs);
         while (g.find()) games.add(g.group(1));
-        if (!games.isEmpty()) b.left.add(games.size() == 1 ? "1 game's own layout (by PlayStation 2 serial)" : games.size() + " games' own layouts (by PlayStation 2 serial)");
+        if (!games.isEmpty()) b.left.add(games.size() == 1 ? "1 个游戏的独立布局（按 PlayStation 2 序列号）" : games.size() + " 个游戏的独立布局（按 PlayStation 2 序列号）");
     }
 
     /** XML text unescaped (a prefs file's string) */
@@ -418,11 +418,11 @@ public final class Pnc {
     private static void version2(Bundle b, Map<String, byte[]> entries) {
         if (b.layout != null || b.whole) throw twoLayouts();
         Object root;
-        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("its controls.json is not readable"); }
-        if (!(root instanceof Map) || !ControlsDoc.FORMAT.equals(((Map<?, ?>) root).get("format"))) throw new IllegalArgumentException("This file is not an on-screen controller layout.");
+        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("无法读取其 controls.json"); }
+        if (!(root instanceof Map) || !ControlsDoc.FORMAT.equals(((Map<?, ?>) root).get("format"))) throw new IllegalArgumentException("此文件不是屏幕触控布局。");
         Map<?, ?> m = (Map<?, ?>) root;
         Object v = m.get("version");
-        if (!(v instanceof Integer) || (Integer) v < 2) throw damaged("its version is not one");
+        if (!(v instanceof Integer) || (Integer) v < 2) throw damaged("版本号无效");
         if ((Integer) v > VERSION) throw new IllegalArgumentException("This layout was made by a newer version of Peanuts. Update the app to use it.");
         b.whole = true;
         b.revision = m.get("revision") instanceof Integer ? (Integer) m.get("revision") : 2;
@@ -448,13 +448,13 @@ public final class Pnc {
                 games.put(tid, gk);
             }
             if (g.containsKey("presets")) {   // the game's other named layouts, each checked as a layout
-                if (!(g.get("presets") instanceof List)) throw damaged("a game's layouts are not a list");
+                if (!(g.get("presets") instanceof List)) throw damaged("游戏布局不是列表");
                 List<ControlsDoc> ps = new ArrayList<>();
                 for (Object o : (List<?>) g.get("presets")) {
-                    if (!(o instanceof Map)) throw damaged("a game's named layout is not a layout");
+                    if (!(o instanceof Map)) throw damaged("游戏的命名布局无效");
                     ps.add(ControlsDoc.read(Json.write(o)));
                 }
-                if (ps.size() > Presets.MAX) { b.left.add((ps.size() - Presets.MAX) + " more named layouts of a game (" + Presets.MAX + " are kept)"); ps = new ArrayList<>(ps.subList(0, Presets.MAX)); }
+                if (ps.size() > Presets.MAX) { b.left.add("另有 " + (ps.size() - Presets.MAX) + " 个游戏命名布局（仅保留 " + Presets.MAX + " 个）"); ps = new ArrayList<>(ps.subList(0, Presets.MAX)); }
                 if (!ps.isEmpty()) b.presets.put(tid, ps);
             }
             if (g.get("layout") instanceof Map) {
@@ -469,23 +469,23 @@ public final class Pnc {
         }
         if (m.get("source") instanceof Map) source(b, Json.write(m.get("source")));
         if (m.containsKey("pictures")) {
-            if (!(m.get("pictures") instanceof Map)) throw damaged("its picture places are not a list of screens");
+            if (!(m.get("pictures") instanceof Map)) throw damaged("画面位置不是屏幕列表");
             for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("pictures")).entrySet()) {
                 String shape = String.valueOf(e.getKey());
                 Map<?, ?> xy = e.getValue() instanceof Map ? (Map<?, ?>) e.getValue() : Map.of();
                 Object x = xy.get("x"), y = xy.get("y");
-                if (!ControlsDoc.isShape(shape) || !(x instanceof Number) || !(y instanceof Number)) throw damaged("the picture's place on screen " + shape + " is not one");
+                if (!ControlsDoc.isShape(shape) || !(x instanceof Number) || !(y instanceof Number)) throw damaged("屏幕 " + shape + " 的画面位置无效");
                 float fx = ((Number) x).floatValue(), fy = ((Number) y).floatValue();
-                if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) throw damaged("the picture's place on screen " + shape + " is outside the screen");
+                if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) throw damaged("屏幕 " + shape + " 的画面位置超出屏幕范围");
                 b.pictures.put(shape, new float[] {fx, fy});
             }
         }
         if (m.containsKey("designs")) {
-            if (!(m.get("designs") instanceof List)) throw damaged("its saved designs are not a list");
+            if (!(m.get("designs") instanceof List)) throw damaged("已保存设计不是列表");
             for (Object o : (List<?>) m.get("designs")) {
                 Map<?, ?> dm = o instanceof Map ? (Map<?, ?>) o : Map.of();
                 String name = dm.get("name") instanceof String ? ((String) dm.get("name")).trim() : "";
-                if (name.isEmpty() || name.length() > 64 || !(dm.get("look") instanceof Map)) throw damaged("a saved design has no name or no colors");
+                if (name.isEmpty() || name.length() > 64 || !(dm.get("look") instanceof Map)) throw damaged("已保存设计缺少名称或颜色");
                 b.designs.put(name, ControlsDoc.readLook((Map<?, ?>) dm.get("look")));   // a bad colour: refused in the player's words
             }
         }
@@ -493,15 +493,15 @@ public final class Pnc {
         if (bd != null) {   // checked by its first bytes and size here; the app decodes it again (at most 1280 px) before it keeps it
             boolean pic = bd.length >= 4 && (bd[0] == (byte) 0xFF && bd[1] == (byte) 0xD8 || bd[0] == (byte) 0x89 && bd[1] == 'P' && bd[2] == 'N' && bd[3] == 'G');
             if (pic && bd.length <= SkinZip.MAX_PICTURE) b.backdrop = bd;
-            else b.left.add("its editor background picture (not a picture this version reads)");
+            else b.left.add("其编辑器背景图片（此版本无法读取）");
         }
-        if (!b.keep.isEmpty() && Json.write(b.keep).length() > MAX_KEEP) { b.keep.clear(); b.left.add("what this version does not know of the file (too large to keep)"); }
+        if (!b.keep.isEmpty() && Json.write(b.keep).length() > MAX_KEEP) { b.keep.clear(); b.left.add("此版本不认识的未知内容（过大，无法保留）"); }
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             String n = e.getKey();
             if (!n.startsWith(SKINS)) continue;
             String[] p = n.substring(SKINS.length()).split("/");
             if (p.length != 2 || !SkinZip.plain(p[0]) || !SkinZip.plain(p[1])) continue;
-            if (!b.skins.containsKey(p[0]) && b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("This file holds more than " + MAX_SKINS + " skins.");
+            if (!b.skins.containsKey(p[0]) && b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("此文件包含超过 " + MAX_SKINS + " 个皮肤。");
             b.skins.computeIfAbsent(p[0], x -> new LinkedHashMap<>()).put(p[1], e.getValue());
         }
     }
@@ -650,14 +650,14 @@ public final class Pnc {
                 String n = e.getName().replace('\\', '/');
                 while (n.startsWith("/")) n = n.substring(1);
                 if (out.containsKey(n)) continue;
-                if (out.size() >= MAX_ENTRIES) throw new IllegalArgumentException("This zip holds more than " + MAX_ENTRIES + " files: not a controller's.");
+                if (out.size() >= MAX_ENTRIES) throw new IllegalArgumentException("此 zip 包含超过 " + MAX_ENTRIES + " 个文件，不是有效的触控配置。");
                 long max = picture(n.toLowerCase(Locale.ROOT)) ? SkinZip.MAX_PICTURE : MAX_TEXT;
                 byte[] b = read(z, max, n);
-                if ((total += b.length) > MAX_UNPACKED) throw new IllegalArgumentException("This zip unpacks to more than " + (MAX_UNPACKED >> 20) + " MB: not a controller's.");
+                if ((total += b.length) > MAX_UNPACKED) throw new IllegalArgumentException("此 zip 解压后超过 " + (MAX_UNPACKED >> 20) + " MB，不是有效的触控配置。");
                 out.put(n, b);
             }
         } catch (IOException e) {
-            throw new IllegalArgumentException("This zip cannot be read.");
+            throw new IllegalArgumentException("无法读取此 zip 文件。");
         }
         return out;
     }
@@ -683,14 +683,14 @@ public final class Pnc {
         byte[] buf = new byte[16384];
         for (int k; (k = in.read(buf)) > 0; ) {
             b.write(buf, 0, k);
-            if (b.size() > max) throw new IllegalArgumentException(name + " is larger than " + (max >> 20) + " MB: not a controller's.");
+            if (b.size() > max) throw new IllegalArgumentException(name + " 超过 " + (max >> 20) + " MB，不是有效的触控配置。");
         }
         return b.toByteArray();
     }
 
     private static IllegalArgumentException twoLayouts() {
-        return new IllegalArgumentException("These files hold more than one layout. Pick one layout, and its skin when it has one.");
+        return new IllegalArgumentException("这些文件包含多个布局。请只选择一个布局，如有皮肤也一并选择。");
     }
 
-    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("This layout cannot be used: " + what + "."); }
+    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("无法使用此布局：" + what + "。"); }
 }

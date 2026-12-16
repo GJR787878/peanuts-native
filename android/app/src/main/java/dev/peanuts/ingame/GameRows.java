@@ -94,10 +94,10 @@ public final class GameRows extends LinearLayout {
         return t;
     }
 
-    public void game(String gameName, String ver, long started) { name.setText(gameName == null ? "" : gameName); version(ver); startedAt = started; time.setText(played()); }
-    public void version(String ver) { version.setText(ver == null ? "" : ver); version.setVisibility(ver == null || ver.isEmpty() ? GONE : VISIBLE); }
+    public void game(String gameName, String ver, long started) { name.setText(dev.peanuts.ui.Zh.t(gameName == null ? "" : gameName)); version(ver); startedAt = started; time.setText(dev.peanuts.ui.Zh.t(played())); }
+    public void version(String ver) { version.setText(dev.peanuts.ui.Zh.t(ver == null ? "" : ver)); version.setVisibility(ver == null || ver.isEmpty() ? GONE : VISIBLE); }
     public void cover(Bitmap b) { if (b != null) cover.setImageBitmap(b); }
-    public void refresh() { time.setText(played()); if (stopRow != null && stopRow.getParent() == null) { bottom.removeAllViews(); bottom.addView(stopRow); } }
+    public void refresh() { time.setText(dev.peanuts.ui.Zh.t(played())); if (stopRow != null && stopRow.getParent() == null) { bottom.removeAllViews(); bottom.addView(stopRow); } }
 
     /** The rows, top to bottom, and Stop */
     public void items(List<GameMenu.Item> rows, GameMenu.Item stopItem) {
@@ -149,7 +149,7 @@ public final class GameRows extends LinearLayout {
         }
         r.setFocusable(true);
         r.setClickable(true);
-        r.setContentDescription(it.title());
+        r.setContentDescription(dev.peanuts.ui.Zh.t(it.title()));
         r.setOnClickListener(v -> press.run());
         return r;
     }
@@ -185,7 +185,7 @@ public final class GameRows extends LinearLayout {
     private TextView button(Context c, String s, View.OnClickListener l) {
         TextView t = text(c, 14, Look.TEXT, false);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setGravity(Gravity.CENTER);
         t.setBackground(Look.round(Look.ROW, Look.dp(c, 10)));
         t.setFocusable(true);

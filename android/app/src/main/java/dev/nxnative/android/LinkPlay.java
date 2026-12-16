@@ -64,7 +64,7 @@ final class LinkPlay {
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
         addr.setHint(Zh.t("Host IPv4 address (optional :port)"));
-        addr.setText(get(a, "addr", id));
+        addr.setText(dev.peanuts.ui.Zh.t(get(a, "addr", id)));
         box.group(addr);
 
         CheckBox inet = new CheckBox(a);
@@ -77,7 +77,7 @@ final class LinkPlay {
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);
         code.setHint(Zh.t("Host room code: XXXX-XXXX-XXXX-XXXX"));
-        code.setText(room(a, id));
+        code.setText(dev.peanuts.ui.Zh.t(room(a, id)));
         code.setEnabled(inet.isChecked());
         inet.setOnCheckedChangeListener((v, on) -> { code.setEnabled(on); code.setError(null); addr.setError(null); });
         box.group(code);

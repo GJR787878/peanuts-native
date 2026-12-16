@@ -160,7 +160,7 @@ public final class RoomsView {
             lookingText.setPadding(PUi.dp(a, 10), 0, 0, 0);
             lookingText.setVisibility(View.GONE);   // "more" only once a room shows
             more.addView(lookingText, PUi.wrap());
-            more.setContentDescription(LocalText.LOOKING);
+            more.setContentDescription(dev.peanuts.ui.Zh.t(LocalText.LOOKING));
             PUi.add(root, more, 14);
             browser = new RoomBrowser(a, now -> { rooms = now; render(); });
             root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -181,7 +181,7 @@ public final class RoomsView {
                     here = l;
                     names = n;
                     built = b;
-                    emptyText.setText(LocalText.empty(gameName(titleId, "this game")));
+                    emptyText.setText(dev.peanuts.ui.Zh.t(LocalText.empty(gameName(titleId, "this game"))));
                     browser.start();
                     render();
                 });
@@ -278,7 +278,7 @@ public final class RoomsView {
             wait.setVisibility(View.GONE);
             end.addView(wait, new FrameLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24), Gravity.CENTER));
             r.addView(end);
-            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "can join" : state));
+            r.setContentDescription(dev.peanuts.ui.Zh.t(title + ", " + sub + ", " + (state == null ? "can join" : state)));
             if (grey) r.setAlpha(0.62f);
             r.setFocusable(true);
             r.setClickable(true);

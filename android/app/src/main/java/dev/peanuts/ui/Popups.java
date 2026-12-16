@@ -366,7 +366,7 @@ public final class Popups {
             layer.addView(c, lp);
             layer.bringToFront();
             if (!across) c.animate().translationX(0).setDuration(PopupQueue.MOVE_MS).setInterpolator(OUT).withEndAction(done);
-            c.post(() -> c.setContentDescription(said(it)));   // a change TalkBack reads out (the card is a polite live region)
+            c.post(() -> c.setContentDescription(dev.peanuts.ui.Zh.t(said(it))));   // a change TalkBack reads out (the card is a polite live region)
             relayout(done);
             for (PopupQueue.Item o : covers) cover(o, done);
             sound(a);
@@ -419,7 +419,7 @@ public final class Popups {
                 layer.addView(m, lp);
                 layer.bringToFront();
                 m.animate().translationY(0).setDuration(PopupQueue.MOVE_MS).setInterpolator(OUT);
-                m.post(() -> m.setContentDescription("Weak connection"));
+                m.post(() -> m.setContentDescription(dev.peanuts.ui.Zh.t("Weak connection")));
             } else {
                 Mark m = mark;
                 mark = null;

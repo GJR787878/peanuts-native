@@ -106,18 +106,18 @@ public final class BuiltWith {
 
     /** The chip's or the line's words: "Built with 0.1.3", "Built with this app version"; null for UNKNOWN */
     public static String label(Result r) {
-        return r == null || r.kind == Kind.UNKNOWN ? null : "Built with " + (r.release == null ? "this app version" : r.release);
+        return r == null || r.kind == Kind.UNKNOWN ? null : "构建版本：" + (r.release == null ? "当前应用版本" : r.release);
     }
 
     /** What the OLD chip says when tapped; null for any other kind */
     public static String warning(Result r) {
-        return r == null || r.kind != Kind.OLD ? null : "This game's graphics were prepared with Peanuts Native " + r.release
-                + ". It still plays, but it misses the graphics fixes since then. Rebuild it to get them.";
+        return r == null || r.kind != Kind.OLD ? null : "此游戏的图形由 Peanuts Native " + r.release
+                + " 准备。仍可游玩，但缺少之后的图形修复。重新构建即可获得修复。";
     }
 
     /** The plain sentence after a REMAKE line's words (GameSheet: "Built with 0.1.8. " and this); null for any other kind */
     public static String note(Result r) {
-        return r == null || r.kind != Kind.REMAKE ? null : "This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or"
-                + " Update shaders. It plays with the shaders it has until then.";
+        return r == null || r.kind != Kind.REMAKE ? null : "此应用版本使用新方式生成着色器，因此此游戏的着色器需要重新构建一次（使用“重新构建”或"
+                + "“更新着色器”）。在此之前仍可用现有着色器游玩。";
     }
 }

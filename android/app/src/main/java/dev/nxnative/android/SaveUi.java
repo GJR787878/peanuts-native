@@ -84,8 +84,8 @@ final class SaveUi {
             a.error("存档在共享存储上（" + save.getPath() + "），导入和还原需要“所有文件访问权限”：设置里授予后再试。");
             return false;
         }
-        if (busy(g.titleId)) { a.error("A save backup or restore of " + g.name + " is still working."); return false; }
-        if (gameRunning(a, g)) { a.error(g.name + " is running (it holds its save): stop it first (its in-game panel › Stop the game), then " + what + ". The game may be writing its save."); return false; }
+        if (busy(g.titleId)) { a.error("正在备份或还原 " + g.name + " 的存档，请稍候。"); return false; }
+        if (gameRunning(a, g)) { a.error(g.name + " 正在运行（会占用其存档）：请先停止（游戏内菜单 › 停止游戏），然后" + what + "。游戏可能正在写入存档。"); return false; }
         return true;
     }
 
@@ -117,23 +117,23 @@ final class SaveUi {
     }
 
     static void backup(MainActivity a, Game g) {
-        if (!ready(a, g, "back up")) return;
+        if (!ready(a, g, "备份")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
         if (!hasSave(save)) { a.error(UserSaves.noSave(a, g) + "，没有可备份的内容。"); return; }   // PEANUTS: UserSaves.noSave (upstream: g.name + " has no save")
         if (exports(a, g)) {   // the picker first: the backup is made when the user has said where its zip goes
             pendingFor = g;
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, UserSaves.zipName(a, g, stamp()));   // PEANUTS: the user's name in it (upstream: SaveZip.zipName(g.titleId, stamp()))
-            dev.peanuts.ui.Toasts.makeText(a, "Pick where the backup goes (a .zip)", Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(a, "选择备份存放位置（.zip）", Toast.LENGTH_LONG).show();
             a.startActivityForResult(i, CREATE_EXPORT);
             return;
         }
         File to = backups(g);
         run(a, g, "正在备份 " + UserSaves.saveOf(a, g, "存档") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
-            if (err != null) { Ui.explain(a, "No backup made", "The save could not be backed up. It was only read, never changed.", err + "\nSave: " + save).setPositiveButton("OK", null).show(); return; }
+            if (err != null) { Ui.explain(a, "未创建备份", "无法备份存档。存档仅被读取，从未更改。", err + "\n存档：" + save).setPositiveButton("确定", null).show(); return; }
             SaveStore.Backup b = (SaveStore.Backup) r;
-            Ui.explain(a, "Saves backed up", b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? ", with the device save" : "") + ", checked file by file. "
-                    + "The app never deletes a backup.", b.dir.getPath()).setPositiveButton("OK", null).show();
+            Ui.explain(a, "存档已备份", b.files + " 个文件，" + SaveStore.size(b.bytes) + (b.device ? "，包含设备存档" : "") + "，已逐文件校验。"
+                    + "应用永远不会删除备份。", b.dir.getPath()).setPositiveButton("确定", null).show();
         });
     }
 
@@ -141,10 +141,10 @@ final class SaveUi {
     // storage when backups go out as a .zip), so Restore saves can bring it back; then every file of the save's parts is deleted and the game starts as new.
     // With users it is the picked user's save (UserSaves, #422); the device save, every user's, stays then
     static void delete(MainActivity a, Game g) {
-        if (!ready(a, g, "delete the save")) return;
+        if (!ready(a, g, "删除存档")) return;
         File save = UserSaves.save(a, g);   // the picked user's save (UserSaves)
         boolean keepDevice = save != null && UserSaves.several(a, g) && SaveStore.hasFiles(SaveStore.device(save));   // with users the device save is every user's: it stays
-        if (save == null || !(keepDevice ? SaveStore.hasFiles(save) : hasSave(save))) { a.error(UserSaves.noSave(a, g) + ": nothing to delete."); return; }
+        if (save == null || !(keepDevice ? SaveStore.hasFiles(save) : hasSave(save))) { a.error(UserSaves.noSave(a, g) + "：没有可删除的存档。"); return; }
         String st = stamp();
         File to = target(a, g);
         String whom = UserSaves.forWhom(a, g);   // taken now: a removed user's save, once deleted, is no longer on the tab
@@ -153,7 +153,7 @@ final class SaveUi {
                 + (keepDevice ? " 所有用户共用的设备存档保持不变。" : "")
                 + "\n\n存档：" + save + "\n此存档的备份：" + new File(to, st),
                 "删除", () -> {
-                    if (!ready(a, g, "delete the save")) return;
+                    if (!ready(a, g, "删除存档")) return;
                     run(a, g, "正在备份，然后删除 " + UserSaves.saveOf(a, g, "存档") + "…", () -> UserSaves.locked(a, g, save, () -> {
                         SaveStore.Backup b = SaveStore.backup(save, to, st);
                         try (SaveStore.Lock l = SaveStore.lock(save)) {   // the save's lock again for the delete (a game started since the backup holds it: nothing is deleted then)
@@ -165,13 +165,13 @@ final class SaveUi {
                         return b;
                     }), (r, err) -> {
                         if (err != null) {
-                            Ui.explain(a, "Save not deleted", r == null && !hasSave(save) ? "The save is gone, but something went wrong at the end." : "Something went wrong. What is left of the save is as it was; "
-                                    + "if a backup was made it is in Restore saves.", err + "\nSave: " + save).setPositiveButton("OK", null).show();
+                            Ui.explain(a, "存档未删除", r == null && !hasSave(save) ? "存档已不存在，但最后一步出了点问题。" : "出现错误。剩余存档保持原样；"
+                                    + "如果已创建备份，可在“还原存档”中找到。", err + "\n存档：" + save).setPositiveButton("确定", null).show();
                             return;
                         }
                         SaveStore.Backup b = (SaveStore.Backup) r;
-                        Ui.explain(a, "Save data deleted", g.name + " starts from the beginning" + whom + ". The old save (" + b.files + " files, " + SaveStore.size(b.bytes)
-                                + ") is in Restore saves.", b.dir.getPath()).setPositiveButton("OK", null).show();
+                        Ui.explain(a, "存档数据已删除", g.name + " 将从开头开始" + whom + "。旧存档（" + b.files + " 个文件，" + SaveStore.size(b.bytes)
+                                + "）可在“还原存档”中找到。", b.dir.getPath()).setPositiveButton("确定", null).show();
                     });
                 });
     }
@@ -179,38 +179,38 @@ final class SaveUi {
     private static void wipe(File f) throws IOException {
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) wipe(k);
-        if (!f.delete() && f.exists()) throw new IOException("could not delete " + f);
+        if (!f.delete() && f.exists()) throw new IOException("无法删除 " + f);
     }
     // PEANUTS end
 
     /** The backup made in app storage, then written as a zip to the picked document, read back and checked */
     private static void exportTo(MainActivity a, Game g, Uri doc) {
-        if (!ready(a, g, "back up")) return;
+        if (!ready(a, g, "备份")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
         ContentResolver cr = a.getContentResolver();
         run(a, g, "正在备份 " + UserSaves.saveOf(a, g, "存档") + "…", () -> {   // PEANUTS: whose
             SaveStore.Backup b = (SaveStore.Backup) UserSaves.locked(a, g, save, () -> SaveStore.backup(save, appBackups(a, g), stamp()));   // PEANUTS: the game's lock for another user's
             try (OutputStream o = cr.openOutputStream(doc, "wt")) {
-                if (o == null) throw new IOException("the picked place gave nothing to write to");
+                if (o == null) throw new IOException("所选位置无法写入");
                 SaveZip.write(b.dir, o);
             }
             String bad;
             try (InputStream in = cr.openInputStream(doc)) {
-                if (in == null) throw new IOException("the zip cannot be read back");
+                if (in == null) throw new IOException("无法重新读取该 zip");
                 bad = SaveZip.check(in, b.dir);
             }
-            if (bad != null) throw new IOException("the zip does not match the backup (" + bad + ")");
+            if (bad != null) throw new IOException("zip 与备份不匹配（" + bad + "）");
             return b;
         }, (r, err) -> {
             if (err != null) {
-                Ui.explain(a, "Backup not exported", "The zip could not be written or did not check out. The save was only read, never changed.", err + "\nZip: " + doc)
-                        .setPositiveButton("OK", null).show();
+                Ui.explain(a, "备份未导出", "无法写入该 zip 或校验未通过。存档仅被读取，从未更改。", err + "\nZIP：" + doc)
+                        .setPositiveButton("确定", null).show();
                 return;
             }
             SaveStore.Backup b = (SaveStore.Backup) r;
-            Ui.explain(a, "Saves backed up", b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? ", with the device save" : "") + ", in the zip you picked, checked "
-                    + "file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).", "Zip: " + doc + "\nIn the app: " + b.dir)
-                    .setPositiveButton("OK", null).show();
+            Ui.explain(a, "存档已备份", b.files + " 个文件，" + SaveStore.size(b.bytes) + (b.device ? "，包含设备存档" : "") + "，位于你选择的 zip 中，已逐文件校验。"
+                    + "通过“导入存档…”可恢复。应用内会保留一份副本（“还原存档”中会列出）。", "Zip：" + doc + "\n应用内：" + b.dir)
+                    .setPositiveButton("确定", null).show();
         });
     }
 
@@ -224,21 +224,21 @@ final class SaveUi {
         String[] labels = new String[l.size() + 1];
         for (int i = 0; i < l.size(); i++) {
             SaveStore.Backup b = l.get(i);
-            String from = b.source.isEmpty() ? "" : "\nfrom " + new File(b.source).getParentFile().getName() + "/" + new File(b.source).getName();
-            labels[i] = UserSaves.label(a, g, b) + SaveStore.when(b.name) + "\n" + b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? " (with the device save)" : "") + from;   // PEANUTS: whose save it is (UserSaves.label)
+            String from = b.source.isEmpty() ? "" : "\n来自 " + new File(b.source).getParentFile().getName() + "/" + new File(b.source).getName();
+            labels[i] = UserSaves.label(a, g, b) + SaveStore.when(b.name) + "\n" + b.files + " 个文件，" + SaveStore.size(b.bytes) + (b.device ? "（包含设备存档）" : "") + from;   // PEANUTS: whose save it is (UserSaves.label)
         }
         labels[l.size()] = "导入存档…（.zip 或文件夹）";
-        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "此处还没有 " + g.name + " 的备份" : "从备份还原 " + UserSaves.saveOf(a, g, "save"))   // PEANUTS: whose
+        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "此处还没有 " + g.name + " 的备份" : "从备份还原 " + UserSaves.saveOf(a, g, "存档"))   // PEANUTS: whose
                 .setItems(labels, (d, w) -> {
                     if (w == l.size()) importPick(a, g);
                     else confirm(a, g, l.get(w).dir, SaveStore.when(l.get(w).name), null);
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     /** Import save…: a .zip or a folder, through the system picker */
     static void importPick(MainActivity a, Game g) {
-        if (!ready(a, g, "import")) return;
+        if (!ready(a, g, "导入")) return;
         new dev.peanuts.ui.Sheet(a).setTitle("从以下位置导入 " + UserSaves.saveOf(a, g, "存档"))   // PEANUTS: whose
                 .setItems(new String[] {"一个 .zip（来自“备份存档”，或压缩后的存档文件夹）", "一个存档文件夹"}, (d, w) -> {
                     pendingFor = g;
@@ -250,7 +250,7 @@ final class SaveUi {
                         a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_IMPORT_DIR);
                     }
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     /** MainActivity.onActivityResult: the documents of Back up saves (export) and Import save… */
@@ -266,24 +266,24 @@ final class SaveUi {
 
     /** The picked zip unpacked (or folder copied) into a staging folder in app storage, then restored from (confirm); the staging folder goes afterwards */
     private static void stage(MainActivity a, Game g, Uri doc, boolean tree) {
-        if (!ready(a, g, "import")) return;
+        if (!ready(a, g, "导入")) return;
         ContentResolver cr = a.getContentResolver();
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
-        run(a, g, "Reading the save…", () -> {
+        run(a, g, "正在读取存档…", () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
             if (tree) emulatorCopy(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")), g.titleId);   // PEANUTS: of an emulator's tree, this game's folders alone (#375)
             else try (InputStream in = cr.openInputStream(doc)) {
-                if (in == null) throw new IOException("the zip cannot be opened");
+                if (in == null) throw new IOException("无法打开该 zip");
                 SaveZip.unpack(in, st);
             }
             return SaveZip.importRoot(st);
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
-                Ui.explain(a, "未能导入", "这个" + (tree ? "文件夹" : "压缩包") + "读不出存档，什么都没改。", err + "\n" + doc).setPositiveButton("OK", null).show();
+                Ui.explain(a, "未能导入", "这个" + (tree ? "文件夹" : "压缩包") + "读不出存档，什么都没改。", err + "\n" + doc).setPositiveButton("确定", null).show();
                 return;
             }
-            emulator(a, g, (File) r, tree ? "the picked folder" : "the picked zip", () -> SaveStore.deleteTree(st));   // PEANUTS: this game's save inside an emulator's save folder (#375)
+            emulator(a, g, (File) r, tree ? "所选文件夹" : "所选 zip", () -> SaveStore.deleteTree(st));   // PEANUTS: this game's save inside an emulator's save folder (#375)
         });
     }
 
@@ -302,10 +302,10 @@ final class SaveUi {
             List<DocNode> out = new ArrayList<>();
             String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE};
             try (Cursor c = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc), cols, null, null, null)) {
-                if (c == null) throw new IOException("cannot list " + name);
+                if (c == null) throw new IOException("无法列出 " + name);
                 while (c.moveToNext()) out.add(new DocNode(cr, tree, c.getString(0), c.getString(1) == null ? "" : c.getString(1), DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))));
             } catch (RuntimeException e) {
-                throw new IOException("cannot list " + name + ": " + e);
+                throw new IOException("无法列出 " + name + "：" + e);
             }
             return out;
         }
@@ -314,10 +314,10 @@ final class SaveUi {
     private static void emulatorCopy(ContentResolver cr, Uri tree, File to, String titleId) throws IOException {
         EmulatorSave.Scan s = EmulatorSave.scan(new DocNode(cr, tree, DocumentsContract.getTreeDocumentId(tree), to.getName(), true), titleId);
         if (!s.narrow()) { copyTree(cr, tree, to); return; }
-        if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot make " + to);
+        if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
         List<List<EmulatorSave.Node>> empty = new ArrayList<>(s.ways);
         empty.addAll(s.others);
-        for (List<EmulatorSave.Node> p : empty) { File d = under(to, p); if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d); }
+        for (List<EmulatorSave.Node> p : empty) { File d = under(to, p); if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d); }
         long[] left = {SaveZip.MAX_FILES, SaveZip.MAX_BYTES};
         for (List<EmulatorSave.Node> p : s.found) copyTree(cr, tree, ((DocNode) p.get(p.size() - 1)).doc, under(to, p), left);
     }
@@ -326,7 +326,7 @@ final class SaveUi {
         File f = to;
         for (EmulatorSave.Node n : path) {
             String safe = CopyPlan.safeName(n.name());
-            if (safe == null) throw new IOException("a folder in " + f.getName() + " has a name the app cannot use: " + n.name());
+            if (safe == null) throw new IOException("文件夹 " + f.getName() + " 中有应用无法使用的名称：" + n.name());
             f = new File(f, safe);
         }
         return f;
@@ -337,17 +337,17 @@ final class SaveUi {
         String why = EmulatorSave.refuse(from, look, g.titleId);
         if (why != null) {
             after.run();
-            Ui.explain(a, "未能导入", "这不是 " + g.name + " 的存档，什么都没改。", dev.peanuts.ui.Zh.t(why)).setPositiveButton("OK", null).show();
+            Ui.explain(a, "未能导入", "这不是 " + g.name + " 的存档，什么都没改。", dev.peanuts.ui.Zh.t(why)).setPositiveButton("确定", null).show();
             return;
         }
         if (look.found.isEmpty()) { confirm(a, g, from, what, after); return; }
-        if (look.found.size() == 1) { confirm(a, g, look.found.get(0).dir, "the save of " + g.name + " found in " + what, after); return; }
+        if (look.found.size() == 1) { confirm(a, g, look.found.get(0).dir, g.name + " 的存档（位于" + what + "）", after); return; }
         String[] labels = new String[look.found.size()];
         for (int i = 0; i < labels.length; i++) labels[i] = EmulatorSave.label(look.found.get(i));
         boolean[] picked = {false};
         new dev.peanuts.ui.Sheet(a).setTitle("有 " + look.found.size() + " 个用户存有 " + g.name + " 的存档，导入哪一个？")
-                .setItems(labels, (d, w) -> { picked[0] = true; confirm(a, g, look.found.get(w).dir, "the save of " + g.name + " found in " + what, after); })
-                .setNegativeButton("Cancel", null).setOnDismissListener(d -> { if (!picked[0]) after.run(); }).show();
+                .setItems(labels, (d, w) -> { picked[0] = true; confirm(a, g, look.found.get(w).dir, g.name + " 的存档（位于" + what + "）", after); })
+                .setNegativeButton("取消", null).setOnDismissListener(d -> { if (!picked[0]) after.run(); }).show();
     }
     // PEANUTS end
 
@@ -367,22 +367,22 @@ final class SaveUi {
     }
 
     private static void copyTree(ContentResolver cr, Uri tree, String doc, File to, long[] left) throws IOException {
-        if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot make " + to);
+        if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
         String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
                          DocumentsContract.Document.COLUMN_LAST_MODIFIED};   // PEANUTS: a file keeps its time, which tells one user's save from another's (EmulatorSave.label)
         try (Cursor c = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc), cols, null, null, null)) {
-            if (c == null) throw new IOException("cannot list " + to.getName());
+            if (c == null) throw new IOException("无法列出 " + to.getName());
             byte[] buf = new byte[1 << 16];
             while (c.moveToNext()) {
                 String n = CopyPlan.safeName(c.getString(1));
-                if (n == null) throw new IOException("a file in " + to.getName() + " has a name the app cannot use: " + c.getString(1));
+                if (n == null) throw new IOException("文件夹 " + to.getName() + " 中有应用无法使用的文件名：" + c.getString(1));
                 File f = new File(to, n);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))) { copyTree(cr, tree, c.getString(0), f, left); continue; }
-                if (--left[0] < 0) throw new IOException("the folder has more than " + SaveZip.MAX_FILES + " files: it is not a save");
+                if (--left[0] < 0) throw new IOException("文件夹中文件超过 " + SaveZip.MAX_FILES + " 个：不是存档");
                 try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))); OutputStream o = new FileOutputStream(f)) {
-                    if (in == null) throw new IOException("cannot open " + n);
+                    if (in == null) throw new IOException("无法打开 " + n);
                     for (int k; (k = in.read(buf)) > 0; ) {
-                        if ((left[1] -= k) < 0) throw new IOException("the folder holds more than " + (SaveZip.MAX_BYTES >> 30) + " GiB: it is not a save");
+                        if ((left[1] -= k) < 0) throw new IOException("文件夹超过 " + (SaveZip.MAX_BYTES >> 30) + " GiB：不是存档");
                         o.write(buf, 0, k);
                     }
                 }
@@ -405,7 +405,7 @@ final class SaveUi {
                         if (after != null) after.run();
                         if (err != null) {
                             Ui.explain(a, "未能还原", "存档保持原样" + (SaveStore.pending(save) ? "，但有一处替换会在下次备份、还原或启动游戏时生效" : "")
-                                    + "。", err + "\n存档：" + save).setPositiveButton("OK", null).show();
+                                    + "。", err + "\n存档：" + save).setPositiveButton("确定", null).show();
                             return;
                         }
                         SaveStore.Restored x = (SaveStore.Restored) r;

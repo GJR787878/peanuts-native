@@ -30,13 +30,13 @@ final class UpdateHint {
         if (d != null) ((ImageView) b.getChildAt(0)).setImageDrawable(d);
         android.content.res.Configuration cf = a.getResources().getConfiguration();   // the page is built anew when the screen turns
         b.word.setVisibility(HomeViews.dock(cf.screenWidthDp, cf.screenHeightDp, cf.smallestScreenWidthDp) ? View.GONE : View.VISIBLE);   // a phone upright: the icon alone, Home's name keeps its room
-        b.word.setText("Update");
+        b.word.setText(dev.peanuts.ui.Zh.t("Update"));
         follow(b, () -> {
             b.setVisibility(Updates.hint(a) ? View.VISIBLE : View.GONE);
             Offer o = Updates.offer();
             if (o != null) {
-                b.word.setText(word());
-                b.setContentDescription("Update " + o.version + ". " + line());
+                b.word.setText(dev.peanuts.ui.Zh.t(word()));
+                b.setContentDescription(dev.peanuts.ui.Zh.t("Update " + o.version + ". " + line()));
             }
         });
         return b;
@@ -55,14 +55,14 @@ final class UpdateHint {
     static String line() {
         Offer o = Updates.offer();
         if (o == null) return "";
-        String v = "Version " + o.version + (o.beta ? " (beta)" : ""), part = Math.round(Updates.done() / 1048576.0) + " of " + Problem.mb(Updates.total());
+        String v = "版本 " + o.version + (o.beta ? "（测试版）" : ""), part = Math.round(Updates.done() / 1048576.0) + " / " + Problem.mb(Updates.total());
         switch (Updates.phase()) {
-            case RUNNING: return v + ", downloading, " + part;
-            case PAUSED: return v + ", paused at " + part;
-            case READY: return v + " is downloaded and ready to install";
-            case INSTALLING: return v + " is being installed";
-            case FAILED: return v + ". " + Updates.problem().why.title;
-            default: return v + " is available, " + Problem.mb(o.apk.size);
+            case RUNNING: return v + "，正在下载 " + part;
+            case PAUSED: return v + "，已暂停于 " + part;
+            case READY: return v + " 已下载，可安装";
+            case INSTALLING: return v + " 正在安装";
+            case FAILED: return v + "。" + Updates.problem().why.title;
+            default: return v + " 可用，" + Problem.mb(o.apk.size);
         }
     }
 }

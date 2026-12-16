@@ -185,11 +185,11 @@ final class PopupPills {
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         box.addView(mark, new FrameLayout.LayoutParams(dp(done ? 22 : 24), dp(done ? 22 : 24), Gravity.CENTER));
         LinearLayout words = (LinearLayout) r.getChildAt(1);
-        ((TextView) words.getChildAt(0)).setText(it.text);
+        ((TextView) words.getChildAt(0)).setText(dev.peanuts.ui.Zh.t(it.text));
         TextView line = (TextView) words.getChildAt(1);
-        line.setText(it.line == null ? "" : it.line);
+        line.setText(dev.peanuts.ui.Zh.t(it.line == null ? "" : it.line));
         line.setVisibility(it.line == null ? View.GONE : View.VISIBLE);
-        r.setContentDescription(it.line == null ? it.text : it.text + ". " + it.line);
+        r.setContentDescription(dev.peanuts.ui.Zh.t(it.line == null ? it.text : it.text + ". " + it.line));
     }
 
     /** The room for a row's text: the widest pill less the mark and the row's sides */

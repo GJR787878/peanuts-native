@@ -81,7 +81,7 @@ public final class AmiiboTab {
         EditText search = new EditText(a);
         search.setSingleLine(true);
         search.setHint(Zh.t("Search all amiibo"));
-        search.setText(query);
+        search.setText(dev.peanuts.ui.Zh.t(query));
         search.setTextSize(15);
         search.setTextColor(Look.TEXT);
         search.setHintTextColor(0xFF8E9196);
@@ -122,7 +122,7 @@ public final class AmiiboTab {
         for (int i = 0; i < words.length; i++) {
             RadioButton r = new RadioButton(a);
             r.setId(View.generateViewId());
-            r.setText(words[i]);
+            r.setText(dev.peanuts.ui.Zh.t(words[i]));
             r.setTextColor(Look.TEXT);
             r.setTextSize(15);
             int k = i;
@@ -163,11 +163,11 @@ public final class AmiiboTab {
         AmiiboStore.Own o = key.isEmpty() ? null : AmiiboStore.find(a.getFilesDir(), key);
         String title, line;
         boolean lit = st.searching();
-        if (lit) { title = "The game is looking for an amiibo"; line = "Pick one to place it"; }
-        else if (o != null && st.onStand()) { title = db.get(o.id).title() + " is on the stand"; line = "The game is reading it"; }
-        else if (o != null) { title = db.get(o.id).title() + " is ready"; line = "The game gets it the next time it looks"; }
-        else if (!st.lib) { title = "The game has not asked for an amiibo yet"; line = "Pick one to have it ready"; }
-        else { title = "Pick one to have it ready"; line = "The game gets it the next time it looks"; }
+        if (lit) { title = "游戏正在寻找 amiibo"; line = "选择一个即可放置"; }
+        else if (o != null && st.onStand()) { title = db.get(o.id).title() + " 已在台座上"; line = "游戏正在读取它"; }
+        else if (o != null) { title = db.get(o.id).title() + " 已就绪"; line = "游戏下次检测时会读取它"; }
+        else if (!st.lib) { title = "游戏尚未请求 amiibo"; line = "选择一个以提前准备"; }
+        else { title = "选择一个以提前准备"; line = "游戏下次检测时会读取它"; }
         s.setBackground(Look.round(lit ? 0xFF2E2717 : Look.ROW, Look.dp(a, 14)));
         View pic;
         if (o != null && !lit) pic = tile(a, o.id, 40, false);
@@ -250,7 +250,7 @@ public final class AmiiboTab {
             FrameLayout t = tile(a, x.id, 0, true);
             t.setFocusable(true);
             t.setClickable(true);
-            t.setContentDescription(x.title() + (o != null ? ", yours" : ""));
+            t.setContentDescription(dev.peanuts.ui.Zh.t(x.title() + (o != null ? ", yours" : "")));
             t.setOnClickListener(v -> pick(a, o, x));
             cell.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView n = text(a, x.title(), 11.5f, Look.QUIET, false);
@@ -326,7 +326,7 @@ public final class AmiiboTab {
 
     private static TextView text(Activity a, String s, float sp, int color, boolean bold) {
         TextView t = new TextView(a);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTypeface(Typeface.create(Typeface.SANS_SERIF, bold ? 600 : 400, false));

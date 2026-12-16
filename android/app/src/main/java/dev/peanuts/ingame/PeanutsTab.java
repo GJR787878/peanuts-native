@@ -71,14 +71,14 @@ public final class PeanutsTab extends LinearLayout {
         // Battery target (#477)
         addView(head(a, "Battery target", null));
         RadioGroup prof = new RadioGroup(a);
-        for (int i = 0; i < Power.NAMES.length; i++) { RadioButton b = new RadioButton(a); b.setId(7100 + i); b.setText(Power.NAMES[i]); prof.addView(b); }
+        for (int i = 0; i < Power.NAMES.length; i++) { RadioButton b = new RadioButton(a); b.setId(7100 + i); b.setText(dev.peanuts.ui.Zh.t(Power.NAMES[i])); prof.addView(b); }
         int p = Power.profile(a);
         if (p >= 0) prof.check(7100 + p);
         addView(prof);
         TextView notNow = note(a, "");
         notNow.setVisibility(GONE);
         addView(notNow);
-        prof.setOnCheckedChangeListener((g, id) -> { String why = Power.profile(a, id - 7100); notNow.setText(why); notNow.setVisibility(why == null ? GONE : VISIBLE); });
+        prof.setOnCheckedChangeListener((g, id) -> { String why = Power.profile(a, id - 7100); notNow.setText(dev.peanuts.ui.Zh.t(why)); notNow.setVisibility(why == null ? GONE : VISIBLE); });
         LinearLayout goalRow = valueRow(a, "Play for");
         TextView goalValue = (TextView) goalRow.getChildAt(1);
         SeekBar goal = new SeekBar(a);
@@ -87,9 +87,9 @@ public final class PeanutsTab extends LinearLayout {
         for (int i = 0; i < Power.GOALS.length; i++) if (Power.GOALS[i] == g) at = i;
         goal.setProgress(at);
         goal.setKeyProgressIncrement(1);
-        goalValue.setText(goalText(Power.GOALS[at]));
+        goalValue.setText(dev.peanuts.ui.Zh.t(goalText(Power.GOALS[at])));
         goal.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { goalValue.setText(goalText(Power.GOALS[v])); if (user) Power.goal(Power.GOALS[v]); }
+            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { goalValue.setText(dev.peanuts.ui.Zh.t(goalText(Power.GOALS[v]))); if (user) Power.goal(Power.GOALS[v]); }
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
@@ -97,7 +97,7 @@ public final class PeanutsTab extends LinearLayout {
         addView(goal);
         TextView powerLine = note(a, Power.line(a));
         addView(powerLine);
-        live.add(() -> powerLine.setText(Power.line(a)));
+        live.add(() -> powerLine.setText(dev.peanuts.ui.Zh.t(Power.line(a))));
         addView(note(a, "Battery target sets the frame rate cap, as Performance does, and keeps it for this game. With a time to play for, Peanuts moves the cap a step down or up every 30 seconds so the battery lasts, for this session."));
 
         // The bottom screen, while the game shows Peanuts' own page there (no companion has it)
@@ -106,7 +106,7 @@ public final class PeanutsTab extends LinearLayout {
             RadioGroup page = new RadioGroup(a);
             String[] pages = {dev.peanuts.PeanutsPrefs.GAMES_STATS, dev.peanuts.PeanutsPrefs.GAMES_COVER, dev.peanuts.PeanutsPrefs.GAMES_OFF};
             String[] names = {"Stats", "Cover", "Off"};
-            for (int i = 0; i < pages.length; i++) { RadioButton b = new RadioButton(a); b.setId(7200 + i); b.setText(names[i]); page.addView(b); }
+            for (int i = 0; i < pages.length; i++) { RadioButton b = new RadioButton(a); b.setId(7200 + i); b.setText(dev.peanuts.ui.Zh.t(names[i])); page.addView(b); }
             int cur = java.util.Arrays.asList(pages).indexOf(dev.peanuts.ui.GameScreen.page(a));
             page.check(7200 + Math.max(0, cur));
             page.setOnCheckedChangeListener((gr, id) -> dev.peanuts.ui.GameScreen.page(a, pages[id - 7200]));
@@ -122,9 +122,9 @@ public final class PeanutsTab extends LinearLayout {
         addView(guard);
         TextView guardLine = note(a, guardText(h));
         addView(guardLine);
-        guard.setOnCheckedChangeListener((b, on) -> { h.guard(on); guardLine.setText(guardText(h)); });
-        h.guardListen(() -> guardLine.setText(guardText(h)));
-        live.add(() -> guardLine.setText(guardText(h)));
+        guard.setOnCheckedChangeListener((b, on) -> { h.guard(on); guardLine.setText(dev.peanuts.ui.Zh.t(guardText(h))); });
+        h.guardListen(() -> guardLine.setText(dev.peanuts.ui.Zh.t(guardText(h))));
+        live.add(() -> guardLine.setText(dev.peanuts.ui.Zh.t(guardText(h))));
 
         // Smoother next start (experimental)
         addView(head(a, "Smoother next start", "Experimental"));
@@ -134,8 +134,8 @@ public final class PeanutsTab extends LinearLayout {
         addView(learn);
         TextView learnLine = note(a, learnText(a, tid));
         addView(learnLine);
-        learn.setOnCheckedChangeListener((b, on) -> { ShaderWatch.on(a, tid, on); learnLine.setText(learnText(a, tid)); });
-        live.add(() -> learnLine.setText(learnText(a, tid)));
+        learn.setOnCheckedChangeListener((b, on) -> { ShaderWatch.on(a, tid, on); learnLine.setText(dev.peanuts.ui.Zh.t(learnText(a, tid))); });
+        live.add(() -> learnLine.setText(dev.peanuts.ui.Zh.t(learnText(a, tid))));
 
         // The session report
         addView(head(a, "Session report", null));
@@ -143,7 +143,7 @@ public final class PeanutsTab extends LinearLayout {
 
         // PEANUTS: the build and the table, so a screen says which build it is and that the Chinese table is there
         TextView self = text(a, 10, LABEL, false);
-        self.setText(dev.nxnative.android.BuildConfig.NX_PEANUTS_ID + " · 词条 " + dev.peanuts.ui.Zh.size() + " · 自检 " + dev.peanuts.ui.Zh.t("Back to the game"));
+        self.setText(dev.peanuts.ui.Zh.t(dev.nxnative.android.BuildConfig.NX_PEANUTS_ID + " · 词条 " + dev.peanuts.ui.Zh.size() + " · 自检 " + dev.peanuts.ui.Zh.t("Back to the game")));
         self.setPadding(0, Look.dp(a, 14), 0, Look.dp(a, 4));
         addView(self);
 
@@ -200,22 +200,22 @@ public final class PeanutsTab extends LinearLayout {
         TextView[] fps = tile(a, tiles, "FPS"), pow = tile(a, tiles, "POWER"), bat = tile(a, tiles, "BATTERY"), soc = tile(a, tiles, "SOC");
         card.addView(tiles);
         live.add(() -> {
-            played.setText(GameStats.duration((int) (Session.playedMs() / 60000)));
+            played.setText(dev.peanuts.ui.Zh.t(GameStats.duration((int) (Session.playedMs() / 60000))));
             long total = dev.peanuts.ui.Cracked.total(a);
-            count.setText(String.format(Locale.getDefault(), "%,d", total));
-            nuts.setContentDescription(total + " 颗花生");
+            count.setText(dev.peanuts.ui.Zh.t(String.format(Locale.getDefault(), "%,d", total)));
+            nuts.setContentDescription(dev.peanuts.ui.Zh.t(total + " 颗花生"));
             float f = Session.fps(), l = Session.low1(), w = Session.watts();
-            fps[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f", f));
-            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l));
-            pow[0].setText(Session.charging() ? "Charging" : Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
+            fps[0].setText(dev.peanuts.ui.Zh.t(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f", f)));
+            fps[1].setText(dev.peanuts.ui.Zh.t(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l)));
+            pow[0].setText(dev.peanuts.ui.Zh.t(Session.charging() ? "Charging" : Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w)));
             float avg = Session.average(true, 150);   // the last five minutes
-            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W 平均", avg));
+            pow[1].setText(dev.peanuts.ui.Zh.t(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W 平均", avg)));
             int lv = Session.level(), left = Session.minutesLeft();
-            bat[0].setText(lv < 0 ? NONE : lv + " %");
-            bat[1].setText(left > 0 ? GameStats.duration(left) + " 可用" : "");
+            bat[0].setText(dev.peanuts.ui.Zh.t(lv < 0 ? NONE : lv + " %"));
+            bat[1].setText(dev.peanuts.ui.Zh.t(left > 0 ? GameStats.duration(left) + " 可用" : ""));
             int s = Session.soc(), pk = Session.socPeak();
-            soc[0].setText(s == dev.peanuts.overlay.SocTemp.NONE ? NONE : s + " °C");
-            soc[1].setText(pk == Integer.MIN_VALUE ? "" : "峰值 " + pk);
+            soc[0].setText(dev.peanuts.ui.Zh.t(s == dev.peanuts.overlay.SocTemp.NONE ? NONE : s + " °C"));
+            soc[1].setText(dev.peanuts.ui.Zh.t(pk == Integer.MIN_VALUE ? "" : "峰值 " + pk));
         });
         return card;
     }
@@ -278,19 +278,19 @@ public final class PeanutsTab extends LinearLayout {
         live.add(() -> {
             graph.set(Session.fpsHistory(60));
             float f = Session.fpsAverage(), l = Session.low1Session(), w = Session.wattsAverage();
-            avg[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f fps", f));
-            avg[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l));
-            pow[0].setText(Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
-            pow[1].setText(String.format(Locale.ROOT, "%.1f Wh used", Session.whUsed()));
+            avg[0].setText(dev.peanuts.ui.Zh.t(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f fps", f)));
+            avg[1].setText(dev.peanuts.ui.Zh.t(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "最低 1%% %.0f", l)));
+            pow[0].setText(dev.peanuts.ui.Zh.t(Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w)));
+            pow[1].setText(dev.peanuts.ui.Zh.t(String.format(Locale.ROOT, "已用 %.1f Wh", Session.whUsed())));
             int pk = Session.socPeak();
-            peak[0].setText(pk == Integer.MIN_VALUE ? NONE : pk + " °C");
+            peak[0].setText(dev.peanuts.ui.Zh.t(pk == Integer.MIN_VALUE ? NONE : pk + " °C"));
             int st = ShaderWatch.status(a, tid).stutters;
-            peak[1].setText(st == 1 ? "1 stutter" : st + " stutters");
+            peak[1].setText(dev.peanuts.ui.Zh.t(st == 1 ? "1 stutter" : st + " stutters"));
             String drv = Session.driverNow(), set = Session.settingsNow();
             StringBuilder s = new StringBuilder();
             if (drv != null) s.append("GPU 驱动：").append(drv);
             if (set != null && !set.isEmpty()) s.append(s.length() > 0 ? "\n" : "").append("设置：").append(set);
-            facts.setText(s);
+            facts.setText(dev.peanuts.ui.Zh.t(s));
             facts.setVisibility(s.length() > 0 ? VISIBLE : GONE);
         });
         return card;

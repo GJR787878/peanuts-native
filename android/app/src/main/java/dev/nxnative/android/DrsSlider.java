@@ -51,7 +51,7 @@ final class DrsSlider {
         CheckBox dflt = null;
         if (dfltLabel != null) {
             dflt = new CheckBox(c);
-            dflt.setText(dfltLabel);
+            dflt.setText(dev.peanuts.ui.Zh.t(dfltLabel));
             dflt.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);
             dflt.setOnCheckedChangeListener((b, on) -> slider.setAlpha(on ? 0.4f : 1f));

@@ -227,7 +227,7 @@ public final class ModsTab {
         };
         if (cheats >= SEARCH_FROM) {
             search = new EditText(a);
-            search.setHint("Search " + cheats + " cheats");
+            search.setHint(dev.peanuts.ui.Zh.t("Search " + cheats + " cheats"));
             search.setSingleLine(true);
             search.setTextSize(14);
             search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -313,7 +313,7 @@ public final class ModsTab {
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = new TextView(c);
-        name.setText(b.cheat.name);
+        name.setText(dev.peanuts.ui.Zh.t(b.cheat.name));
         name.setTextSize(14);
         name.setTextColor(TEXT);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -336,7 +336,7 @@ public final class ModsTab {
         b.sw = new Switch(c);
         b.sw.setFocusable(false);
         b.sw.setChecked(on);
-        b.sw.setContentDescription(b.cheat.name);
+        b.sw.setContentDescription(dev.peanuts.ui.Zh.t(b.cheat.name));
         b.sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
         b.sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFFD54F, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -346,7 +346,7 @@ public final class ModsTab {
         b.sw.setOnCheckedChangeListener((v, x) -> { if (!s.updating) switched(s, b, x); });
         r.setOnClickListener(v -> { if (b.sw.isEnabled()) b.sw.toggle(); else details(s, b); });
         r.setOnLongClickListener(v -> { details(s, b); return true; });
-        r.setOnFocusChangeListener((v, has) -> { b.desc.setText(line(b)); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
+        r.setOnFocusChangeListener((v, has) -> { b.desc.setText(dev.peanuts.ui.Zh.t(line(b))); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
         show(b);
         return r;
     }
@@ -431,7 +431,7 @@ public final class ModsTab {
             case RUNNING: fg = YELLOW; bg = CHIP; break;
             default: fg = QUIET; bg = CHIP;
         }
-        b.chip.setText(CheatStatus.chip(look, b.cheat));
+        b.chip.setText(dev.peanuts.ui.Zh.t(CheatStatus.chip(look, b.cheat)));
         b.chip.setTextColor(fg);
         GradientDrawable d = (GradientDrawable) b.chip.getBackground();
         d.setColor(bg);
@@ -439,7 +439,7 @@ public final class ModsTab {
         b.sw.setEnabled(!bad);
         if (b.field != null) { b.field.setEnabled(!bad); b.field.setFocusable(!bad); }
         b.row.setAlpha(bad ? 0.75f : 1f);
-        b.desc.setText(b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
+        b.desc.setText(dev.peanuts.ui.Zh.t(b.field != null && b.field.isFocused() ? FIELD_LINE : line(b)));
     }
 
     /** Refused or never run by the host, or given no key by the merge: no switch */
@@ -450,8 +450,8 @@ public final class ModsTab {
         if (b.field == null) return CheatStatus.line(b.cheat, bad(b), b.inHost, b.reason);
         String l = CheatStatus.line(b.cheat, bad(b), b.inHost, b.reason, b.number);
         if (bad(b)) return l;
-        if (changed(b)) l += " The file's own number is " + b.cheat.value() + ".";
-        return b.later ? l + " The new number is in the game from the next start." : l;
+        if (changed(b)) l += " 文件自带数值为 " + b.cheat.value() + "。";
+        return b.later ? l + " 新数值将在游戏下次启动时生效。" : l;
     }
 
     // ---- A Value cheat's number (Part F) ----
@@ -518,7 +518,7 @@ public final class ModsTab {
         b.field.right = () -> step(s, b, 1);
         b.field.setOnClickListener(v -> type(s, b));
         b.field.setOnFocusChangeListener((v, has) -> {
-            b.desc.setText(has ? FIELD_LINE : line(b));
+            b.desc.setText(dev.peanuts.ui.Zh.t(has ? FIELD_LINE : line(b)));
             b.desc.setVisibility(has || b.row.isFocused() ? View.VISIBLE : View.GONE);
             if (has) inView(v);
         });
@@ -557,7 +557,7 @@ public final class ModsTab {
     private static TextView stepper(Context c, String sign, View.OnClickListener click) {
         float dp = c.getResources().getDisplayMetrics().density;
         TextView t = new TextView(c);
-        t.setText(sign);
+        t.setText(dev.peanuts.ui.Zh.t(sign));
         t.setTextSize(18);
         t.setTextColor(TEXT);
         t.setGravity(Gravity.CENTER);
@@ -569,7 +569,7 @@ public final class ModsTab {
         t.setBackground(g);
         t.setFocusable(false);
         t.setClickable(true);
-        t.setContentDescription(sign.equals("+") ? "One more" : "One less");
+        t.setContentDescription(dev.peanuts.ui.Zh.t(sign.equals("+") ? "One more" : "One less"));
         t.setOnClickListener(click);
         return t;
     }
@@ -577,11 +577,11 @@ public final class ModsTab {
     /** The number, in yellow with the file's own beside it when it was set in the tab */
     private static void shownNumber(Bind b) {
         boolean set = changed(b);
-        b.field.setText(Long.toString(b.number));
+        b.field.setText(dev.peanuts.ui.Zh.t(Long.toString(b.number)));
         b.field.setTextColor(set ? YELLOW : TEXT);
-        b.field.setContentDescription(b.cheat.name + ", number " + b.number + (set ? ", the file has " + b.cheat.value() : ""));
+        b.field.setContentDescription(dev.peanuts.ui.Zh.t(b.cheat.name + ", number " + b.number + (set ? ", the file has " + b.cheat.value() : "")));
         if (b.mark == null) return;
-        b.mark.setText("文件：" + b.cheat.value());
+        b.mark.setText(dev.peanuts.ui.Zh.t("文件：" + b.cheat.value()));
         b.mark.setVisibility(set ? View.VISIBLE : View.GONE);
     }
 
@@ -644,12 +644,12 @@ public final class ModsTab {
         Context c = db.getContext();
         long max = CheatValues.max(b.cheat.valueWidth);
         EditText e = new EditText(c);   // the field alone: Sheet puts it in its column, on the panel's edges
-        e.setHint("0 to " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
+        e.setHint(dev.peanuts.ui.Zh.t("0 to " + max));   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         e.setSingleLine(true);
         e.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(Long.toString(max).length())});
-        e.setText(Long.toString(b.number));
+        e.setText(dev.peanuts.ui.Zh.t(Long.toString(b.number)));
         e.setSelection(0, e.getText().length());   // typing replaces it
         AlertDialog d = db.setTitle(b.cheat.name).setView(e)
                 .setPositiveButton("Set", (x, w) -> typed(s, b, e.getText().toString())).setNegativeButton("Cancel", null).create();
@@ -695,7 +695,7 @@ public final class ModsTab {
         box.text(line(b));
         box.note("From " + b.source + "." + (b.group.isEmpty() ? "" : " In " + b.group + "."));
         TextView code = new TextView(c);
-        code.setText(String.join("\n", changed(b) ? CheatValues.lines(b.cheat, b.number) : b.cheat.lines));   // with the number set in the tab
+        code.setText(dev.peanuts.ui.Zh.t(String.join("\n", changed(b) ? CheatValues.lines(b.cheat, b.number) : b.cheat.lines)));   // with the number set in the tab
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextSize(12);
         box.group(code);
@@ -752,7 +752,7 @@ public final class ModsTab {
         lp.topMargin = Math.round(5 * dp);
         r.setLayoutParams(lp);
         TextView name = new TextView(c);
-        name.setText(m.name);
+        name.setText(dev.peanuts.ui.Zh.t(m.name));
         name.setTextSize(14);
         name.setTextColor(TEXT);
         name.setSingleLine(true);
@@ -849,7 +849,7 @@ public final class ModsTab {
     private static TextView chip(Context c, String s) {
         float dp = c.getResources().getDisplayMetrics().density;
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(11);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setTextColor(QUIET);
@@ -865,7 +865,7 @@ public final class ModsTab {
     /** A heading as SidePanel.head makes it (PanelPolish gives it the panel's heading look) */
     private static TextView head(Context c, String s) {
         TextView h = new TextView(c);
-        h.setText(s);
+        h.setText(dev.peanuts.ui.Zh.t(s));
         h.setTypeface(Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
         h.setPadding(0, Math.round(18 * c.getResources().getDisplayMetrics().density), 0, 0);
@@ -875,7 +875,7 @@ public final class ModsTab {
     /** A note as SidePanel.note makes it */
     private static TextView note(Context c, String s) {
         TextView n = new TextView(c);
-        n.setText(s);
+        n.setText(dev.peanuts.ui.Zh.t(s));
         n.setTextSize(12);
         n.setTextColor(Color.LTGRAY);
         n.setPadding(0, Math.round(10 * c.getResources().getDisplayMetrics().density), 0, 0);
@@ -896,7 +896,7 @@ public final class ModsTab {
             g.setTextColor(TEXT);
             l.addView(g);
             TextView t = new TextView(c);
-            t.setText(x[1]);
+            t.setText(dev.peanuts.ui.Zh.t(x[1]));
             t.setTextSize(11);
             t.setTextColor(QUIET);
             t.setPadding(Math.round(4 * dp), 0, Math.round(10 * dp), 0);

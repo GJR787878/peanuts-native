@@ -162,7 +162,7 @@ public final class BuildQueue {
     /** "2 of 5", "" for an item of an earlier batch or a batch of one */
     public synchronized String placeText(Item it) {
         int p = place(it), t = total();
-        return p == 0 || t <= 1 ? "" : p + " of " + t;
+        return p == 0 || t <= 1 ? "" : "第 " + p + " / " + t + " 位";
     }
 
     /** The batch's end, in one sentence or two: how many are ready, which stopped and why (the first line of each message) */
@@ -513,13 +513,13 @@ public final class BuildQueue {
 
     /** The wait in words, for the notification and the Up next card: why, and that it goes on by itself */
     public static String waitText(String reason) {
-        if (WAIT_HEAT.equals(reason)) return "The phone is hot. The next build starts when it has cooled down.";
-        if (WAIT_BATTERY.equals(reason)) return "The battery is low. The next build starts when the phone charges.";
-        if (WAIT_GAME.equals(reason)) return "A game is running. The next build starts when you close it.";
-        if (WAIT_MODS.equals(reason)) return "A build with mods is running. The next build starts when it has finished.";
-        if (WAIT_PACK.equals(reason)) return "Import pack is working on the next game. Its build starts when the import has finished.";
-        if (WAIT_CHARGER.equals(reason)) return "Only while charging is on. The next build starts when the phone charges.";
-        if (WAIT_NIGHT.equals(reason)) return "Overnight is on. The next build starts at " + NIGHT_FROM + ":00.";
+        if (WAIT_HEAT.equals(reason)) return "手机过热。降温后会开始构建下一个游戏。";
+        if (WAIT_BATTERY.equals(reason)) return "电量过低。充电后会开始构建下一个游戏。";
+        if (WAIT_GAME.equals(reason)) return "有游戏正在运行。关闭游戏后会开始构建下一个游戏。";
+        if (WAIT_MODS.equals(reason)) return "正在带 Mod 构建。完成后会开始构建下一个游戏。";
+        if (WAIT_PACK.equals(reason)) return "正在为下一个游戏导入整合包。导入完成后会开始构建。";
+        if (WAIT_CHARGER.equals(reason)) return "已开启“仅在充电时”。充电后会开始构建下一个游戏。";
+        if (WAIT_NIGHT.equals(reason)) return "已开启“夜间构建”。下一个构建会在 " + NIGHT_FROM + ":00 开始。";
         return "";
     }
 

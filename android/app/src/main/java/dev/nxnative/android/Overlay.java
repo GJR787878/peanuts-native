@@ -78,7 +78,7 @@ final class Overlay {
         int indent = Math.round(24 * c.getResources().getDisplayMetrics().density);
         for (String[] it : ITEMS) {
             CheckBox b = new CheckBox(c);
-            b.setText(it[1]);
+            b.setText(dev.peanuts.ui.Zh.t(it[1]));
             b.setChecked(Prefs.overlayItem(c, it[0]));
             b.setEnabled(master.isChecked());
             b.setOnCheckedChangeListener((v, on) -> Prefs.overlayItem(c, it[0], on));
@@ -306,7 +306,7 @@ final class Overlay {
         }
 
         private boolean draw(CharSequence text) {
-            view.setText(text);
+            view.setText(dev.peanuts.ui.Zh.t(text));
             int any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
             view.measure(any, any);
             int w = view.getMeasuredWidth(), h = view.getMeasuredHeight();

@@ -72,7 +72,7 @@ public final class SectionUi {
             return (View) m.invoke(null, c, s);
         } catch (ReflectiveOperationException | RuntimeException e) {
             TextView t = new TextView(c);
-            t.setText(s);
+            t.setText(dev.peanuts.ui.Zh.t(s));
             t.setAllCaps(true);
             t.setLetterSpacing(0.08f);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
@@ -110,7 +110,7 @@ public final class SectionUi {
             row.setMinimumHeight(dp(60));
             row.setOnClickListener(l);
             TextView tile = new TextView(c);
-            tile.setText(emoji);
+            tile.setText(dev.peanuts.ui.Zh.t(emoji));
             tile.setGravity(Gravity.CENTER);
             tile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
             row.addView(tile, new LinearLayout.LayoutParams(dp(40), dp(40)));
@@ -118,14 +118,14 @@ public final class SectionUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(14), 0, dp(8), 0);
             TextView t = new TextView(c);
-            t.setText(title);
+            t.setText(dev.peanuts.ui.Zh.t(title));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, 600, false));
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);
             TextView v = new TextView(c);
-            v.setText(value);
+            v.setText(dev.peanuts.ui.Zh.t(value));
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             v.setMaxLines(2);
             v.setEllipsize(TextUtils.TruncateAt.END);
@@ -147,7 +147,7 @@ public final class SectionUi {
             return (View) m.invoke(null, c, label, k, l);
         } catch (ReflectiveOperationException | RuntimeException e) {
             Button b = new Button(c);
-            b.setText(label);
+            b.setText(dev.peanuts.ui.Zh.t(label));
             b.setAllCaps(false);
             b.setOnClickListener(l);
             if (kindName.equals(DANGER)) b.setTextColor(Color.rgb(0xB0, 0x30, 0x20));

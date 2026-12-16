@@ -1,0 +1,429 @@
+ goes back to Auto.	 回到“自动”。
+ only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start.	 专属；这些会覆盖 设置 › 高级。自动模式不写入任何内容。更改在下次启动时生效。
+. Settings: 	。设置：
+ (from Settings)	（来自设置）
+ to 	 到 
+ imported	 个已导入
+The save was not copied: 	未能复制存档：
+, and the one there is backed up first (the game's Saves tab › Restore saves lists it).	, 且那里的存档会先备份（游戏的“存档”标签页 ›“还原存档”中会列出）。
+\nKeep the one in 	\n保留：
+: nothing is copied.	：不会复制任何内容。
+\n\nEither way, the save in 	\n\n无论选哪边，此处的存档 
+ stays as it is.	 保持原样。
+Copied: 	已复制：
+. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	。那里原有的存档已备份：游戏的“存档”标签页 ›“还原存档”中会列出。
+ The one played until now is still where it was, and plays.	 一直玩到现在的存档仍在原处，可继续游玩。
+\n\nA different save in each place: 	\n\n两处存档不同：
+. You choose next which one plays.	。接下来由你选择使用哪一份。
+: no .zip assets in its releases	：其发布中没有 .zip 资产
+ (native size)	（原生大小）
+ to 100%	 到 100%
+Or play the app's own copy, saved 	或游玩应用内的副本，保存于 
+, from before the saves folder was set or last 	，来自设置存档文件夹或上次
+turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is.	关闭之前：复制到存档文件夹后，游戏将从那里游玩。应用内的副本保持原样。
+Game's save folder gone	游戏的存档文件夹不见了
+ (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: 	 （默认：在应用存储中。存档文件夹在 设置 › 资料库 中设置，但此游戏的存档会留在这里，直到复制到那里：
+Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	设置 › 资料库 › 存档文件夹 › “另选并选择同一个文件夹”可将其复制回来。）
+; copied from 	；复制自 
+ Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	 “备份存档”会在你选择的位置生成 .zip，应用卸载后仍会保留。
+ (picked)	（已选择）
+\nShaders: v-	\n着色器：v-
+copied once from 	已从以下位置复制一次：
+ files, 	 个文件，
+, checked); that folder is kept as it was	，已校验）；该文件夹保持原样
+Your save was copied into 	你的存档已复制到 
+). The old folder 	）。旧文件夹 
+ is kept as it was.	 保持原样。
+not copied into 	未能复制到 
+; the next start tries again	；下次启动时会重试
+Your save could not be copied into 	你的存档无法复制到 
+: starting. Log: 	：正在启动。日志：
+ is running	 正在运行
+\nController: press Home	\n手柄：按 Home
+Search every switch; each starts at Auto	搜索每个开关；均以“自动”开始
+ set	 项已设置
+ line: 	 行：
+ lines: 	 行：
+ settings	 项设置
+. Untested on this game: it may look wrong or not start; pick Fit to go back	。未在此游戏上测试：可能显示异常或无法启动；选择“适配”可返回
+ only.	 专用。
+ (3D view follows it; HUD and menus keep their 16:9 layout)	 （3D 画面跟随该比例；HUD 与菜单保持 16:9 布局）
+ (recommended)	（推荐）
+; the system driver is used	；已改用系统驱动
+nxnative log 	nxnative 日志 
+ Built without LSFG.	 未编译 LSFG。
+not set	未设置
+\nGame: 	\n游戏：
+ (.nup used where it is, picked with the file picker)	（直接使用此处的 .nup，通过文件选择器选取）
+ (.nup)	（.nup）
+\nPack: 	\n整合包：
+\nShaders: 	\n着色器：
+present (	存在（
+\nSaves: 	\n存档：
+ now uses 	 现在使用 
+ games…	 个游戏…
+ (with pack.tsv), you can pick it.	（包含 pack.tsv），你可以选择它。
+ stay on the phone; Add game brings it back.	 会留在手机上；“添加游戏”可将其找回。
+ could be deleted.	 无法全部删除。
+\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	\n\n重新准备会从你的 dump 重写游戏代码（需要几分钟；着色器会保留）。
+ is running: stop it first (its in-game panel › Stop the game).	 正在运行：请先停止（游戏内菜单 › 停止游戏）。
+\n\nThe pack in 	\n\n以下位置的整合包：
+ was only read.	 仅被读取。
+, checked against the pack file by file. Import pack… on another 	，已逐文件对照整合包校验。在另一台 
+phone (or after a new install) puts it back.	手机（或重新安装后）通过“导入整合包…”可恢复。
+ was started meanwhile	 在期间被启动
+ Nothing was changed.	 未做任何更改。
+): ready to play.	）：可以游玩。
+ The game's card offers what fixes it.	 游戏卡片会提供修复方法。
+\nThe pack folder picked before (	\n之前选择的整合包文件夹（
+) is kept as it was; the game now uses this one.	）保持原样；游戏现在使用这个文件夹。
+ Tap a Switch button, then press the controller button for it.	 点一个 Switch 按键，再按手柄上对应的按键。
+ is available	 已发布
+. Install over it: saves, packs and settings are kept.	。直接覆盖安装：存档、整合包和设置都会保留。
+ · from 	 · 来自 
+ (default)	（默认）
+not enough free space: 	可用空间不足：
+ bytes free, 	 字节可用，
+ wanted	 字节需要
+\nSave: 	\n存档：
+, with the device save	，包含设备存档
+, checked file by file. 	，已逐文件校验。
+: nothing to delete.	：没有可删除的存档。
+if a backup was made it is in Restore saves.	如果已创建备份，可在“还原存档”中找到。
+ starts from the beginning	 将从头开始
+. The old save (	。旧存档（
+) is in Restore saves.	）可在“还原存档”中找到。
+the zip does not match the backup (	zip 与备份不匹配（
+\nZip: 	\nZip：
+, in the zip you picked, checked 	，位于你选择的 zip 中，已校验 
+file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	逐文件。通过“导入存档…”可恢复。应用内会保留一份副本（“还原存档”中会列出）。
+\nIn the app: 	\n应用内：
+\nfrom 	\n来源：
+ (with the device save)	（包含设备存档）
+the save of 	以下游戏的存档：
+ found in 	，发现于 
+this game: 	此游戏：
+From the next start; while the game runs, its in-game panel changes it at once.	从下次启动起生效；游戏运行时，可通过游戏内菜单立即更改。
+ (return code 	（返回码 
+)\nBack to return; Share log sends this run's log.	）\n返回键退出；“分享日志”会发送本次运行日志。
+ tab, 	 标签页，
+, selected	，已选中
+ Kept for this game (the same setting as Game settings › Resolution).	 此游戏单独保留（与 游戏设置 › 分辨率 中的设置相同）。
+ Untested on this game: it may look wrong or not start; pick Fit to go back.	 未在此游戏上测试：可能显示异常或无法启动；选择“适配”可返回。
+, applies at the next start	，下次启动时生效
+ is running: wait for it.	 正在运行：请等待。
+ data…	 数据…
+ in all. This cannot be undone.	 总计。此操作无法撤销。
+ Saves are never removed.	 存档永远不会被删除。
+ freed.	 已释放。
+ character.	 个字符。
+ characters.	 个字符。
+Remove the layout 	移除布局 
+This game uses its layout 	此游戏改用布局 
+ instead.	。
+Color: 	颜色：
+as the others	同其他按键
+: look	：外观
+Color	颜色
+: color	：颜色
+ buttons, sticks and D-pads	 个按键、摇杆和方向键
+on-screen controls: a button of your own pressing 	屏幕虚拟按键：你自定义的按钮正在按下 
+: its own settings	：专属设置
+ Your design 	 你的设计 
+ is replaced by the file's.	 会被文件中的替换。
+ Your designs 	 你的设计 
+ are replaced by the file's.	 会被文件中的替换。
+ Left out, as there is no place for them here: 	 因此处放不下而省略：
+ Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.	 由更新版 Peanuts 制作：此版本未使用的内容会保留，并在再次导出时一并导出。
+It could not be kept on this device (	无法将其保存在本设备上（
+: its own	：专属
+This game's own	此游戏专属
+The skin 	皮肤 
+ on this device becomes 	 在本设备上将会变为 
+ imported and in use	 已导入并启用
+The skin was not imported	皮肤未导入
+: tap for details	：点按查看详情
+, tab, selected	，标签页，已选中
+, tab	，标签页
+) is not a release version: nothing to compare.	）不是正式发行版，无法比较。
+ is available, but its page could not be shown. Get it from the project's releases page.	 已发布，但无法显示其页面。请从项目的发布页面获取。
+  ·  current	  ·  当前
+, picked	，已选择
+ is replaced with 	 将被替换为 
+ gets a copy of 	 获得一份副本：
+\n\nThe game's device save, which every user shares, stays as it is.	\n\n所有用户共用的游戏设备存档保持不变。
+\n\nFrom: 	\n\n来源：
+\nTo: 	\n目标：
+\nBackup of it: 	\n其备份：
+, but for a copy that finishes at the next backup, restore or game start	，但这份副本会在下次备份、还原或游戏启动时完成
+\nFrom: 	\n来源：
+ files (	 个文件（
+; their old save is in Restore saves	；他们的旧存档在“还原存档”中
+  ·  games start with this user	  ·  游戏以此用户启动
+… at the end), and come back if the user is added again with the same ID, which a new user never has.	… 位于末尾），如果再次添加相同 ID 的用户就会恢复；新用户不会有此 ID。
+ files	 个文件
+ game	 个游戏
+ games	 个游戏
+ in your list	 个在列表中
+installed 	已安装 
+up to date	已是最新
+update 	可更新到 
+ into 	 到 
+waiting for the host…	等待主机…
+ fit this game	 个适配此游戏
+ of yours fit	 个属于你且适配
+ Each game keeps its own data on an amiibo; nothing is written to a figure.	 每个游戏都会在 amiibo 上保留自己的数据；不会写入实体玩偶。
+ amiibo	 个 amiibo
+, yours	，你的
+a file	一个文件
+ Placed 	已放置 
+ times	 次
+ in this game, last on 	 在此游戏中，最近一次在 
+game wait.	个游戏在等待。
+games wait.	个游戏在等待。
+ waits.	 在等待。
+ Open the app and tap Resume to go on.	 打开应用并点“继续”即可继续。
+ is ready to play	 可以开始游玩了
+ stopped	 已停止
+ with mods	 带 Mod
+ is ready to play with mods	 的 Mod 版已可游玩
+ with mods stopped	 带 Mod 构建已停止
+, no controller	，未连接手柄
+motion yes	支持体感
+motion no	不支持体感
+, for every game	，适用于所有游戏
+. The one it had moves to the button that is free. 	。原按键会移到空闲的按键上。
+ together.	。
+ to leave.	 离开。
+sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	更早。范围：摇杆未推到边缘时，用更小的幅度即可达到最大倾斜，响应更早。
+ you connect is known at once, on any player.	 一连接就会被识别，适用于任意玩家。
+, ready	，已准备
+open. Press L and R together on a controller to join	空位。按手柄上的 L 和 R 加入
+, or play with touch	，或使用触屏游玩
+ yet, and no job folder was found.	，且未找到任务文件夹。
+ Its card on Home has "Fix the saves folder", which puts its save back first.	 主屏幕上的卡片有“修复存档文件夹”，会先恢复其存档。
+The saves in 	以下位置的存档：
+ cannot be read now, so none is copied back. Each game then plays its copy in the app's storage, which may be 	 现在无法读取，因此不会复制回来。各游戏随后会运行应用存储中的副本，它们可能 
+older, or a new empty save. Nothing is deleted: once the folder is back, set it again, and each game with two different saves is asked about.	较旧，或是新的空存档。不会删除任何内容：文件夹恢复后重新设置即可，对于两处存档不同的游戏会逐一询问。
+Each game's save is copied back into the app's storage and plays from there. A game with a different 	各游戏的存档会复制回应用存储并从那里游玩。拥有不同
+save in each place asks which one to keep. The saves in 	两处都有存档的游戏会询问要保留哪一份。以下位置的存档：
+ stay as they are: nothing is deleted.	 保持原样：不会删除任何内容。
+, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	，因此前端下次重新扫描后不会再列出这些游戏。你的游戏、构建和存档都会保留。
+ stutters	 次卡顿
+, host	，主机
+last 	最近 
+: checking its mods…	：正在检查 Mod…
+can join	可加入
+ holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in 	 中没有 Mii。请选择 Eden、yuzu 或 Ryujinx 的 Mii 数据库：MiiDatabase.dat，位于 
+nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data 	nand/system/save/8000000000000030（Eden 会在选择器中以自己的名称显示文件）。也可使用模拟器导出的用户数据 zip 
+or a .charinfo file works too.	或 .charinfo 文件。
+ Miis. Delete some first.	 个 Mii。请先删除一些。
+ Miis in 	 个 Mii，位置 
+ among your Miis already.	 已在你的 Mii 中。
+ holds 	 包含 
+ Miis	 个 Mii
+ more do not fit: a console keeps 	 个放不下：一台主机最多保存 
+ Miis?	 个 Mii？
+ Miis. Delete one first.	 个 Mii。请先删除一个。
+ characters)	 个字符）
+ is as it was.	 保持原样。
+. Turn on the ones you want.	。打开你需要的项目即可。
+ (build 	（构建 
+). Peanuts never downloads any.	）。Peanuts 从不下载任何内容。
+ for 	 适配 
+. Looking up each cheat's place in 	。正在查找每个金手指在以下版本中的位置：
+. Each was looked up in 	。每个金手指均在以下版本中查找过：
+: it runs at its new place only where the code there is the code it was made for.	：只有在对应位置的代码与制作时一致时，才会在新位置运行。
+ off here: listed with the reason.	 在此不可用：已列出原因，并保持关闭。
+ not supported here: listed, and off.	 在此不受支持：已列出，并关闭。
+. Tap to see its versions.	。点按查看其支持的版本。
+, made for 	，制作于 
+. Its place was found again in 	。其位置已重新在以下版本中找到：
+ by the code around it, and the code there is the code it was made for.	（通过周围代码匹配），且该处代码正是制作时对应的代码。
+ They come with the app for this game.	 它们随应用为游戏提供。
+build 	构建 
+. Its files are as they were.	。其文件保持原样。
+ leave the game from the next start. 	 会在下次启动后离开游戏。 
+ is a mod for 	 是用于以下游戏的 Mod：
+ cheats	 个金手指
+, number 	，编号 
+, the file has 	，文件中的值为 
+ In 	 位于 
+checking the catalog…	正在检查目录…
+ available	 可用
+. It shows on the second screen the next time the game starts.	。它会在下次游戏启动时显示在第二屏幕上。
+ Install, the switches and Build with mods wait for it.	 在删除期间，“安装”、开关和“带 Mod 构建”都会等待。
+ on: 	 开启失败：
+ off: 	 关闭失败：
+ is on	 已开启
+ is off	 已关闭
+ from the game's next start.	，从游戏下次启动时生效。
+ and its files are deleted from this device	 及其文件将从本设备删除
+, and the builds with mods made with it	，以及用它制作的带 Mod 构建
+. The game and its saves are not changed.	。游戏和存档均不会更改。
+ has no build yet. Build it once, then add the mod again. Nothing was added.	 还没有构建。请先构建一次，然后重新添加 Mod。未添加任何内容。
+ Nothing was added.	 未添加任何内容。
+ was made for another version of 	 是为另一版本的以下游戏制作的：
+, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. 	，因此无法直接运行。其 Mod 套件会在此设备上花约一分钟转换，无需重新添加。
+ was converted by an earlier Peanuts Native, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, 	 是由旧版 Peanuts Native 转换的，或复制时缺少记录，因此其 Mod 套件无法更新。请从 Mod 原作者网站重新添加下载内容，
+its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.	请选择它的 zip 或解压后的文件夹，而非已转换的副本。新副本会取代它，并保留相同的开关和排序位置。
+ is being built with its mods now. The mod can change when that has ended.	 现在正在带 Mod 构建。构建结束后，Mod 可能会发生变化。
+ is missing or has no modules row. Leave this page and open it again; if it still says so, build the game again (its mods are then built by themselves).	 缺失或缺少 modules 行。请离开此页面后重新打开；如果仍然如此，请重新构建游戏（届时 Mod 会一并构建）。
+. Until then Play waits for it.	。在此之前，“游玩”会等待它完成。
+ with mods is ready.	 的 Mod 版已就绪。
+1 image	1 张图片
+ images	 张图片
+ peanuts cracked	 颗花生已敲开
+, GitHub	，GitHub
+, opens the browser	，在浏览器中打开
+ cracked	 已敲开
+, reached	，已达成
+, where it stopped.	，从上次停止处继续。
+ builds next.	 下一个构建。
+Waits	等待
+ It takes 	 需要 
+ is being built now.	 正在构建。
+ stops, and 	 会停止，并且 
+ leaves the queue.	 离开队列。
+ ready	 个已就绪
+about 	约 
+The saves in the app's storage, 	应用存储中的存档，
+. Your saves folder 	。你的存档文件夹 
+ stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	 会保留：稍后请在 设置 › 资料库 重新设置它，游戏就会再次从那里读取存档。
+ version	 个版本
+ versions	 个版本
+newest first	最新在前
+ is active	 当前使用中
+ holds a pack already, and this command replaces none. Import the pack on the game page.	 已包含整合包，此命令不会替换它。请在游戏页面导入整合包。
+, in use	，正在使用
+ files.	 个文件。
+, for 	，适用于 
+. This phone's GPU is 	。此手机的 GPU 为 
+ copied.	 已复制。
+ (title ID 	（Title ID 
+ older versions	 个旧版本
+ Remove from queue takes it out; its files do not change.	 “从队列中移除”会将其取出；文件不会改变。
+It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	它直接读取你的原始 NSP/XCI 文件，无需 .nup 副本，改动很少时速度很快。
+ It holds other games too, which need a .nup: Rebuild makes one from your files first (	 它也包含其他游戏，这些游戏需要 .nup：请先通过“重建”从你的文件生成一个（
+) and removes the direct folder once the build is ready.	），构建就绪后会移除直接文件夹。
+ The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.	 此处所选的更新或 DLC 需要 .nup：重新构建会先从你的文件生成一个，并在构建就绪后移除直接文件夹。
+It uses your original NSP and is quick when little changed.	它直接使用你的原始 NSP，改动很少时速度很快。
+It keeps the game's .nup and is quick when little changed.	它保留游戏的 .nup，改动很少时速度很快。
+\nThe base game, 	\n本体游戏，
+Where the build goes: its .nup and its pack. The default is Settings › Library's first build 	构建输出位置：其 .nup 与整合包。默认是 设置 › 资料库 中的第一个构建 
+folder; Add folder there adds another.	文件夹；在那里点“添加文件夹”可添加更多。
+ are free there.	 可用。
+ checked. The game's Mods & Cheats offers it for the mod.	 已校验。游戏的“Mod 与作弊”中会提供该 Mod。
+tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	表格，因此游戏的构建会使用它，卡片和日志也会注明。可在 设置 › 应用 › 构建套件 中停止使用。
+ use it.	 也会使用它。
+. Version 	。版本 
+ is ready, rebuild to use it.	 已就绪，重新构建即可使用。
+. What's new	。更新内容
+since 	自 
+only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.	仅在你允许时下载；已安装的 Mod 只会在游戏的“Mod 与作弊”中更新时才会变化。
+ build kits is on this phone yet.	 个构建套件尚未下载到手机。
+ build kits on this phone, 	 个构建套件已在手机上，
+ games build with one	 个游戏使用它构建
+ games have one	 个游戏已拥有
+adds is not supported from the next start of the app.	新增内容从应用下次启动起不再受支持。
+ build kits on this phone	 个构建套件在手机上
+ build kits are on this phone.	 个构建套件已下载到手机。
+ build kits are on this phone (	 个构建套件已下载到手机（
+ The one that was downloading was not kept.	 正在下载的那个未被保留。
+ build kits	 个构建套件
+ could not be downloaded. 	 个无法下载。
+ is ready to play.	 已可开始游玩。
+ builds after it	 会排在它之后构建
+ in the build queue.	 在构建队列中。
+ left out: 	 被排除：
+ page asks first, for a file that is gone, an untested game version or an import again.	 页面会先询问，例如文件已消失、未测试的游戏版本或需要重新导入。
+ needs a build.	 需要构建。
+ need a build.	 需要构建。
+ is built, but by an earlier app version, so part of its build is made again.	 已构建，但由较旧版本应用构建，因此会重新构建其部分内容。
+ are built, but by an earlier app version, so part of each build is made again.	 已构建，但由较旧版本应用构建，因此每个构建的部分内容都会重新制作。
+ They build one after the other.	 它们会依次构建。
+ Before each one the queue waits while the phone is hot, the battery is low or a game runs.	 每个构建开始前，如果手机发烫、电量低或正在运行游戏，队列会等待。
+ games?	 个游戏？
+ games are in the build queue.	 个游戏在构建队列中。
+ hidden	 个已隐藏
+ folder…	 个文件夹…
+ folders…	 个文件夹…
+. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there	。请将 NSP、NSZ、XCI、XCZ、.nup 文件或 dump 文件夹放在那里
+ game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them	 个游戏文件夹中。请将 NSP、NSZ、XCI、XCZ、.nup 文件或 dump 文件夹放入其中之一
+in progress	进行中
+, for later	，稍后处理
+ supported games match	 个受支持的游戏匹配
+ on another device, copy it to this one, then pick it here. It is in the release called kits on Peanuts Native's GitHub page.	：请在另一台设备下载，复制到本机后在此选择。它位于 Peanuts Native GitHub 页面名为 kits 的发布中。
+ changes how 	 会改变 
+ is built. 	 的构建方式。 
+ Your game files and saves stay as they are.	 你的游戏文件和存档保持不变。
+ is ready	 已就绪
+ needs a signed kit	 需要签名的构建套件
+ without pausing for heat	（不因发热暂停）
+ Details says why. Open the game page to check the files, or dump the game again.	 “详情”会说明原因。打开游戏页面检查文件，或重新 dump 游戏。
+ Free up some space, then tap Retry.	 请释放一些空间，然后点“重试”。
+ Tap Resume to go on from where it stopped.	 点“继续”从停止处继续。
+ Tap Retry to build again.	 点“重试”重新构建。
+ waits in the build queue.	 在构建队列中等待。
+ is in the build queue, 	 在构建队列中，
+ is already in the list	 已在列表中
+ bytes)	 字节）
+ from 	 来自 
+:00 so the builds start on time. Allow Alarms & reminders for the app. 	：00，以便构建按时开始。请为应用允许“闹钟和提醒”。
+keys refused by the importer: 	导入器拒绝了 keys：
+) is deleted. 	）已删除。 
+ keeps playing from its built copy, with its saves. 	 会继续使用已构建的副本运行，并保留存档。 
+ freed	 已释放
+, tested in Peanuts Native	，已在 Peanuts Native 中测试
+ mods tested in Peanuts Native	 个 Mod 已在 Peanuts Native 中测试
+Comes from	来源
+Its download page on 	其下载页面位于 
+, in your browser. Add the zip with Add mod.	，会在浏览器中打开。请用“添加 Mod”添加该 zip。
+Converts it for your version of 	会转换为你的版本：
+ when you add it	（添加时）
+ on game version 	，游戏版本 
+, tried	，测试于
+ by 	 由 
+ comes from its makers' site, 	 来自作者的网站，
+. Download it there, then open the download with Add mod, or share it with Peanuts Native.	。请在那里下载，然后用“添加 Mod”打开下载文件，或将其分享给 Peanuts Native。
+It was made for another version of 	它是为另一版本的以下游戏制作的：
+. Its mod kit converts it for yours when you add it.	。添加时其 Mod 套件会转换为你的版本。
+Open the download page	打开下载页面
+No browser	没有浏览器
+No app here opens web pages. Open 	此设备没有可打开网页的应用。请在另一台设备上打开 
+ on another device.	。
+ was made for another version of the game. Its mod kit converts it, and this app does not download kits. Pick the kit's file.	 是为另一版本的游戏制作的。其 Mod 套件会进行转换，但本应用不会下载套件。请选择套件文件。
+ was made for another version of the game. Its mod kit converts it for yours and is downloaded once, 	 是为另一版本的游戏制作的。其 Mod 套件会转换到你的版本，且只会下载一次，
+ needs its mod kit	 需要其 Mod 套件
+ and its updates.	 及其更新。
+, needs a newer Peanuts Native	，需要更新的 Peanuts Native
+. Do not unplug.	。请勿断开连接。
+. The PC is getting it ready	。PC 正在准备
+ from the PC	（来自 PC）
+ is a button games use	 是游戏使用的按键
+ now opens the quick menu in a game	 现在会在游戏中打开快捷菜单
+. Goes to 	。前往 
+ peanut cracked	 颗花生敲开了
+, Peanuts Native. 	，Peanuts Native。 
+ in Advanced	 项在“高级”中
+ built games play	 个已构建游戏可游玩
+ as before, also without internet.	 和以前一样，无需联网也能游玩。
+releases on GitHub.	GitHub 上的发布页面。
+° peak	° 峰值
+ accent, from your picture	 强调色，取自你的图片
+ accent	 强调色
+, chosen	，已选择
+ minutes left	 分钟剩余
+, on 	，背景 
+, playing now. Profile and switching users	，正在使用。个人资料与切换用户
+, playing now	，正在使用
+ Miis, shared by every user	 个 Mii，所有用户共用
+, each with saves of their own	，每人拥有独立存档
+, open	，展开
+ is not in the library	 不在游戏列表中
+user's, to back up, copy to another user or delete.	 用户的，可备份、复制给其他用户或删除。
+ users	 个用户
+ keeps a save for each user.	 会为每个用户保留一份存档。
+ for this game	（此游戏）
+ has a save	 有存档
+A game with its own save folder (its Folders) keeps that one.	有自己存档文件夹（在游戏的“文件夹”中设置）的游戏会继续使用那个。

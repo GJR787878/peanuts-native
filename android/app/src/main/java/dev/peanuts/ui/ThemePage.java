@@ -113,7 +113,7 @@ public final class ThemePage extends Activity {
         card.setClipToOutline(true);
         card.setFocusable(true);
         card.setClickable(true);
-        card.setContentDescription(Themes.name(k) + (inUse ? ", in use" : ""));
+        card.setContentDescription(dev.peanuts.ui.Zh.t(Themes.name(k) + (inUse ? ", in use" : "")));
         Preview preview = new Preview(c, k);
         preview.setMinimumHeight(PUi.dp(c, 112));   // across: as tall as the words, at least this
         if (across) {   // the ready mark on the picture's corner, so the words keep their width
@@ -191,8 +191,8 @@ public final class ThemePage extends Activity {
             PeanutsPrefs.glassPanels(c, on);
             again(Themes.current(c));
         });
-        row.value(!can ? Themes.name(now) + " has no background for glass to bend."
-                : "Panels of clear glass that bend your theme's background, a gliding focus ring and soft springs.");
+        row.value(!can ? Themes.name(now) + " 没有可供玻璃折射的背景。"
+                : "透明玻璃面板会折射主题背景，焦点环平滑滑动，过渡轻快柔和。");
         if (!can) {
             row.toggle.setEnabled(false);
             row.view.setAlpha(0.6f);
@@ -223,7 +223,7 @@ public final class ThemePage extends Activity {
         LinearLayout r = PUi.row(this);
         int out = Themes.id(this, "pi_pack_out", "drawable"), in = Themes.id(this, "pi_pack_in", "drawable");
         if (out == 0 || in == 0) return null;
-        if (custom) r.addView(fileButton(out, "pack_out", "Export Custom to a file", v -> {
+        if (custom) r.addView(fileButton(out, "pack_out", "将自定义主题导出为文件", v -> {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, "Peanuts Custom theme.zip");
             pick(i, REQ_EXPORT);
@@ -300,38 +300,38 @@ public final class ThemePage extends Activity {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
-        dim.setContentDescription(light ? "Lighten the background" : "Dim the background");
+        dim.setContentDescription(dev.peanuts.ui.Zh.t(light ? "Lighten the background" : "Dim the background"));
         PUi.add(card, dim, 6);
 
         card.addView(label(c, "Accent"), topGap(c, 16));
         List<String> fromPicture = CustomTheme.suggested(c);
         if (!fromPicture.isEmpty()) {
-            PUi.add(card, PUi.small(c, "From your picture"), 6);
+            PUi.add(card, PUi.small(c, "取自你的图片"), 6);
             int[] cols = new int[fromPicture.size()];
             String[] names = new String[cols.length];
-            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " accent, from your picture"; }
+            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " 强调色（取自你的图片）"; }
             PUi.add(card, swatches(c, cols, names, accentColour(CustomTheme.accent(c)), i -> pickAccent(fromPicture.get(i))), 6);
-            PUi.add(card, PUi.small(c, "All"), 10);
+            PUi.add(card, PUi.small(c, "全部"), 10);
         }
         String[] accentNames = new String[CustomTheme.ACCENTS.length];
-        for (int i = 0; i < accentNames.length; i++) accentNames[i] = CustomTheme.style(CustomTheme.ACCENTS[i]) + " accent";
+        for (int i = 0; i < accentNames.length; i++) accentNames[i] = CustomTheme.style(CustomTheme.ACCENTS[i]) + " 强调色";
         PUi.add(card, swatches(c, CustomTheme.ACCENT_COLOURS, accentNames, accentColour(CustomTheme.accent(c)), i -> pickAccent(CustomTheme.ACCENTS[i])), 6);
 
         card.addView(label(c, "Ground"), topGap(c, 16));
-        String[] names = {"Charcoal", "Midnight", "Forest", "Light"};
+        String[] names = {"炭黑", "午夜", "森林", "浅色"};
         int g = java.util.Arrays.asList(CustomTheme.GROUNDS).indexOf(CustomTheme.ground(c));
         PUi.add(card, new PUi.Segmented(c, names, g, i -> { CustomTheme.ground(c, CustomTheme.GROUNDS[i]); again(Themes.CUSTOM); }), 8);
 
         // its parts (ThemeParts): what the panels are made of, their corners, and how the controller's place shows
         card.addView(label(c, "Panels"), topGap(c, 16));
         PUi.add(card, PUi.small(c, "Frosted and glass panels also round the buttons and move with a soft spring. Glass shows your background through them; the Theme page's Glass switch gives it to Custom too."), 4);
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Solid", "Frosted", "Glass"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(CustomTheme.panels(c)),
+        PUi.add(card, new PUi.Segmented(c, new String[] {"纯色", "磨砂", "玻璃"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(CustomTheme.panels(c)),
                 i -> { CustomTheme.panels(c, CustomTheme.PANELS[i]); again(Themes.CUSTOM); }), 8);
         card.addView(label(c, "Corners"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Standard", "Round", "Square"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
+        PUi.add(card, new PUi.Segmented(c, new String[] {"标准", "圆角", "直角"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
                 i -> { CustomTheme.corners(c, CustomTheme.CORNERS[i]); again(Themes.CUSTOM); }), 8);
         card.addView(label(c, "Controller focus"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Frame", "Gliding ring"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
+        PUi.add(card, new PUi.Segmented(c, new String[] {"边框", "滑动光环"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
                 i -> { CustomTheme.focus(c, CustomTheme.FOCUSES[i]); again(Themes.CUSTOM); }), 8);
     }
 
@@ -370,7 +370,7 @@ public final class ThemePage extends Activity {
             s.setBackground(d);
             s.setFocusable(true);
             s.setClickable(true);
-            s.setContentDescription(names[i] + (on ? ", chosen" : ""));
+            s.setContentDescription(dev.peanuts.ui.Zh.t(names[i] + (on ? ", chosen" : "")));
             s.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> pick.accept(k)));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = size;
@@ -415,8 +415,8 @@ public final class ThemePage extends Activity {
                             ok = unlocked != null || CustomTheme.importFrom(app, new java.io.ByteArrayInputStream(file));
                         }
                     }
-                    done = unlocked != null ? Themes.name(unlocked) + " is unlocked. Happy holidays!"
-                            : ok ? null : request == REQ_PICTURE ? "That file is not a picture this phone can read." : "That file is not a theme from Peanuts Native.";
+                    done = unlocked != null ? "已解锁 " + Themes.name(unlocked) + "。节日快乐！"
+                            : ok ? null : request == REQ_PICTURE ? "该文件不是此手机可读取的图片。" : "该文件不是 Peanuts Native 主题。";
                 }
             } catch (java.io.IOException | SecurityException e) {
                 Log.w(TAG, "Custom " + request + ": " + e);

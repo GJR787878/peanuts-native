@@ -140,7 +140,7 @@ public final class PictureActivity extends Activity {
         c.setBackground(cardBg(this, source.equals(pick.source)));
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(label != null ? label : "A picture from your firmware");
+        c.setContentDescription(dev.peanuts.ui.Zh.t(label != null ? label : "A picture from your firmware"));
         View box = UserFace.box(this, label != null ? label : name, p, 84, 14, true);
         box.setTag(BOX);
         c.addView(box);
@@ -216,7 +216,7 @@ public final class PictureActivity extends Activity {
         for (int k = 0; k < UserPictures.BACKGROUNDS.length; k++) {
             int kk = k;
             View s = new View(this);
-            s.setContentDescription(UserPictures.BACKGROUND_NAMES[k]);
+            s.setContentDescription(dev.peanuts.ui.Zh.t(UserPictures.BACKGROUND_NAMES[k]));
             s.setFocusable(true);
             s.setClickable(true);
             s.setOnClickListener(Feel.row(v -> { pick = pick.withBackground(kk); recolor(); markBar(); bottom.refresh(); }));
@@ -251,7 +251,7 @@ public final class PictureActivity extends Activity {
     /** The bar for the pick as it is now: its background ringed and named, Edit this Mii only for a Mii, Use this picture once there is one */
     private void markBar() {
         if (barLabel == null) return;
-        barLabel.setText("背景：" + dev.peanuts.ui.Zh.t(UserPictures.BACKGROUND_NAMES[pick.background]));
+        barLabel.setText(dev.peanuts.ui.Zh.t("背景：" + dev.peanuts.ui.Zh.t(UserPictures.BACKGROUND_NAMES[pick.background])));
         for (int k = 0; k < swatches.size(); k++) {
             boolean on = k == pick.background;
             swatches.get(k).setBackground(PUi.ripple(this, PUi.round(0xff000000 | UserPictures.BACKGROUNDS[k], PUi.dp(this, 11), PUi.col(this, on ? R.color.bn_banana : R.color.bn_card_stroke), PUi.dp(this, on ? 3 : 1))));

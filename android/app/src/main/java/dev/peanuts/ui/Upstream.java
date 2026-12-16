@@ -59,7 +59,7 @@ final class Upstream {
             Object o = m.invoke(null, titleId, name);
             return o == null ? null : o.toString();
         } catch (Throwable t) {
-            return hasProfile(titleId) ? null : "This app version does not include " + name + ". Install an app version that includes it.";
+            return hasProfile(titleId) ? null : "此应用版本不包含 " + name + "，请安装包含它的应用版本。";
         }
     }
 
@@ -160,7 +160,7 @@ final class Upstream {
             Method put = k.getDeclaredMethod("put", Context.class, k); put.setAccessible(true);
             put.invoke(null, c, g);
             return true;
-        } catch (Throwable t) { Log.w("peanuts", "add to list " + game + ": " + cause(t)); return false; }
+        } catch (Throwable t) { Log.w("peanuts", "添加到列表失败 " + game + "：" + cause(t)); return false; }
     }
 
     /**

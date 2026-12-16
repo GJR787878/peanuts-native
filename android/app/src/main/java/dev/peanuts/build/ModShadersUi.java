@@ -131,7 +131,7 @@ public final class ModShadersUi {
                 String t = log.lastModified() >= t0 - 1000 ? ShaderUpgrade.read(log) : null;
                 long[] p = ShaderUpgrade.progress(t);
                 if (p != null && p[1] > 0) { bar.setIndeterminate(false); bar.setProgress((int) Math.min(1000, p[0] * 1000 / p[1])); }
-                text.setText(ModShaders.progressText(t));
+                text.setText(dev.peanuts.ui.Zh.t(ModShaders.progressText(t)));
                 ui.postDelayed(this, POLL_MS);
             }
         };

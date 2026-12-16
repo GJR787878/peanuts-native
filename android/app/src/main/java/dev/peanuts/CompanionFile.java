@@ -50,7 +50,7 @@ public final class CompanionFile {
             this.titleId = titleId; this.version = version; this.name = name; this.fileName = fileName; this.filePackage = filePackage; this.minRuntime = minRuntime;
         }
         /** The companion's own name, else "the companion" */
-        public String label() { return name.isEmpty() ? "the companion" : name; }
+        public String label() { return name.isEmpty() ? "配套应用" : name; }
     }
 
     /** What installing it does: a first install, a newer version, the installed version again (nothing changes), an older version (asked first) */

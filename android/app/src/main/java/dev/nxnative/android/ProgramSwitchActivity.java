@@ -38,16 +38,16 @@ public final class ProgramSwitchActivity extends Activity {
         }
         Game card = null;
         for (Game g : Game.load(this)) if (g.titleId.equalsIgnoreCase(cardId) || card == null && g.gameDir.equals(gameDir)) card = g;
-        if (card == null) { showError(req, null, "Cannot switch game", "The game is no longer on Home."); return; }
+        if (card == null) { showError(req, null, "无法切换游戏", "该游戏已不在主页。"); return; }
         Game target = Edition.program(this, card, to);
-        if (target == null) { showError(req, card, "Cannot switch game", "Program " + to + " of " + card.name + " was not found, or it has no pack yet. Add its game files, then build it."); return; }
+        if (target == null) { showError(req, card, "无法切换游戏", "未找到《" + card.name + "》的程序 " + to + "，或它尚未构建。请添加其游戏文件并重新构建。"); return; }
         String missing = Profile.missing(target.titleId, target.name);
-        if (missing != null) { showError(req, card, "Not supported yet", missing); return; }
+        if (missing != null) { showError(req, card, "暂不支持", dev.peanuts.ui.Zh.t(missing)); return; }
         // code mods (#514): the pack Play would take; never the plain pack in silence when the build with mods is not ready
         boolean[] notBuilt = {false};
         String modPack = dev.peanuts.settings.ModsSection.packToPlay(this, target.titleId, target.gameDir, target.packDir, () -> notBuilt[0] = true);
         if (!notBuilt[0] && modPack != null && !modPack.equals(target.packDir)) target = new Game(target.titleId, target.name, target.gameDir, modPack, target.used);
-        if (notBuilt[0]) { showError(req, card, "The build with mods is not ready", target.name + " has code mods on and their build is not ready. Open its Game settings to build it or turn the mods off."); return; }
+        if (notBuilt[0]) { showError(req, card, "带 Mod 的构建尚未就绪", "《" + target.name + "》已启用代码 Mod，但其构建尚未就绪。请打开该游戏的设置进行构建，或关闭 Mod。"); return; }
         String problem;
         try {
             File game = new File(target.gameDir), packDir = new File(target.packDir);

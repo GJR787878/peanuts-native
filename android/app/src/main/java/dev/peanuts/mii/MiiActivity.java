@@ -107,7 +107,7 @@ public final class MiiActivity extends Activity {
         c.setBackground(cardBg(this, id.equals(focused)));
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(m.name);
+        c.setContentDescription(dev.peanuts.ui.Zh.t(m.name));
         c.addView(face(this, m, 118, 14, true));
         TextView t = PUi.text(this, m.name, 14, R.color.bn_text, 600);
         t.setSingleLine(true);
@@ -222,22 +222,22 @@ public final class MiiActivity extends Activity {
         List<MiiStore.Mii> add = found == 0 ? new java.util.ArrayList<>() : MiiImport.newOnes(miis, f.miis);
         android.app.AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this);
         if (found == 0) {
-            b.setTitle(Zh.t("No Miis found")).setMessage(file + " holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in "
-                    + "nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data "
-                    + "or a .charinfo file works too.").setPositiveButton("OK", null);
+            b.setTitle(Zh.t("No Miis found")).setMessage(file + " 中没有 Mii。请选择 Eden、yuzu 或 Ryujinx 的 Mii 数据库：MiiDatabase.dat，位于 "
+                    + "nand/system/save/8000000000000030（Eden 会在选择器中以自己的名称显示文件）。模拟器导出的用户数据 zip "
+                    + "或 .charinfo 文件也可以。").setPositiveButton("OK", null);
         } else if (add.isEmpty()) {
-            b.setTitle(Zh.t("Nothing new")).setMessage(miis.size() >= MiiStore.MAX_MIIS ? "There are already " + MiiStore.MAX_MIIS + " Miis. Delete some first."
-                    : (found == 1 ? "This Mii is" : "All " + found + " Miis in " + file + " are") + " among your Miis already.").setPositiveButton("OK", null);
+            b.setTitle(Zh.t("Nothing new")).setMessage(miis.size() >= MiiStore.MAX_MIIS ? "已有 " + MiiStore.MAX_MIIS + " 个 Mii。请先删除一些。"
+                    : (found == 1 ? "这个 Mii 已在你的 Mii 中。" : file + " 中的 " + found + " 个 Mii 都已在你的 Mii 中。")).setPositiveButton("OK", null);
         } else {
             int already = 0;
             java.util.Set<String> have = new java.util.HashSet<>();
             for (MiiStore.Mii m : miis) have.add(MiiStore.hex(m.createId));
             for (MiiStore.Mii m : f.miis) if (have.contains(MiiStore.hex(m.createId))) already++;
-            StringBuilder msg = new StringBuilder(file + " holds " + (found == 1 ? "1 Mii" : found + " Miis") + ".");
-            if (already > 0) msg.append(" ").append(already == 1 ? "1 is" : already + " are").append(" among your Miis already.");
+            StringBuilder msg = new StringBuilder(file + " 包含 " + (found == 1 ? "1 个 Mii" : found + " 个 Mii") + "。");
+            if (already > 0) msg.append(" 其中 ").append(already).append(" 个已在你的 Mii 中。");
             int over = found - already - add.size();
-            if (over > 0) msg.append(" ").append(over).append(" more do not fit: a console keeps ").append(MiiStore.MAX_MIIS).append(".");
-            b.setTitle(add.size() == 1 ? "Import 1 Mii?" : "Import " + add.size() + " Miis?").setMessage(msg)
+            if (over > 0) msg.append(" 还有 ").append(over).append(" 个放不下：一台主机最多保存 ").append(MiiStore.MAX_MIIS).append(" 个。");
+            b.setTitle(add.size() == 1 ? "导入 1 个 Mii？" : "导入 " + add.size() + " 个 Mii？").setMessage(msg)
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Import", (x, w) -> {
                         miis.addAll(add);

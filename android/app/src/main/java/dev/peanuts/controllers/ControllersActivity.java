@@ -241,7 +241,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                 ViewGroup.LayoutParams lp = row.getChildAt(0).getLayoutParams();
                 row.removeViewAt(0);
                 row.addView(picture(a), 0, lp);
-                line.setText(summary(a));
+                line.setText(Zh.t(summary(a)));
             }
         };
         row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -261,12 +261,12 @@ public final class ControllersActivity extends Activity implements InputManager.
     public static int connected(Activity a) { return gamepads(a).size(); }
 
     /** The count in a card's few words: "None connected", "1 connected", "2 connected" (Settings' own line names them, longer than a card shows) */
-    public static String connectedShort(int n) { return n <= 0 ? "None connected" : n + " connected"; }
+    public static String connectedShort(int n) { return n <= 0 ? "未连接" : "已连接 " + n + " 个"; }
 
     /** Settings' line for the page: who is connected, and which player each one is */
     public static String summary(Activity a) {
         List<InputDevice> all = gamepads(a);
-        if (all.isEmpty()) return "No controller connected. Buttons, set-up, sticks and rumble for each one";
+        if (all.isEmpty()) return "未连接手柄。可设置每个手柄的按键、识别、摇杆和震动";
         order(a, all);
         if (all.size() == 1) return "1 connected: " + name(all.get(0));
         if (all.size() > 3) return all.size() + " connected";
@@ -404,7 +404,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         return t;
     }
 
-    private void say(String s) { for (TextView t : hints) t.setText(s); }
+    private void say(String s) { for (TextView t : hints) t.setText(Zh.t(s)); }
 
     /** The second screen's half: built for its own context (density, theme), or nothing on one screen */
     private void second(Bottom.Builder b) { bottom.set(bottom.dual() ? b : null); }
@@ -416,7 +416,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         int p = PUi.dp(c, 16);
         col.setPadding(p, p, p, p);
-        col.addView(PUi.text(c, "Player " + (player + 1) + (d == null ? "" : ": " + name(d)), 13, R.color.bn_text_2, 700), PUi.fill());
+        col.addView(PUi.text(c, "玩家 " + (player + 1) + (d == null ? "" : "：" + name(d)), 13, R.color.bn_text_2, 700), PUi.fill());
         col.addView(padView(c, d), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         col.addView(hint(c, line), PUi.fill());
         return col;
@@ -428,14 +428,14 @@ public final class ControllersActivity extends Activity implements InputManager.
         InputDevice d = shown();
         boolean dual = bottom.dual(), land = land();
         View tabs = tabs(land);
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Controllers", land ? tabs : null));   // wide: the tabs beside the title
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "手柄", land ? tabs : null));   // wide: the tabs beside the title
         if (!land) PUi.add(content, tabs, 8);
         LinearLayout body = content;
         if (land) { body = PUi.row(this); body.setGravity(Gravity.TOP); PUi.add(content, body, 12); }
 
         LinearLayout card = PUi.card(this);
         card.setPadding(PUi.dp(this, 16), PUi.dp(this, 12), PUi.dp(this, 16), PUi.dp(this, 14));
-        card.addView(PUi.small(this, "Player " + (player + 1)));
+        card.addView(PUi.small(this, "玩家 " + (player + 1)));
         int cardW = land ? (dual ? 300 : 340) : column();
         card.addView(padView(this, d), padSize(cardW - 32, 280));   // as wide as the card
         if (land) body.addView(card, new LinearLayout.LayoutParams(PUi.dp(this, cardW), ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -444,16 +444,16 @@ public final class ControllersActivity extends Activity implements InputManager.
         LinearLayout right = body;
         if (land) { right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setPadding(PUi.dp(this, 14), 0, 0, 0); body.addView(right, PUi.weight()); }
         if (d == null) {
-            TextView none = PUi.text(this, "No controller", 17, R.color.bn_text, 700);
+            TextView none = PUi.text(this, "未连接手柄", 17, R.color.bn_text, 700);
             none.setGravity(Gravity.CENTER);
             card.addView(none);
-            card.addView(hint(this, "Connect a controller by Bluetooth or USB, then press any button on it."));
+            card.addView(hint(this, "请通过蓝牙或 USB 连接手柄，然后按任意键。"));
             if (!spare.isEmpty()) {
-                PUi.add(right, PUi.section(this, "Connected, not playing"), land ? 0 : 16);
+                PUi.add(right, PUi.section(this, "已连接，未参与游戏"), land ? 0 : 16);
                 LinearLayout list = PUi.add(right, PUi.listCard(this), 6);
-                for (InputDevice s : spare) list.addView(item(name(s), PadPrefs.get(this, s).setUp ? "Set up" : "Not set up yet", null));
+                for (InputDevice s : spare) list.addView(item(name(s), PadPrefs.get(this, s).setUp ? "已设置" : "尚未设置", null));
             }
-            PUi.add(right, PUi.small(this, "Games that ask for players open the Players window at their start. What it decides there counts for that game."), 12);
+            PUi.add(right, PUi.small(this, "需要选择玩家的游戏会在启动时打开“玩家”窗口，其中的选择对该游戏生效。"), 12);
         } else {
             PadSetup s = PadPrefs.get(this, d);
             PadKind k = PadPrefs.kind(d);
@@ -465,40 +465,40 @@ public final class ControllersActivity extends Activity implements InputManager.
             statusText.setGravity(Gravity.CENTER);
             statusText.setVisibility(state.isEmpty() ? View.GONE : View.VISIBLE);
             card.addView(statusText);
-            if (!dual) card.addView(hint(this, "Press anything to test it. What you press lights up."));
+            if (!dual) card.addView(hint(this, "按任意键测试，按下的键会高亮。"));
             LinearLayout row = PUi.row(this);
             row.setGravity(Gravity.CENTER);
-            row.addView(PUi.button(this, "Rumble to find", PUi.Kind.TONAL, v -> find(d)), PUi.weight());
+            row.addView(PUi.button(this, "震动查找", PUi.Kind.TONAL, v -> find(d)), PUi.weight());
             if (player == 0 && others() > 0 && gamePlayers == null) {
                 row.addView(PUi.spacer(this), new LinearLayout.LayoutParams(PUi.dp(this, 8), 1));
-                row.addView(PUi.button(this, "Change", PUi.Kind.TONAL, v -> change()), PUi.weight());
+                row.addView(PUi.button(this, "更换", PUi.Kind.TONAL, v -> change()), PUi.weight());
             }
             PUi.add(card, row, 10);
 
             LinearLayout list = PUi.add(right, PUi.listCard(this), land ? 0 : 12);
-            list.addView(item("Test every button", "Every press only lights up, also B, L and R", v -> { mode = TEST; render(); }));
-            list.addView(item("Controller type", type(d, k), null));
-            View buttons = item("Buttons", buttonsLine(s), v -> { mode = BUTTONS; render(); });
+            list.addView(item("测试所有按键", "每次按键仅高亮，包括 B、L 和 R", v -> { mode = TEST; render(); }));
+            list.addView(item("手柄类型", type(d, k), null));
+            View buttons = item("按键", buttonsLine(s), v -> { mode = BUTTONS; render(); });
             list.addView(buttons);
-            list.addView(item(s.setUp ? "Set up again" : "Set up", s.setUp ? "Press each button once" : "Not set up yet. Press each button once, about a minute", v -> startWizard(d)));
-            list.addView(item("Sticks", "Dead zone " + PadSetup.percent(s.dzLeft) + " and " + PadSetup.percent(s.dzRight), v -> { mode = STICKS; render(); }));
+            list.addView(item(s.setUp ? "重新设置" : "设置按键", s.setUp ? "每个按键按一次" : "尚未设置。每个按键按一次，约一分钟", v -> startWizard(d)));
+            list.addView(item("摇杆", "死区 " + PadSetup.percent(s.dzLeft) + " 和 " + PadSetup.percent(s.dzRight), v -> { mode = STICKS; render(); }));
             rumbleActive = vibrator(d) != null;
-            rumbleRow = setting("Rumble", rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? "Not while the AYN Thor's mapping service passes it on" : "Not on this controller", rumbleActive ? v -> rumble(d) : null);
+            rumbleRow = setting("震动", rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? "AYN Thor 的按键映射服务接管时不震动" : "此手柄不支持震动", rumbleActive ? v -> rumble(d) : null);
             list.addView(rumbleRow.view);
-            motionRow = setting("Motion", motionLine(d), null);
+            motionRow = setting("体感", motionLine(d), null);
             list.addView(motionRow.view);
             buttons.setFocusedByDefault(true);   // a controller's first press after a touch lands here, not on Back
             if (!buttons.isInTouchMode()) buttons.requestFocus();   // at once: a press right after this must not be undone by a late focus
         }
         LinearLayout all = PUi.add(right, PUi.listCard(this), 12);
-        PUi.Setting r = new PUi.Setting(this, "", "Rumble in games", null);
+        PUi.Setting r = new PUi.Setting(this, "", "游戏内震动", null);
         r.view.removeViewAt(0);
-        r.toggle(this, ControllersBridge.rumble(this), (b, on) -> { ControllersBridge.rumble(this, on); Feel.toggled(b, on); }).value("For every controller, and the phone without one. A game can turn it off for itself.");
+        r.toggle(this, ControllersBridge.rumble(this), (b, on) -> { ControllersBridge.rumble(this, on); Feel.toggled(b, on); }).value("对所有手柄以及无手柄时的手机生效。单个游戏可自行关闭。");
         all.addView(r.view);
         // the mapping every game starts from (DM_PAD_MAP), under each controller's own buttons: one saved before stays visible and can be reset
-        all.addView(item("Button mapping for every game", ControllersBridge.ownPadMap(this) ? "Custom. Each controller's own buttons go over it" : "Default. Each controller's own buttons go over it",
+        all.addView(item("所有游戏的按键映射", ControllersBridge.ownPadMap(this) ? "自定义。每个手柄自己的按键设置优先" : "默认。每个手柄自己的按键设置优先",
                 v -> ControllersBridge.editPadMap(this, this::render)));
-        second(c -> testHalf(c, d, d == null ? "No controller. Connect one, then press any button on it." : "Press anything to test it. What you press lights up."));
+        second(c -> testHalf(c, d, d == null ? "没有手柄。请先连接，然后按任意键。" : "按任意键测试，按下的键会高亮。"));
     }
 
     /** Tabs 1 to 8, a bar under each player that has a controller; L and R move between them */
@@ -508,7 +508,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         for (int i = 0; i < n.length; i++) {
             TextView t = (TextView) seg.getChildAt(i);
             if (compact) { t.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(this, 44), ViewGroup.LayoutParams.WRAP_CONTENT)); t.setPadding(0, 0, 0, 0); }
-            t.setContentDescription("Player " + (i + 1) + (slots[i] != null ? ", " + name(slots[i]) : ", no controller"));
+            t.setContentDescription("玩家 " + (i + 1) + (slots[i] != null ? "，" + name(slots[i]) : "，无手柄"));
             if (slots[i] == null) continue;
             android.graphics.drawable.GradientDrawable bar = PUi.round(i == player ? PUi.col(this, R.color.bn_on_banana) : PUi.col(this, R.color.bn_text_2), PUi.dp(this, 2), 0, 0);
             bar.setSize(PUi.dp(this, 14), PUi.dp(this, 3));
@@ -541,9 +541,9 @@ public final class ControllersActivity extends Activity implements InputManager.
     private int others() { int n = 0; for (InputDevice s : slots) if (s != null) n++; return n - 1; }
 
     private String type(InputDevice d, PadKind k) {
-        if (k == PadKind.HANDHELD) return "Handheld, the console's own controls";
-        if (k == PadKind.JOYCON && d.getProductId() != 0x2008) return "Pro Controller. One Joy-Con alone has half the buttons: skip the others in the set-up.";
-        return "Pro Controller";
+        if (k == PadKind.HANDHELD) return "掌机模式，主机自带按键";
+        if (k == PadKind.JOYCON && d.getProductId() != 0x2008) return "Pro 手柄。单个 Joy-Con 只有一半按键：设置时跳过其余按键。";
+        return "Pro 手柄";
     }
 
     /** Cached device capabilities probed off the UI thread so slow/stalled InputDevice IPC never ANRs */
@@ -660,7 +660,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             if (d == null || d.getId() != devId) return;
             if (statusText != null) {
                 String state = status(d);
-                statusText.setText(state);
+                statusText.setText(Zh.t(state));
                 statusText.setVisibility(state.isEmpty() ? View.GONE : View.VISIBLE);
             }
             if (rumbleRow != null) {
@@ -675,7 +675,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                         rumbleRow.view.setFocusable(true);
                         if (rumbleRow.view.getChildCount() == 1) rumbleRow.chevron(this);
                     } else {
-                        rumbleRow.value(sentOnByAyn(d) ? "Not while the AYN Thor's mapping service passes it on" : "Not on this controller");
+                        rumbleRow.value(sentOnByAyn(d) ? "AYN Thor 的按键映射服务接管时不震动" : "此手柄不支持震动");
                         rumbleRow.view.setOnClickListener(null);
                         rumbleRow.view.setClickable(false);
                         rumbleRow.view.setFocusable(false);
@@ -687,8 +687,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         } else if (mode == DONE && !doneCapValues.isEmpty()) {
             InputDevice d = wizardDevice();
             if (d == null || d.getId() != devId) return;
-            String text = (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (motionLine(d).equals("From the controller") ? "motion yes" : "motion no");
-            for (TextView tv : doneCapValues) tv.setText(text);
+            String text = (vibrator(d) != null ? "支持震动" : "不支持震动") + "，" + (motionLine(d).equals("来自手柄") ? "支持体感" : "不支持体感");
+            for (TextView tv : doneCapValues) tv.setText(Zh.t(text));
         }
     }
 
@@ -696,29 +696,29 @@ public final class ControllersActivity extends Activity implements InputManager.
     private String status(InputDevice d) {
         List<String> s = new ArrayList<>();
         DeviceCaps c = caps(d);
-        if (c.batteryPct >= 0) s.add("Battery " + c.batteryPct + " %");
+        if (c.batteryPct >= 0) s.add("电量 " + c.batteryPct + " %");
         int same = 0;
         for (int id : im.getInputDeviceIds()) { InputDevice o = InputDevice.getDevice(id); if (o != null && o.getId() != d.getId() && PadPrefs.gamepad(o) && PadPrefs.key(o).equals(PadPrefs.key(d))) same++; }
-        if (same > 0) s.add(same == 1 ? "The other one connected shares these settings." : "The others connected share these settings.");
-        return String.join(". ", s);
+        if (same > 0) s.add(same == 1 ? "另一个已连接的同类手柄共用此设置。" : "其他已连接的同类手柄共用此设置。");
+        return String.join("。", s);
     }
 
     private String buttonsLine(PadSetup s) {
-        String l = s.layout == PadSetup.NINTENDO ? "Nintendo layout" : s.layout == PadSetup.PLAYSTATION ? "PlayStation layout" : s.layout == PadSetup.XBOX ? "Xbox layout" : "Layout not known yet";
-        if (s.layout != PadSetup.XBOX && s.layout != PadSetup.PLAYSTATION) return l + (s.setUp ? ", found by the set-up" : ", as labelled");
-        return l + (s.aByLabel ? (s.layout == PadSetup.XBOX ? ", A is the button labelled A" : ", A is the bottom button") : ", A is the right button, as on a Switch");
+        String l = s.layout == PadSetup.NINTENDO ? "Nintendo 布局" : s.layout == PadSetup.PLAYSTATION ? "PlayStation 布局" : s.layout == PadSetup.XBOX ? "Xbox 布局" : "布局尚不可知";
+        if (s.layout != PadSetup.XBOX && s.layout != PadSetup.PLAYSTATION) return l + (s.setUp ? "，由设置识别" : "，按键按标注");
+        return l + (s.aByLabel ? (s.layout == PadSetup.XBOX ? "，A 是标有 A 的按键" : "，A 是下方按键") : "，A 是右侧按键，与 Switch 一致");
     }
 
     private String motionLine(InputDevice d) {
         boolean gyro = caps(d).gyro;
-        return gyro ? "From the controller" : player == 0 ? "From this device" : "Not on this controller";
+        return gyro ? "来自手柄" : player == 0 ? "来自本设备" : "此手柄不支持";
     }
 
     private static String name(InputDevice d) {
-        if (d == null) return "Controller";
+        if (d == null) return "手柄";
         if (PadPrefs.kind(d) == PadKind.HANDHELD) return deviceName();
         String n = d.getName();
-        return n == null || n.isEmpty() ? "Controller" : n;
+        return n == null || n.isEmpty() ? "手柄" : n;
     }
 
     // ---- Rumble, Find, Change ----
@@ -736,7 +736,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private void find(InputDevice d) {
         Vibrator v = vibrator(d);
         if (v != null) v.vibrate(VibrationEffect.createOneShot(400, VibrationEffect.DEFAULT_AMPLITUDE));
-        say(v != null ? "It rumbles now." : sentOnByAyn(d) ? "No rumble: the AYN Thor's mapping service passes this controller on without it." : "This controller cannot rumble.");
+        say(v != null ? "正在震动。" : sentOnByAyn(d) ? "无法震动：AYN Thor 的按键映射服务接管时不会传递震动。" : "此手柄无法震动。");
     }
 
     /** Sent on by the AYN Thor's mapping service: AYN's IDs with the controller's own name. Its copy carries no rumble (peanuts-docs/reference/services.md) */
@@ -747,20 +747,20 @@ public final class ControllersActivity extends Activity implements InputManager.
         for (InputDevice s : slots) if (s != null) ds.add(s);
         String[] names = new String[ds.size()];
         for (int i = 0; i < names.length; i++) names[i] = name(ds.get(i));
-        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Player 1")).setItems(names, (x, w) -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("玩家 1").setItems(names, (x, w) -> {
             String desc = ds.get(w).getDescriptor();
             ControllersBridge.padFirst(this, desc == null ? "" : desc);   // as the in-game panel's Player 1
             scan(); player = 0; render();
-        }).setNegativeButton("Cancel", null).show();
+        }).setNegativeButton("取消", null).show();
     }
 
     private void rumble(InputDevice d) {
         PadSetup s = PadPrefs.get(this, d);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.addView(PUi.small(this, "How strongly this controller rumbles in games. Pick one to feel it."));
+        box.addView(PUi.small(this, "此手柄在游戏中的震动强度。选择一个即可试震。"));
         PUi.add(box, new PUi.Segmented(this, PadSetup.RUMBLE_NAMES, s.rumble, i -> { PadSetup t = PadPrefs.get(this, d); t.rumble = i; PadPrefs.put(this, d, t); test(d, i); }), 10);
-        PUi.sheet(this, "Rumble", box).setPositiveButton("Done", (x, w) -> render()).setOnCancelListener(x -> render()).show();
+        PUi.sheet(this, "震动", box).setPositiveButton("完成", (x, w) -> render()).setOnCancelListener(x -> render()).show();
     }
 
     private void test(InputDevice d, int level) {
@@ -770,7 +770,7 @@ public final class ControllersActivity extends Activity implements InputManager.
 
     // ---- Buttons: which button of the controller presses which Switch button ----
 
-    private static final String[] WHAT = {"Confirm in most games", "Back", "", "", "", "", "", "", "Left stick press", "Right stick press", "", ""};
+    private static final String[] WHAT = {"多数游戏中为确认", "返回", "", "", "", "", "", "", "按下左摇杆", "按下右摇杆", "", ""};
 
     private void renderButtons() {
         InputDevice d = shown();
@@ -780,9 +780,9 @@ public final class ControllersActivity extends Activity implements InputManager.
         Map<String, String> eff = PadSetup.effective(base(), s.map);
         boolean dual = bottom.dual(), land = land();
         LinearLayout acts = PUi.row(this);
-        acts.addView(PUi.button(this, "Reset", PUi.Kind.QUIET, v -> { resetButtons(d); render(); }), spaced(acts));
-        acts.addView(PUi.button(this, "Set up", PUi.Kind.TONAL, v -> startWizard(d)), spaced(acts));
-        content.addView(PUi.header(this, PUi.back(this, v -> { capture = null; mode = PAGE; render(); }), "Buttons", "Player " + (player + 1) + ": " + name(d) + ", for every game", land ? acts : null));
+        acts.addView(PUi.button(this, "重置", PUi.Kind.QUIET, v -> { resetButtons(d); render(); }), spaced(acts));
+        acts.addView(PUi.button(this, "设置按键", PUi.Kind.TONAL, v -> startWizard(d)), spaced(acts));
+        content.addView(PUi.header(this, PUi.back(this, v -> { capture = null; mode = PAGE; render(); }), "按键", "玩家 " + (player + 1) + "：" + name(d) + "，对所有游戏生效", land ? acts : null));
         if (!land) { acts.setGravity(Gravity.END); content.addView(acts); }   // a narrow phone: the title keeps its room
         LinearLayout body = content;
         if (!dual) {   // one screen: the drawing heads the page (beside the list when it is wide)
@@ -796,41 +796,41 @@ public final class ControllersActivity extends Activity implements InputManager.
         LinearLayout col = body;
         if (land && !dual) { col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(PUi.dp(this, 14), 0, 0, 0); body.addView(col, PUi.weight()); }
         LinearLayout lay = PUi.add(col, PUi.inner(this, R.color.bn_tint), land && !dual ? 0 : 8);
-        lay.addView(PUi.text(this, "Layout", 14, R.color.bn_text, 700));
+        lay.addView(PUi.text(this, "布局", 14, R.color.bn_text, 700));
         lay.addView(PUi.small(this, layoutLine(s)));
         if (s.layout == PadSetup.XBOX || s.layout == PadSetup.PLAYSTATION) {
-            PUi.add(lay, PUi.small(this, "In games, A is"), 8);
-            String[] opts = {s.layout == PadSetup.XBOX ? "The button labelled A" : "The bottom one", "The right one, like a Switch"};
+            PUi.add(lay, PUi.small(this, "游戏中 A 键位于"), 8);
+            String[] opts = {s.layout == PadSetup.XBOX ? "标有 A 的按键" : "下方按键", "右侧按键（与 Switch 一致）"};
             PUi.add(lay, new PUi.Segmented(this, opts, s.aByLabel ? 0 : 1, i -> aChoice(d, i == 0)), 4);
         }
         LinearLayout list = PUi.add(col, PUi.listCard(this), 8);
         View first = null;
         for (int i = 0; i < PadSetup.SWITCH_ROWS.length; i++) {
             String sw = PadSetup.SWITCH_ROWS[i], src = PadSetup.sourceOf(eff, sw);
-            String own = src == null ? "None" : PadSetup.partName(parts.get(src), s.layout, kind);
-            View r = item(PadSetup.switchName(sw) + (WHAT[i].isEmpty() ? "" : "   " + WHAT[i]), sw.equals(capture) ? "Press the button you want" : own, v -> { capture = sw.equals(capture) ? null : sw; render(); });
+            String own = src == null ? "无" : PadSetup.partName(parts.get(src), s.layout, kind);
+            View r = item(PadSetup.switchName(sw) + (WHAT[i].isEmpty() ? "" : "   " + WHAT[i]), sw.equals(capture) ? "请按下你想要的按键" : own, v -> { capture = sw.equals(capture) ? null : sw; render(); });
             r.setOnFocusChangeListener((v, has) -> { if (has) { focusedRow = sw; showRow(eff, parts, s.layout, kind); } });
             if (sw.equals(focusedRow) || first == null && focusedRow == null) first = r;
             list.addView(r);
         }
-        list.addView(item("D-pad", "D-pad", null));
-        list.addView(item("Home", "Opens the game menu", null));
-        if (gameOwnMap()) PUi.add(col, PUi.small(this, "This game has a Button mapping of its own. Here you change the controller's buttons for every game; in this game they go over the game's."), 8);
-        PUi.add(col, PUi.small(this, capture != null ? "Press the button you want for " + PadSetup.switchName(capture) + ". The one it had moves to the button that is free. "
-                + "To keep it, press the button it has now or touch the row again."
-                : "A to change it, then press the button you want. The button it replaces takes the old one."), 8);
+        list.addView(item("方向键", "方向键", null));
+        list.addView(item("Home 键", "打开游戏菜单", null));
+        if (gameOwnMap()) PUi.add(col, PUi.small(this, "此游戏有自己的按键映射。这里修改的是所有游戏通用的手柄按键；在此游戏中会覆盖游戏自己的映射。"), 8);
+        PUi.add(col, PUi.small(this, capture != null ? "请按下你想用于 " + PadSetup.switchName(capture) + " 的按键。原来的按键会移到空闲按键上。"
+                + "若要保留原设置，请按下当前按键或再次点击该行。"
+                : "按 A 开始修改，然后按下你想要的按键。被替换的按键会接收原来的按键。"), 8);
         if (first != null) { first.setFocusedByDefault(true); if (!first.isInTouchMode()) first.requestFocus(); }
         second(c -> testHalf(c, d, rowLine(focusedRow, eff, parts, s.layout, kind)));
         showRow(eff, parts, s.layout, kind);
     }
 
     private String layoutLine(PadSetup s) {
-        String how = s.setUp ? ", found by the set-up" : ", as labelled";
+        String how = s.setUp ? "，由设置识别" : "，按键按标注";
         switch (s.layout) {
-            case PadSetup.NINTENDO: return "Nintendo: A on the right" + how;
-            case PadSetup.XBOX: return "Xbox: A at the bottom" + how;
-            case PadSetup.PLAYSTATION: return "PlayStation: symbols" + how;
-            default: return "Not known yet. Set up finds it.";
+            case PadSetup.NINTENDO: return "Nintendo：A 在右侧" + how;
+            case PadSetup.XBOX: return "Xbox：A 在下方" + how;
+            case PadSetup.PLAYSTATION: return "PlayStation：符号按键" + how;
+            default: return "尚不可知。运行设置即可识别。";
         }
     }
 
@@ -843,17 +843,17 @@ public final class ControllersActivity extends Activity implements InputManager.
     }
 
     private static String rowLine(String sw, Map<String, String> eff, Map<String, String> parts, int layout, String kind) {
-        if (sw == null) return "A to change it, then press the button you want.";
+        if (sw == null) return "按 A 开始修改，然后按下你想要的按键。";
         String src = PadSetup.sourceOf(eff, sw);
-        if (src == null) return PadSetup.switchName(sw) + " is on no button";
-        String part = parts.get(src), place = "north".equals(part) ? "the top button" : "east".equals(part) ? "the right button" : "south".equals(part) ? "the bottom button"
-                : "west".equals(part) ? "the left button" : null;   // a face button by its place: "A is A" says nothing
-        return PadSetup.switchName(sw) + " is " + (place != null ? place : PadSetup.partName(part, layout, kind));
+        if (src == null) return PadSetup.switchName(sw) + " 未绑定按键";
+        String part = parts.get(src), place = "north".equals(part) ? "上方按键" : "east".equals(part) ? "右侧按键" : "south".equals(part) ? "下方按键"
+                : "west".equals(part) ? "左侧按键" : null;   // a face button by its place: "A is A" says nothing
+        return PadSetup.switchName(sw) + " 对应 " + (place != null ? place : PadSetup.partName(part, layout, kind));
     }
 
     /** A press while a row waits for one: that key now presses the row's Switch button */
     private void captured(InputDevice d, String src) {
-        if (!SetupSteps.mappable(src)) { say("Peanuts cannot use this button yet. Pick another."); Feel.refused(this); return; }
+        if (!SetupSteps.mappable(src)) { say("Peanuts 暂时无法使用此按键，请换一个。"); Feel.refused(this); return; }
         PadSetup s = PadPrefs.get(this, d);
         s.map = PadSetup.change(base(), s.map, capture, src);
         PadPrefs.put(this, d, s);
@@ -885,28 +885,28 @@ public final class ControllersActivity extends Activity implements InputManager.
         String leave = leave(d);
         View back = PUi.back(this, v -> { mode = PAGE; render(); });
         back.setFocusable(false);   // touch: every press of the controller is being tried
-        content.addView(PUi.header(this, back, "Test every button", "Player " + (player + 1) + ": " + name(d), null));
+        content.addView(PUi.header(this, back, "测试所有按键", "玩家 " + (player + 1) + "：" + name(d), null));
         PUi.add(content, padView(this, d), 8, padSize(column(), Math.max(160, getResources().getConfiguration().screenHeightDp - 190)));
-        testLine = PUi.text(this, "Press anything.", 19, R.color.bn_text, 700);
+        testLine = PUi.text(this, "按任意键。", 19, R.color.bn_text, 700);
         testLine.setGravity(Gravity.CENTER);
         testLine.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         PUi.add(content, testLine, 8);
-        PUi.add(content, hint(this, "Here every press only lights up. To leave, tap the arrow or hold " + leave + " together."), 4);
-        second(c -> testHalf(c, d, "Every press only lights up. Hold " + leave + " to leave."));
+        PUi.add(content, hint(this, "这里每次按键只会高亮。要退出，请点箭头或同时按住 " + leave + "。"), 4);
+        second(c -> testHalf(c, d, "每次按键只会高亮。按住 " + leave + " 退出。"));
     }
 
     /** + and − in the controller's own words (Menu and View on an Xbox layout) */
     private String leave(InputDevice d) {
         int layout = PadPrefs.get(this, d).layout;
         String kind = PadView.kind(PadPrefs.kind(d));
-        return PadSetup.partName("plus", layout, kind) + " and " + PadSetup.partName("minus", layout, kind);
+        return PadSetup.partName("plus", layout, kind) + " 和 " + PadSetup.partName("minus", layout, kind);
     }
 
     /** What the press is called on this controller; a key the drawing has no place for still answers */
     private String pressed(InputDevice d, int code) {
         String kind = PadView.kind(PadPrefs.kind(d));
         String part = keys(PadSetup.parts(kind, d.getVendorId(), d.getProductId(), PadPrefs.parts(this, d))).get(code);
-        return part == null ? "A button the drawing does not have" : PadSetup.partName(part, PadPrefs.get(this, d).layout, kind);
+        return part == null ? "示意图中没有的按键" : PadSetup.partName(part, PadPrefs.get(this, d).layout, kind);
     }
 
     // ---- Sticks: each stick's dead zone and range, the stick shown live ----
@@ -914,8 +914,8 @@ public final class ControllersActivity extends Activity implements InputManager.
     private void renderSticks() {
         InputDevice d = shown();
         PadSetup s = PadPrefs.get(this, d);
-        content.addView(PUi.header(this, PUi.back(this, v -> { mode = PAGE; render(); }), "Sticks", "Player " + (player + 1) + ": " + name(d),
-                PUi.button(this, "Reset", PUi.Kind.QUIET, v -> { PadSetup t = PadPrefs.get(this, d); t.dzLeft = t.dzRight = -1; t.rangeLeft = t.rangeRight = 1; PadPrefs.put(this, d, t); render(); })));
+        content.addView(PUi.header(this, PUi.back(this, v -> { mode = PAGE; render(); }), "摇杆", "玩家 " + (player + 1) + "：" + name(d),
+                PUi.button(this, "重置", PUi.Kind.QUIET, v -> { PadSetup t = PadPrefs.get(this, d); t.dzLeft = t.dzRight = -1; t.rangeLeft = t.rangeRight = 1; PadPrefs.put(this, d, t); render(); })));
         boolean land = land();
         LinearLayout row = land ? PUi.row(this) : content;
         if (land) { row.setGravity(Gravity.TOP); PUi.add(content, row, 8); }
@@ -924,18 +924,18 @@ public final class ControllersActivity extends Activity implements InputManager.
         for (int i = 0; i < 2; i++) {
             int st = i;
             LinearLayout card = PUi.card(this);
-            card.addView(PUi.text(this, i == 0 ? "Left stick" : "Right stick", 15, R.color.bn_text, 700));
-            stickNotes[i] = PUi.small(this, "Rests in the centre.");
+            card.addView(PUi.text(this, i == 0 ? "左摇杆" : "右摇杆", 15, R.color.bn_text, 700));
+            stickNotes[i] = PUi.small(this, "静止时居中。");
             card.addView(stickNotes[i]);
             stickViews[i] = new StickView(this);
             stickViews[i].dz = (i == 0 ? s.dzLeft : s.dzRight) < 0 ? 0.1f : (i == 0 ? s.dzLeft : s.dzRight);
             stickViews[i].range = i == 0 ? s.rangeLeft : s.rangeRight;
             PUi.add(card, stickViews[i], 8, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(this, 130)));
-            card.addView(slider("Dead zone", Math.round(stickViews[i].dz * 100), 0, 40, v -> {
+            card.addView(slider("死区", Math.round(stickViews[i].dz * 100), 0, 40, v -> {
                 PadSetup t = PadPrefs.get(this, d); if (st == 0) t.dzLeft = v / 100f; else t.dzRight = v / 100f; PadPrefs.put(this, d, t);
                 stickViews[st].dz = v / 100f; stickViews[st].invalidate();
             }));
-            card.addView(slider("Range", Math.round(stickViews[i].range * 100), 70, 130, v -> {
+            card.addView(slider("范围", Math.round(stickViews[i].range * 100), 70, 130, v -> {
                 PadSetup t = PadPrefs.get(this, d); if (st == 0) t.rangeLeft = v / 100f; else t.rangeRight = v / 100f; PadPrefs.put(this, d, t);
                 stickViews[st].range = v / 100f; stickViews[st].invalidate();
             }));
@@ -945,9 +945,8 @@ public final class ControllersActivity extends Activity implements InputManager.
                 row.addView(card, lp);
             } else PUi.add(content, card, 12);
         }
-        PUi.add(content, PUi.small(this, "The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts "
-                + "sooner. Range: a stick that never reaches its edge gets full tilt sooner with less."), 12);
-        second(c -> testHalf(c, d, "Press anything to test it. What you press lights up."));
+        PUi.add(content, PUi.small(this, "圆点代表摇杆当前位置。松开后，黄色圆圈应刚好包住圆点。圆圈越大越能抑制漂移，越小响应越灵敏。范围：永远推不到边缘的摇杆可通过减小范围更早达到最大倾斜。"), 12);
+        second(c -> testHalf(c, d, "按任意键测试，按下的键会高亮。"));
     }
 
     private View slider(String label, int value, int min, int max, java.util.function.IntConsumer set) {
@@ -960,12 +959,12 @@ public final class ControllersActivity extends Activity implements InputManager.
         top.addView(v);
         col.addView(top);
         SeekBar b = new SeekBar(this);
-        if (label.equals("Dead zone") && stickNotes != null && stickNotes[1] == null) b.setFocusedByDefault(true);   // the left stick's first slider
+        if (label.equals("死区") && stickNotes != null && stickNotes[1] == null) b.setFocusedByDefault(true);   // the left stick's first slider
         b.setMax(max - min);
         b.setProgress(value - min);
-        b.setContentDescription(label);
+        b.setContentDescription(Zh.t(label));
         b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean user) { v.setText((p + min) + " %"); if (user) set.accept(p + min); }
+            @Override public void onProgressChanged(SeekBar s, int p, boolean user) { v.setText(Zh.t((p + min) + " %")); if (user) set.accept(p + min); }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
         });
@@ -1022,7 +1021,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         for (int i = 0; i < 2; i++) {
             if (!stickViews[i].set(v[i][0], v[i][1])) continue;
             float m = stickViews[i].magnitude();
-            stickNotes[i].setText(m <= 0.02f ? "Rests in the centre." : m <= stickViews[i].dz ? "Rests a little off centre: caught by the dead zone." : "Pushed.");
+            stickNotes[i].setText(m <= 0.02f ? "静止居中。" : m <= stickViews[i].dz ? "略微偏离中心：已被死区捕获。" : "正在推动。");
         }
     }
 
@@ -1043,7 +1042,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         InputDevice d = wizardDevice();
         LinearLayout head = PUi.row(this);
         head.setMinimumHeight(PUi.dp(this, 48));
-        TextView title = PUi.title(this, "Set up " + (d == null ? wizardName : name(d)));
+        TextView title = PUi.title(this, "设置" + (d == null ? wizardName : name(d)));
         title.setAccessibilityHeading(true);
         head.addView(title, PUi.weight());
         wizardCount = PUi.small(this, "");
@@ -1075,10 +1074,10 @@ public final class ControllersActivity extends Activity implements InputManager.
         LinearLayout row = PUi.row(this);
         row.setGravity(Gravity.CENTER);
         // touch only: every controller press is an answer here
-        wizardBack = PUi.button(this, "Back", PUi.Kind.TONAL, x -> { if (wizard.at() == 0) quitWizard(); else { wizard.back(); step(); } });
-        wizardSkip = PUi.button(this, "Skip", PUi.Kind.TONAL, x -> { wizard.skip(); step(); });
-        wizardSymbols = PUi.button(this, "It has symbols, no letters", PUi.Kind.TONAL, x -> { wizard.symbols(); step(); });
-        Button cancel = PUi.button(this, "Cancel", PUi.Kind.QUIET, x -> quitWizard());
+        wizardBack = PUi.button(this, "返回", PUi.Kind.TONAL, x -> { if (wizard.at() == 0) quitWizard(); else { wizard.back(); step(); } });
+        wizardSkip = PUi.button(this, "跳过", PUi.Kind.TONAL, x -> { wizard.skip(); step(); });
+        wizardSymbols = PUi.button(this, "按键是符号而非字母", PUi.Kind.TONAL, x -> { wizard.symbols(); step(); });
+        Button cancel = PUi.button(this, "取消", PUi.Kind.QUIET, x -> quitWizard());
         for (Button b : new Button[] {wizardBack, wizardSkip, cancel}) { b.setFocusable(false); row.addView(b, spaced(row)); }
         PUi.add(side, row, 12);
         wizardSymbols.setFocusable(false);   // its own line: beside the three it pushed Cancel off a phone's screen and the Thor's
@@ -1102,7 +1101,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         col.setOrientation(LinearLayout.VERTICAL);
         int p = PUi.dp(c, 16);
         col.setPadding(p, p, p, p);
-        col.addView(PUi.text(c, "Steps", 13, R.color.bn_text_2, 700));
+        col.addView(PUi.text(c, "步骤", 13, R.color.bn_text_2, 700));
         stepList = new LinearLayout(c);
         stepList.setOrientation(LinearLayout.VERTICAL);
         PUi.add(col, stepList, 8);
@@ -1128,7 +1127,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             TextView t = PUi.text(c, wizard.groupName(g), 14, g == now ? R.color.bn_text : R.color.bn_text_2, g == now ? 700 : 400);
             t.setPadding(PUi.dp(c, 10), 0, 0, 0);
             r.addView(t, PUi.weight());
-            r.addView(PUi.small(c, g == 1 ? "Press A" : g == now ? done + " of " + n : String.valueOf(n)));
+            r.addView(PUi.small(c, g == 1 ? "按 A" : g == now ? done + " / " + n : String.valueOf(n)));
             stepList.addView(r);
         }
     }
@@ -1139,7 +1138,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (wizard.done()) { finishWizard(); return; }
         InputDevice d = wizardDevice();
         settleUntil = SystemClock.uptimeMillis() + SETTLE_MS;
-        wizardCount.setText(Math.min(wizard.at() + 1, wizard.count()) + " of " + wizard.count());
+        wizardCount.setText(Zh.t(Math.min(wizard.at() + 1, wizard.count()) + " of " + wizard.count()));
         ((LinearLayout.LayoutParams) wizardBar.getLayoutParams()).weight = wizard.at() + 1;
         wizardBar.requestLayout();
         fillSteps();
@@ -1148,8 +1147,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         wizardSkip.setVisibility(d == null ? View.GONE : View.VISIBLE);   // the layout step too: its A may be a face button that was skipped
         wizardBack.setVisibility(d == null ? View.GONE : View.VISIBLE);
         if (d == null) {   // it went away: the set-up waits where it was
-            wizardPrompt.setText(Zh.t("The controller went away"));
-            wizardNote.setText(Zh.t("Connect it again to go on where you were."));
+            wizardPrompt.setText("手柄已断开");
+            wizardNote.setText("请重新连接以继续当前步骤。");
             return;
         }
         Map<Integer, String> parts = keys(PadSetup.parts(PadView.kind(PadPrefs.kind(d)), d.getVendorId(), d.getProductId(), wizard.parts()));   // the drawing's own places, then what the set-up found so far
@@ -1158,16 +1157,16 @@ public final class ControllersActivity extends Activity implements InputManager.
             v.layout(wizard.at() > SetupSteps.LAYOUT_STEP ? wizard.layout() : PadSetup.UNKNOWN).parts(parts).tilt(shoulders ? SHOULDER_STEPS_TILT : PadView.PAGE_TILT);
             v.pulse(wizard.step().part.isEmpty() ? null : wizard.step().part);
         }
-        wizardPrompt.setText(wizard.prompt());
-        wizardNote.setText(note());
+        wizardPrompt.setText(Zh.t(wizard.prompt()));
+        wizardNote.setText(Zh.t(note()));
     }
 
     private String note() {
         int at = wizard.at();
-        if (at < SetupSteps.LAYOUT_STEP) return "The one that lights up. Any letter is fine.";
-        if (at == SetupSteps.LAYOUT_STEP) return "So Peanuts knows where your controller has its A.";
-        if (at >= 9 && at <= 12) return "All the way, then let go.";
-        return "Hold B for two seconds to stop.";
+        if (at < SetupSteps.LAYOUT_STEP) return "按下高亮的按键，字母无关。";
+        if (at == SetupSteps.LAYOUT_STEP) return "这样 Peanuts 就能识别你手柄的 A 键位置。";
+        if (at >= 9 && at <= 12) return "推到底，然后松开。";
+        return "按住 B 两秒以停止。";
     }
 
     private void quitWizard() { wizard = null; wizardKey = null; mode = PAGE; render(); }
@@ -1194,7 +1193,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         PadSetup s = PadPrefs.get(this, d);
         LinearLayout head = PUi.row(this);
         head.setMinimumHeight(PUi.dp(this, 48));
-        head.addView(PUi.title(this, "Set up " + name(d)), PUi.weight());
+        head.addView(PUi.title(this, "设置" + name(d)), PUi.weight());
         head.addView(PUi.small(this, wizard.count() + " of " + wizard.count()));
         content.addView(head);
         boolean land = land(), dual = bottom.dual();
@@ -1204,14 +1203,14 @@ public final class ControllersActivity extends Activity implements InputManager.
         addPad(body, v, land);
         LinearLayout side = body;
         if (land) { side = new LinearLayout(this); side.setOrientation(LinearLayout.VERTICAL); side.setGravity(Gravity.CENTER_VERTICAL); body.addView(side, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); }
-        TextView t = PUi.text(this, "All set. Try it.", 21, R.color.bn_text, 700);
+        TextView t = PUi.text(this, "设置完成，试一试吧。", 21, R.color.bn_text, 700);
         t.setGravity(Gravity.CENTER);
         PUi.add(side, t, 8);
-        PUi.add(side, hint(this, "Everything you press lights up. Hold B to finish."), 4);
+        PUi.add(side, hint(this, "按下的任意键都会高亮。按住 B 完成。"), 4);
         LinearLayout row = PUi.row(this);
         row.setGravity(Gravity.CENTER);
-        Button again = PUi.button(this, "Set up again", PUi.Kind.TONAL, x -> startWizard(d));
-        Button done = PUi.button(this, "Done", PUi.Kind.PRIMARY, x -> quitWizard());
+        Button again = PUi.button(this, "重新设置", PUi.Kind.TONAL, x -> startWizard(d));
+        Button done = PUi.button(this, "完成", PUi.Kind.PRIMARY, x -> quitWizard());
         for (Button b : new Button[] {again, done}) { b.setFocusable(false); row.addView(b, spaced(row)); }
         PUi.add(side, row, 12);
         if (!dual) PUi.add(content, kept(this, d, s), 16);
@@ -1224,15 +1223,15 @@ public final class ControllersActivity extends Activity implements InputManager.
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         if (c != this) { int p = PUi.dp(c, 16); col.setPadding(p, p, p, p); }
-        col.addView(PUi.text(c, "What Peanuts keeps for this controller", 13, R.color.bn_text_2, 700));
+        col.addView(PUi.text(c, "Peanuts 为此手柄保存的设置", 13, R.color.bn_text_2, 700));
         LinearLayout list = PUi.add(col, PUi.listCard(c), 8);
         int bf = wizard.buttonsFound(), bs = wizard.buttons() - bf, l = wizard.foundIn(9, 11), r = wizard.foundIn(11, 13);
         String[][] rows = {
-            {"Layout", layoutLine(s)},
-            {"Buttons", bf + " found, " + bs + " skipped"},
-            {"Sticks", l == 2 && r == 2 ? "Both found" : l == 0 && r == 0 ? "Both skipped" : l == 2 ? "Left found, right skipped" : r == 2 ? "Right found, left skipped" : "Partly found"},
-            {"D-pad", wizard.foundIn(15, 17) == 2 ? "Found" : "Skipped"},
-            {"Rumble and motion", (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (motionLine(d).equals("From the controller") ? "motion yes" : "motion no")},
+            {"布局", layoutLine(s)},
+            {"按键", "识别 " + bf + " 个，跳过 " + bs + " 个"},
+            {"摇杆", l == 2 && r == 2 ? "均已识别" : l == 0 && r == 0 ? "均已跳过" : l == 2 ? "左摇杆已识别，右摇杆已跳过" : r == 2 ? "右摇杆已识别，左摇杆已跳过" : "部分识别"},
+            {"方向键", wizard.foundIn(15, 17) == 2 ? "已识别" : "已跳过"},
+            {"震动与体感", (vibrator(d) != null ? "支持震动" : "不支持震动") + "，" + (motionLine(d).equals("来自手柄") ? "支持体感" : "不支持体感")},
         };
         for (String[] x : rows) {
             LinearLayout r2 = PUi.row(c);
@@ -1240,18 +1239,18 @@ public final class ControllersActivity extends Activity implements InputManager.
             r2.setPadding(h, PUi.dp(c, 8), h, PUi.dp(c, 8));
             r2.addView(PUi.text(c, x[0], 14, R.color.bn_text, 600), PUi.weight());
             TextView val = PUi.small(c, x[1]);
-            if ("Rumble and motion".equals(x[0])) doneCapValues.add(val);
+            if ("震动与体感".equals(x[0])) doneCapValues.add(val);
             r2.addView(val);
             list.addView(r2);
         }
         if (s.layout == PadSetup.XBOX || s.layout == PadSetup.PLAYSTATION) {
-            PUi.add(col, PUi.small(c, "In games, A is"), 10);
-            String[] opts = {s.layout == PadSetup.XBOX ? "The button labelled A" : "The bottom one", "The right one, like a Switch"};
+            PUi.add(col, PUi.small(c, "游戏中 A 键位于"), 10);
+            String[] opts = {s.layout == PadSetup.XBOX ? "标有 A 的按键" : "下方按键", "右侧按键（与 Switch 一致）"};
             PUi.Segmented seg = new PUi.Segmented(c, opts, s.aByLabel ? 0 : 1, i -> aChoice(d, i == 0));
             for (int i = 0; i < seg.getChildCount(); i++) seg.getChildAt(i).setFocusable(false);   // touch: the controller is being tried
             PUi.add(col, seg, 4);
         }
-        PUi.add(col, PUi.small(c, "The next " + name(d) + " you connect is known at once, on any player."), 10);
+        PUi.add(col, PUi.small(c, "下次连接 " + name(d) + " 时，任意玩家位都会立即识别。"), 10);
         return col;
     }
 
@@ -1266,7 +1265,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (mode == TEST) {   // every press of the shown controller only lights up; + and − held together leave
             if (!mine) return code == KeyEvent.KEYCODE_BACK ? super.dispatchKeyEvent(e) : true;   // the system's Back (a gesture) still leaves
             if ((e.getFlags() & KeyEvent.FLAG_FALLBACK) != 0) return true;
-            if (first) { pageDown.add(code); if (testLine != null) testLine.setText(pressed(d, code)); } else if (!down) pageDown.remove(code);
+            if (first) { pageDown.add(code); if (testLine != null) testLine.setText(Zh.t(pressed(d, code))); } else if (!down) pageDown.remove(code);
             boolean both = pageDown.contains(KeyEvent.KEYCODE_BUTTON_START) && pageDown.contains(KeyEvent.KEYCODE_BUTTON_SELECT);
             if (!both) quitDown = 0;
             else if (quitDown == 0) { long at = quitDown = SystemClock.uptimeMillis(); ui.postDelayed(() -> { if (quitDown == at && mode == TEST) { quitDown = 0; mode = PAGE; render(); } }, QUIT_MS); }
@@ -1361,14 +1360,14 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (wizard == null || wizardDevice() == null || SystemClock.uptimeMillis() < settleUntil) return;
         String why = wizard.take(src);
         if (why == null) { Feel.accepted(this); step(); }
-        else if (!why.isEmpty()) { Feel.refused(this); wizardNote.setText(why); }
+        else if (!why.isEmpty()) { Feel.refused(this); wizardNote.setText(Zh.t(why)); }
     }
 
     // ---- Small helpers ----
 
     private static String deviceName() {
         String maker = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER.trim(), model = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL.trim();
-        if (model.isEmpty()) return "This device";
+        if (model.isEmpty()) return "本设备";
         return maker.isEmpty() || model.toLowerCase(java.util.Locale.ROOT).startsWith(maker.toLowerCase(java.util.Locale.ROOT)) ? model : maker + " " + model;
     }
 }

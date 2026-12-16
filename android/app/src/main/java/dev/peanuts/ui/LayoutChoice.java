@@ -141,7 +141,7 @@ public final class LayoutChoice {
         c.setFocusable(true);
         c.setClickable(true);
         c.setDefaultFocusHighlightEnabled(false);
-        c.setContentDescription(NAMES[i]);
+        c.setContentDescription(dev.peanuts.ui.Zh.t(NAMES[i]));
         ImageView pic = new ImageView(a);
         int id = a.getResources().getIdentifier(PICTURES[i], "drawable", a.getPackageName());
         if (id != 0) pic.setImageResource(id);

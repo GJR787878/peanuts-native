@@ -41,7 +41,7 @@ public final class BuildTime {
 
         /** "About 32 minutes, from 4 builds on this device" / "About 32 minutes, a first guess" */
         public String sentence() {
-            return words() + (from == 0 ? ", a first guess" : from == 1 ? ", from 1 build on this device" : ", from " + from + " builds on this device");
+            return words() + (from == 0 ? "，为初次估算" : from == 1 ? "，基于本设备 1 次构建" : "，基于本设备 " + from + " 次构建");
         }
     }
 
@@ -81,19 +81,19 @@ public final class BuildTime {
     /** "About 12 minutes left", "Less than a minute left" */
     public static String leftWords(long ms) {
         if (ms < 0) return "";
-        if (ms < 60_000) return "Less than a minute left";
-        return about(ms) + " left";
+        if (ms < 60_000) return "不到一分钟";
+        return about(ms) + "后";
     }
 
     /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */
     public static String about(long ms) {
         long min = Math.max(1, Math.round(ms / 60_000.0));
-        if (min < 2) return "About a minute";
-        if (min < 60) return "About " + min + " minutes";
+        if (min < 2) return "约一分钟";
+        if (min < 60) return "约 " + min + " 分钟";
         long h = min / 60, m = Math.round((min % 60) / 5.0) * 5;
         if (m == 60) { h++; m = 0; }
-        if (m == 0) return h == 1 ? "About an hour" : "About " + h + " hours";
-        return String.format(Locale.ROOT, "About %d %s %d minutes", h, h == 1 ? "hour" : "hours", m);
+        if (m == 0) return h == 1 ? "约一小时" : "约 " + h + " 小时";
+        return String.format(Locale.ROOT, "约 %d 小时 %d 分钟", h, m);
     }
 
     /**

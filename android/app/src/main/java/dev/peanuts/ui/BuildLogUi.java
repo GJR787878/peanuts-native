@@ -65,7 +65,7 @@ public final class BuildLogUi {
         TextView text = PUi.body(a, "");
         text.setVisibility(View.GONE);
         box.add(text, 0);   // in the bar's place: the bar goes when it shows
-        AlertDialog d = PUi.sheet(a, "Build log of " + shown, box).setPositiveButton("Share", null).setNeutralButton("Save to a folder", null).setNegativeButton("Cancel", null).show();
+        AlertDialog d = PUi.sheet(a, "构建日志：" + shown, box).setPositiveButton("分享", null).setNeutralButton("保存到文件夹", null).setNegativeButton("取消", null).show();
         Button share = d.getButton(AlertDialog.BUTTON_POSITIVE), save = d.getButton(AlertDialog.BUTTON_NEUTRAL);
         share.setEnabled(false);
         save.setEnabled(false);
@@ -81,13 +81,13 @@ public final class BuildLogUi {
                 bar.setVisibility(View.GONE);
                 text.setVisibility(View.VISIBLE);
                 if (fm == null || !fm.anything) {
-                    text.setText(fm == null ? "The build log could not be made: " + sentence(fe) : "No build log of " + shown + " yet. A log is written from the next build on.");
+                    text.setText(fm == null ? "无法生成构建日志：" + dev.peanuts.ui.Zh.t(sentence(fe)) : "《" + shown + "》还没有构建日志，下次构建起会记录日志。");
                     share.setVisibility(View.GONE);
                     save.setVisibility(View.GONE);
-                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText(Zh.t("OK"));
+                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("确定");
                     return;
                 }
-                text.setText(contents(fm));
+                text.setText(dev.peanuts.ui.Zh.t(contents(fm)));
                 share.setEnabled(true);
                 save.setEnabled(true);
                 share.setOnClickListener(v -> { d.dismiss(); send(a, fm.zip, fm.name); });
@@ -98,12 +98,12 @@ public final class BuildLogUi {
 
     /** What the sheet says the bundle holds */
     static String contents(BuildLogShare.Made m) {
-        return m.files + " files, " + BuildLogBundle.size(m.bytes) + ". Holds the build's step logs, its progress file, the app's own messages and a summary of this phone: "
-                + "its model, Android version, memory and free space. No keys, game files or saves." + (m.cut ? " Long logs are cut to their first and last part." : "");
+        return m.files + " 个文件，" + BuildLogBundle.size(m.bytes) + "。包含构建各步骤日志、进度文件、应用自身消息以及本机摘要："
+                + "机型、Android 版本、内存与可用空间；不含密钥、游戏文件或存档。" + (m.cut ? " 过长的日志只保留首尾部分。" : "");
     }
 
     private static String sentence(String s) {
-        if (s == null || s.isEmpty()) return "unknown reason.";
+        if (s == null || s.isEmpty()) return "未知原因。";
         return s.endsWith(".") ? s : s + ".";
     }
 
@@ -111,16 +111,16 @@ public final class BuildLogUi {
     static void send(Activity a, File zip, String name) {
         Uri uri = BuildLogProvider.uri(a, zip);
         Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
-                .putExtra(Intent.EXTRA_SUBJECT, "Peanuts Native build log: " + name).putExtra(Intent.EXTRA_TITLE, zip.getName());
+                .putExtra(Intent.EXTRA_SUBJECT, "Peanuts Native 构建日志：" + name).putExtra(Intent.EXTRA_TITLE, zip.getName());
         send.setClipData(ClipData.newRawUri(zip.getName(), uri));
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        Intent chooser = Intent.createChooser(send, "Share the build log");
+        Intent chooser = Intent.createChooser(send, "分享构建日志");
         try {
             a.startActivity(chooser, onThisDisplay(a));
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.w(TAG, "share build log: " + e);
-            new Sheet(a).setMessage(Zh.t("No app on this phone can share a file. Save it to a folder instead."))
-                    .setPositiveButton("Save to a folder", (x, w) -> saveTo(a, zip)).setNegativeButton("Cancel", null).show();
+            new Sheet(a).setMessage("这台手机上没有任何应用可以分享文件，请改为保存到文件夹。")
+                    .setPositiveButton("保存到文件夹", (x, w) -> saveTo(a, zip)).setNegativeButton("取消", null).show();
         }
     }
 
@@ -134,7 +134,7 @@ public final class BuildLogUi {
         a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(SAVE, zip.getPath()).apply();   // the picker may outlive this process
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, zip.getName());
         try { a.startActivityForResult(i, REQ_SAVE, onThisDisplay(a)); }
-        catch (ActivityNotFoundException e) { Toasts.makeText(a, "This phone has no file picker to save with.", Toast.LENGTH_LONG).show(); }
+        catch (ActivityNotFoundException e) { Toasts.makeText(a, "这台手机没有可用于保存的文件选择器。", Toast.LENGTH_LONG).show(); }
     }
 
     /** The file picker's answer (LibrarySettings.result asks here first); true when it was Save to a folder's */
@@ -148,15 +148,15 @@ public final class BuildLogUi {
         Context app = a.getApplicationContext();
         new Thread(() -> {
             String msg;
-            if (!zip.isFile()) msg = "The build log is no longer there. A build log is kept for a day. Open Share log again.";
+            if (!zip.isFile()) msg = "构建日志已不存在。构建日志仅保留一天，请重新打开“分享日志”。";
             else try (InputStream in = new FileInputStream(zip); OutputStream out = app.getContentResolver().openOutputStream(to, "w")) {
-                if (out == null) throw new IOException("the folder took no file");
+                if (out == null) throw new IOException("文件夹未能写入文件");
                 byte[] b = new byte[64 << 10];
                 for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                msg = "Saved " + zip.getName() + ".";
+                msg = "已保存 " + zip.getName() + "。";
             } catch (IOException | RuntimeException e) {
                 Log.w(TAG, "save build log: " + e);
-                msg = "The build log was not saved: " + sentence(e.getMessage());
+                msg = "构建日志未保存：" + dev.peanuts.ui.Zh.t(sentence(e.getMessage()));
             }
             String fm = msg;
             MAIN.post(() -> Toasts.makeText(app, fm, Toast.LENGTH_LONG).show());

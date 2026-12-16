@@ -1266,7 +1266,7 @@ public final class BuildService extends Service {
         Companions.Item item = Companions.find(Companions.fetch(), r.titleId);
         if (item == null) throw new BuildListener.Failure("No dual-screen companion is available for " + name + " now. The game is ready to play without one.", BuildListener.OTHER);
         String have = Companions.installedVersion(root, item.packageName);
-        if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + have); return; }
+        if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + " 的双屏配套应用已安装，版本 " + have + "。"); return; }
         Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)));
         log("companion: " + Companions.label(item.packageName, item.version) + " installed");
         progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed, version " + item.version);
@@ -1331,13 +1331,13 @@ public final class BuildService extends Service {
     }
 
     private Notification note(int percent, String detail) {
-        return builder("Building " + name, detail, "").setProgress(100, Math.max(0, Math.min(100, percent)), false).addAction(action("Cancel", ACTION_CANCEL, 1)).build();
+        return builder("正在构建 " + name, detail, "").setProgress(100, Math.max(0, Math.min(100, percent)), false).addAction(action("Cancel", ACTION_CANCEL, 1)).build();
     }
 
     /** The game that builds: its name, the step, its place in the queue ("2 of 5"); Cancel stops it, Cancel all the queue (while others wait) */
     private Notification note(BuildQueue.Item it, int percent, String detail) {
         BuildQueue q = BuildPipeline.queue(this);
-        Notification.Builder b = builder("Building " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false)
+        Notification.Builder b = builder("正在构建 " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false)
                 .addAction(action("Cancel", ACTION_CANCEL, 1));
         if (!q.waiting().isEmpty()) b.addAction(action("Cancel all", ACTION_CANCEL_ALL, 2));
         return b.build();
@@ -1346,31 +1346,31 @@ public final class BuildService extends Service {
     /** The wait before a game: why, and that it goes on by itself; Go on anyway for a heat wait it can lift */
     private Notification waitNote(BuildQueue.Item next, String reason) {
         BuildQueue q = BuildPipeline.queue(this);
-        Notification.Builder b = builder("Waiting to build " + next.name(), BuildQueue.waitText(reason), q.placeText(next));
+        Notification.Builder b = builder("等待构建 " + next.name(), BuildQueue.waitText(reason), q.placeText(next));
         if (BuildQueue.WAIT_HEAT.equals(reason) && canGoOn()) b.addAction(action("Go on anyway", ACTION_GO_ON, 3));
         b.addAction(action("Cancel all", ACTION_CANCEL_ALL, 2));
         return b.build();
     }
 
     private Notification.Builder builder(String title, String text, String sub) {
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(title)
-                .setContentText(text).setOnlyAlertOnce(true).setOngoing(true);
-        if (!sub.isEmpty()) b.setSubText(sub);
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(dev.peanuts.ui.Zh.t(title))
+                .setContentText(dev.peanuts.ui.Zh.t(text)).setOnlyAlertOnce(true).setOngoing(true);
+        if (sub != null && !sub.isEmpty()) b.setSubText(dev.peanuts.ui.Zh.t(sub));
         b.setContentIntent(openBuilds("now"));
         return b;
     }
 
     private Notification.Action action(String label, String what, int request) {
         Intent i = new Intent(this, BuildService.class).setAction(what);
-        return new Notification.Action.Builder(null, label, PendingIntent.getService(this, request, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
+        return new Notification.Action.Builder(null, dev.peanuts.ui.Zh.t(label), PendingIntent.getService(this, request, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
     }
 
     /** The queue paused (silent): which game goes on first, and where Resume is */
     private Notification pausedNote(BuildQueue q) {
         BuildQueue.Item next = q.next();
         int n = q.waiting().size();
-        String text = (next == null ? "" : next.name() + (n > 1 ? " and " + (n - 1) + " more " + (n == 2 ? "game wait." : "games wait.") : " waits.")) + " Open the app and tap Resume to go on.";
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("The build queue is paused")
+        String text = (next == null ? "" : next.name() + (n > 1 ? " 等 " + (n - 1) + " 个游戏在等待。" : " 在等待。")) + " 打开应用并点“继续”即可继续。";
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("构建队列已暂停")
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true);
         b.setContentIntent(openBuilds("now"));
         return b.build();
@@ -1379,7 +1379,7 @@ public final class BuildService extends Service {
     /** One game's end (a queue of one, as before the queue) */
     private Notification done(boolean ok, String message, boolean stoppedByUser) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(ok ? name + " is ready to play" : "Building " + name + " stopped").setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
+                .setContentTitle(ok ? name + " 已可游玩" : "构建 " + name + " 已停止").setContentText(dev.peanuts.ui.Zh.t(firstLine(message))).setStyle(new Notification.BigTextStyle().bigText(dev.peanuts.ui.Zh.t(firstLine(message)))).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
         return b.build();
     }
@@ -1404,8 +1404,8 @@ public final class BuildService extends Service {
     private Notification queueDone(boolean allReady, String summary, boolean stoppedByUser) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser))
                 .setSmallIcon(allReady ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(allReady ? "Your games are ready to play" : stoppedByUser ? "The build queue was stopped" : "The build queue has finished")
-                .setContentText(summary).setStyle(new Notification.BigTextStyle().bigText(summary)).setAutoCancel(true);
+                .setContentTitle(allReady ? "所有游戏都已可游玩" : stoppedByUser ? "构建队列已停止" : "构建队列已完成")
+                .setContentText(dev.peanuts.ui.Zh.t(summary)).setStyle(new Notification.BigTextStyle().bigText(dev.peanuts.ui.Zh.t(summary))).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
         return b.build();
     }

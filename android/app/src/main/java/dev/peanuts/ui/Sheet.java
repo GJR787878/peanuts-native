@@ -144,15 +144,17 @@ public class Sheet extends AlertDialog.Builder {
 
     /** A dialog's title changes while it shows (a slider's value in it, a download that starts) */
     public static void title(AlertDialog d, CharSequence t) {
+        t = Zh.t(t);
         TextView[] p = PARTS.get(d);
-        if (p != null && p[0] != null) p[0].setText(t);
+        if (p != null && p[0] != null) p[0].setText(dev.peanuts.ui.Zh.t(t));
         d.setTitle(t);
     }
 
     /** A dialog's message changes while it shows */
     public static void message(AlertDialog d, CharSequence m) {
+        m = Zh.t(m);
         TextView[] p = PARTS.get(d);
-        if (p != null && p[1] != null) p[1].setText(m);
+        if (p != null && p[1] != null) p[1].setText(dev.peanuts.ui.Zh.t(m));
         else d.setMessage(m);
     }
 
@@ -160,7 +162,7 @@ public class Sheet extends AlertDialog.Builder {
 
     private static TextView titleView(Context c, CharSequence s, boolean list) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(20);
         t.setTypeface(PUi.face(700));
         t.setTextColor(attr(c, android.R.attr.textColorPrimary));
@@ -310,7 +312,7 @@ public class Sheet extends AlertDialog.Builder {
             bar = new SeekBar(c);
             bar.setMax(names.length - 1);
             bar.setProgress(index);
-            if (label != null) bar.setContentDescription(label);
+            if (label != null) bar.setContentDescription(dev.peanuts.ui.Zh.t(label));
             bar.setStateDescription(names[index]);
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar b, int v, boolean user) { set(v); if (user) onChange.accept(v); }
@@ -341,7 +343,7 @@ public class Sheet extends AlertDialog.Builder {
         /** Shows this step (the bar and the value), without telling onChange */
         public void set(int index) {
             if (bar.getProgress() != index) bar.setProgress(index);
-            value.setText(names[index]);
+            value.setText(dev.peanuts.ui.Zh.t(names[index]));
             bar.setStateDescription(names[index]);
         }
     }

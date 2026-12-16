@@ -44,7 +44,7 @@ public final class UpdatePage extends Activity {
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
         Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); });   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
-        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + BuildConfig.VERSION_NAME + " is installed. Its changelog is in Settings, App.", "updated"));
+        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + BuildConfig.VERSION_NAME + " 已安装。更新日志位于 设置 › 应用。", "updated"));
         return true;
     }
 
@@ -90,7 +90,7 @@ public final class UpdatePage extends Activity {
         try { build(); }
         catch (RuntimeException | LinkageError e) {   // the page comes at a start: nothing in it may close the app
             Log.e(TAG, "the update page did not open", e);
-            android.widget.Toast.makeText(this, Zh.t("The update page could not be shown. The newest version is on the project's releases page."), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "无法显示更新页面，最新版本见项目的发布页面。", android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -242,21 +242,21 @@ public final class UpdatePage extends Activity {
     private View beta() {
         LinearLayout c = PUi.inner(this, R.color.bn_warn_tint);
         c.setPadding(PUi.dp(this, 14), PUi.dp(this, 12), PUi.dp(this, 14), PUi.dp(this, 12));
-        c.addView(PUi.text(this, "Beta", 15, R.color.bn_text, 700));
-        PUi.add(c, PUi.small(this, "A pre-release: it becomes a full release after about a day without problems, and until then it may still have a fault. "
-                + "You get it because Beta updates is on in Settings, App."), 4);
+        c.addView(PUi.text(this, "Beta 测试版", 15, R.color.bn_text, 700));
+        PUi.add(c, PUi.small(this, "预发布版本：约一天无问题后会转为正式版，在此之前仍可能有问题。"
+                + "你收到它是因为在 设置 › 应用 中开启了 Beta 更新。"), 4);
         c.setFocusable(false);
         return c;
     }
 
-    private static String version(Offer o) { return o.version + (o.beta ? " (beta)" : ""); }
+    private static String version(Offer o) { return o.version + (o.beta ? "（Beta）" : ""); }
 
-    private static String have() { return "You have " + BuildConfig.VERSION_NAME + (Updates.runningBeta() ? ", a beta." : "."); }
+    private static String have() { return "当前版本为 " + BuildConfig.VERSION_NAME + (Updates.runningBeta() ? "（Beta）。" : "。"); }
 
     /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
     private String newest() {
         if (!Updates.runningBeta()) return have();
-        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : " Beta updates is off, so the next update is a full release.");
+        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : " Beta 更新已关闭，下次更新将转为正式版。");
     }
 
     private void update() {
@@ -267,8 +267,8 @@ public final class UpdatePage extends Activity {
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {
-            headTitle.setText(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "Version " + version(o));
-            headLine.setText(o == null ? "" : facts(o));
+            headTitle.setText(dev.peanuts.ui.Zh.t(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "Version " + version(o)));
+            headLine.setText(dev.peanuts.ui.Zh.t(o == null ? "" : facts(o)));
             headLine.setVisibility(o == null ? View.GONE : View.VISIBLE);
         }
         if (headBeta != null) headBeta.setVisibility(o != null && o.beta ? View.VISIBLE : View.GONE);
@@ -276,7 +276,7 @@ public final class UpdatePage extends Activity {
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
-    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + " from " + o.sourceName + ". Games, builds, saves, mods and settings stay."; }
+    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + "，来自 " + o.sourceName + "。游戏、构建、存档、Mod 与设置均保留。"; }
 
     // ---- The state: its words and its buttons
 
@@ -316,11 +316,11 @@ public final class UpdatePage extends Activity {
                 buttons(main("Go on", () -> Updates.download(this, false)), other("Delete download", () -> Updates.discard(this)));
                 break;
             case READY:
-                words("Downloaded and checked", "Android asks once. Then the app closes, and the next start is " + o.version + ".");
+                words("已下载并校验", "Android 会询问一次，随后应用关闭，下次启动即为 " + o.version + "。");
                 buttons(main("Install", () -> Updates.install(this)), other("Later", this::finish));
                 break;
             case INSTALLING:
-                words(Updates.asks() ? "Android asks you now" : "Handing it to Android", Updates.asks() ? "Confirm the installation there. Nothing is installed without your yes." : "The download is checked once more.");
+                words(Updates.asks() ? "Android 正在询问你" : "正在交给 Android", Updates.asks() ? "请在系统窗口中确认安装，未经你确认不会安装。" : "下载正在再次校验。");
                 if (Updates.asks()) buttons(main("Ask again", () -> Updates.install(this)));
                 else { ProgressBar w = Strip.card(this); w.setIndeterminate(true); PUi.add(state, w, 14); }
                 break;
@@ -385,10 +385,10 @@ public final class UpdatePage extends Activity {
         if (bar == null) return;
         long all = Math.max(1, Updates.total()), n = Math.min(Updates.done(), all);
         bar.setProgress((int) (n * 1000 / all));
-        if (percent != null) percent.setText(n * 100 / all + "%");
-        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " of " + Problem.mb(all));
+        if (percent != null) percent.setText(dev.peanuts.ui.Zh.t(n * 100 / all + "%"));
+        amount.setText((wide ? "" : n * 100 / all + "%，") + Math.round(n / 1048576.0) + " / " + Problem.mb(all));
         long s = Updates.left();
-        left.setText(s < 0 ? "" : s < 50 ? "Less than a minute left" : s < 90 ? "About a minute left" : "About " + (s + 30) / 60 + " minutes left");
+        left.setText(s < 0 ? "" : s < 50 ? "剩余不到 1 分钟" : s < 90 ? "剩余约 1 分钟" : "剩余约 " + (s + 30) / 60 + " 分钟");
         left.setVisibility(s < 0 ? View.GONE : View.VISIBLE);
         explain(Updates.offer(), Updates.problem());
     }
@@ -429,23 +429,23 @@ public final class UpdatePage extends Activity {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "update:" + Updates.phase();
         e.icon = "update";
-        e.place = "Update";
+        e.place = "更新";
         switch (Updates.phase()) {
             case FOUND:
-                e.title = "Download and install " + version(o);
-                e.text = (o.beta ? "A beta: it becomes a full release after about a day. " : "") + "Downloads " + Problem.mb(o.apk.size) + " and checks the file. Android then asks once before it installs. Nothing is installed without your yes.";
+                e.title = "下载并安装 " + version(o);
+                e.text = (o.beta ? "Beta 测试版：约一天后会转为正式版。" : "") + "将下载 " + Problem.mb(o.apk.size) + " 并校验文件。随后 Android 会询问一次再安装，未经你同意不会安装。";
                 break;
             case RUNNING:
-                e.title = "Downloading " + o.version;
+                e.title = "正在下载 " + o.version;
                 e.value = Updates.done() * 100 / Math.max(1, Updates.total()) + " %";
-                e.text = "If the app or the network closes, the download goes on from here next time. The file is checked before Android gets it.";
+                e.text = "若应用或网络中断，下次会从这里继续下载。文件交给 Android 前会进行校验。";
                 break;
-            case READY: e.title = "Install " + o.version; e.text = "Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version."; break;
+            case READY: e.title = "安装 " + o.version; e.text = "游戏、构建、存档、Mod 与设置均保留。应用会关闭，下次启动即为新版本。"; break;
             case FAILED: e.title = p.why.title; e.text = p.text; break;
-            case PAUSED: e.title = "Paused"; e.text = "What is downloaded is kept, also when you close the app."; break;
-            case INSTALLING: e.title = "Android asks you"; e.text = "Confirm the installation there. Nothing is installed without your yes."; break;
-            case CHECKING: e.title = "Checking for updates"; e.text = "The app asks GitHub for a newer version."; break;
-            default: e.title = "You have the newest version"; e.text = newest(); break;
+            case PAUSED: e.title = "已暂停"; e.text = "已下载的部分会保留，关闭应用也不受影响。"; break;
+            case INSTALLING: e.title = "等待 Android 确认"; e.text = "请在系统弹窗中确认安装，未经你同意不会安装。"; break;
+            case CHECKING: e.title = "正在检查更新"; e.text = "正在向 GitHub 查询是否有新版本。"; break;
+            default: e.title = "已是最新版本"; e.text = newest(); break;
         }
         List<String[]> keys = new ArrayList<>();
         if (!primaryWord.isEmpty()) keys.add(new String[] {"A", primaryWord});
@@ -467,7 +467,7 @@ public final class UpdatePage extends Activity {
             if (bad == null) { notes(md, BuildConfig.VERSION_NAME); return; }
             notes.removeAllViews();
             PUi.add(notes, PUi.heading(this, bad.why.title), 0);
-            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "The changelog comes from GitHub and is kept after that. Connect, then try again." : bad.text), 4);
+            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "更新日志来自 GitHub，获取后会保留。请联网后重试。" : Zh.t(bad.text)), 4);
             PUi.add(notes, main("Try again", this::changelog), 14, PUi.wrap());
         });
     }
@@ -475,7 +475,7 @@ public final class UpdatePage extends Activity {
     private void notes(String md, String of) {
         notes.removeAllViews();
         if (md == null || md.trim().isEmpty()) {
-            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "The notes of this version are on its release page." : "This release has no notes."));
+            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "此版本的更新说明见其发布页面。" : "此发布没有更新说明。"));
             return;
         }
         ProgressBar wait = Strip.card(this);
@@ -491,7 +491,7 @@ public final class UpdatePage extends Activity {
                 catch (RuntimeException e) {   // the notes are extra: whatever is in them, the page and its buttons stay
                     Log.e(TAG, "the notes did not show", e);
                     into.removeAllViews();
-                    into.addView(PUi.small(this, "The notes could not be shown. They are on the release page."));
+                    into.addView(PUi.small(this, "无法显示更新说明，请查看发布页面。"));
                 }
             });
         }, "release-notes").start();

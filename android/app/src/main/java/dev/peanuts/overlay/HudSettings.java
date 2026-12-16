@@ -135,7 +135,7 @@ public final class HudSettings {
                 if (!dot) { shown++; if (((CheckBox) v).isChecked()) on++; }
             }
             itemsRow.setVisibility(custom ? View.VISIBLE : View.GONE);
-            count[0].setText(on + " of " + shown + (open[0] ? " \u25BE" : " \u25B8"));
+            count[0].setText(dev.peanuts.ui.Zh.t(on + " of " + shown + (open[0] ? " \u25BE" : " \u25B8")));
         };
         sync[0].run();
         syncTag(c, p, box);
@@ -151,9 +151,9 @@ public final class HudSettings {
         int cur = p.getInt(Hud.SCALE, 100), at = 1;
         for (int i = 0; i < SIZES.length; i++) if (SIZES[i] == cur) at = i;
         bar.setProgress(at);
-        label.setText("大小 " + SIZES[at] + " %");
+        label.setText(dev.peanuts.ui.Zh.t("大小 " + SIZES[at] + " %"));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText("大小 " + SIZES[v] + " %"); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
+            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText(dev.peanuts.ui.Zh.t("大小 " + SIZES[v] + " %")); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });

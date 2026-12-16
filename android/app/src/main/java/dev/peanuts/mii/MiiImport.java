@@ -42,7 +42,7 @@ public final class MiiImport {
         b.reset();
         if (n == 4 && head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4) return fromZip(b);
         byte[] all = readAtMost(b, ENTRY_MAX);
-        return all == null ? new Found(new ArrayList<>(), "too large") : parse(all);
+        return all == null ? new Found(new ArrayList<>(), "文件过大") : parse(all);
     }
 
     private static Found fromZip(InputStream in) throws IOException {
@@ -59,7 +59,7 @@ public final class MiiImport {
                 if (bestInSave) break;
             }
         }
-        if (best == null) return new Found(new ArrayList<>(), "a zip without a Mii database");
+        if (best == null) return new Found(new ArrayList<>(), "zip 中不包含 Mii 数据库");
         return parse(best);
     }
 

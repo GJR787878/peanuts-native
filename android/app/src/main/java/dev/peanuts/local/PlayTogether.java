@@ -115,7 +115,7 @@ public final class PlayTogether {
         // P1's "1 room nearby": a short browse while the sheet shows, this title's rooms of protocol 1 whatever their version (the list says why one cannot be joined)
         RoomBrowser browse = new RoomBrowser(a, rooms -> {
             String n = LocalText.nearby(RoomBrowser.nearby(rooms, titleId));
-            nearby.setText(n == null ? "" : n);
+            nearby.setText(dev.peanuts.ui.Zh.t(n == null ? "" : n));
             nearby.setVisibility(n == null ? View.GONE : View.VISIBLE);
         });
         d[0].setOnDismissListener(x -> browse.stop());
@@ -191,12 +191,12 @@ public final class PlayTogether {
         new Thread(() -> {   // the game version from the pack's rows at once, then the mods on from the forecast (its first run hashes a large RomFS mod: minutes)
             RoomCompat.Local pack = RoomBrowser.local(a, g.titleId, false);
             UI.post(() -> {
-                if (p.d.isShowing() && pack.display != null) { ((TextView) version.getChildAt(1)).setText(pack.display); version.setVisibility(View.VISIBLE); Feel.appeared(version); }
+                if (p.d.isShowing() && pack.display != null) { ((TextView) version.getChildAt(1)).setText(dev.peanuts.ui.Zh.t(pack.display)); version.setVisibility(View.VISIBLE); Feel.appeared(version); }
             });
             RoomCompat.Local here = RoomBrowser.local(a, g.titleId);
             UI.post(() -> {
                 if (!p.d.isShowing()) return;
-                ((TextView) mods.getChildAt(1)).setText(LocalText.modsOn(here.modsOn));
+                ((TextView) mods.getChildAt(1)).setText(dev.peanuts.ui.Zh.t(LocalText.modsOn(here.modsOn)));
                 mods.setVisibility(View.VISIBLE);
                 Feel.appeared(mods);
             });
@@ -255,7 +255,7 @@ public final class PlayTogether {
         field.setTextColor(PUi.col(a, R.color.bn_text));
         field.setPadding(PUi.dp(a, 16), 0, PUi.dp(a, 16), 0);
         field.setBackground(PUi.round(PUi.col(a, R.color.bn_bg), PUi.dp(a, 16), PUi.col(a, R.color.bn_banana), PUi.dp(a, 2)));
-        field.setContentDescription(LocalText.CODE_FIELD);
+        field.setContentDescription(dev.peanuts.ui.Zh.t(LocalText.CODE_FIELD));
         PUi.add(code, field, 10, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, PUi.dp(a, 54)));
         TextView error = PUi.small(a, "");
         error.setTextColor(PUi.col(a, R.color.bn_danger));
@@ -264,7 +264,7 @@ public final class PlayTogether {
         PUi.add(code, PUi.small(a, LocalText.CODE_HINT), 10);
         Runnable go = () -> {
             String why = RoomCode.joinError(field.getText().toString());
-            error.setText(why == null ? "" : why);
+            error.setText(dev.peanuts.ui.Zh.t(why == null ? "" : why));
             error.setVisibility(why == null ? View.GONE : View.VISIBLE);
             if (why != null) { Feel.refused(a); field.requestFocus(); return; }
             RoomCode.Endpoint to = RoomCode.join(field.getText().toString());

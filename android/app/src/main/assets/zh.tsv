@@ -4053,7 +4053,7 @@ Try again in 	稍后重试，倒计时
 Try again later, or use another network.	请稍后重试，或改用其他网络。
 Try anyway	仍然尝试
 Try anyway?	仍然尝试？
-Try this if 	如果以下情况请试这个：
+Try this if 	如果出现以下情况，请尝试启用：
 Try: 	试试：
 Trying anyway: 	仍然尝试：
 Turn ADB control on?	开启 ADB 控制？
@@ -4465,3 +4465,247 @@ your games, packs and saves. The game uses the phone's own driver until you pick
 your original dump, the pack and your saves	你的原始 dump、整合包与存档
 zip entry escapes the package: 	zip 条目越出包范围：
 …) than the one in the game 	…），而游戏中的版本是 
+
+Changed	已更改
+Saves folder	存档文件夹
+Copying the save	正在复制存档
+Copying the saves	正在复制存档
+Two different saves	两份不同的存档
+Keep the one played until now	保留一直玩到现在的
+Keep the one there	保留那里的
+Keep the newer one	保留较新的
+Keep the older one	保留较旧的
+Copying the saves you chose	正在复制你选择的存档
+Saves folder not changed	存档文件夹未更改
+Saves folder set	已设置存档文件夹
+Saves folder turned off	已关闭存档文件夹
+Saves folder out of reach	存档文件夹无法访问
+Or start a new save there: the game starts with no save.	或者在那里开始新存档：游戏会以无存档开始。
+Use the app's copy	使用应用内的存档
+Start a new save	开始新存档
+Window	窗口
+Adds frames between the game's own	在游戏自身帧之间插入帧
+The game's own frames only	仅游戏自身帧
+Download…	下载…
+On or off is kept for this game. The other choices count for every game.	此游戏单独保留开/关状态；其他选项对所有游戏生效。
+Console language	主机语言
+Fix the saves folder	修复存档文件夹
+Reverse landscape (fixed): the game window keeps the other landscape side and never flips	反向横屏（固定）：游戏窗口保持另一侧横屏，永不翻转
+there is not enough free space for a copy of the save.	没有足够可用空间复制该存档。
+Pressed buttons are always white.	按下的按键始终显示为白色。
+Layout to edit	要编辑的布局
+Save as…	另存为…
+For example Racing	例如 Racing
+Save this game's layout as	将此游戏的布局另存为
+Colors for all games	所有游戏的颜色
+As the others	同其他按键
+Editing this game's own layout	正在编辑此游戏的专属布局
+Editing the layout for all games	正在编辑所有游戏的布局
+Up	上
+Down	下
+For all games. A game's own layout is edited on its game page or in the game.	适用于所有游戏。游戏专属布局可在游戏页面或游戏内编辑。
+Editor background	编辑器背景
+Export layout	导出布局
+The layouts for all games and each game, the colors, the settings and the skins in use, as a .pnc file	所有游戏及各游戏的布局、颜色、设置和正在使用的皮肤，导出为 .pnc 文件
+Import layout	导入布局
+A .pnc file, an ARMSX2 profile or skin, a RetroArch overlay or a skin (.zip); pick a profile and its skin together	一个 .pnc 文件、ARMSX2 配置或皮肤、RetroArch 叠层或皮肤（.zip）；配置和皮肤请一起选择
+Skin	皮肤
+What the layout editor and the preview show where the game's picture goes. A game's last picture is kept on your phone when you leave the game.	布局编辑器与预览中显示游戏画面所在位置的内容。离开游戏时，此游戏最后一帧画面会保留在手机上。
+Not a picture	不是图片
+Nothing was changed. Pick a picture, for example a screenshot.	未做任何更改。请选择一张图片，例如截图。
+Layout, colors and skins exported	布局、颜色和皮肤已导出
+Your controller is as it was. Pick another place and try again.	虚拟按键保持原样。请另选位置后重试。
+Skin imported and in use	皮肤已导入并启用
+Layout imported	布局已导入
+A skin changes how the controls look. Where they are, their size and what they press stay.	皮肤只改变按键外观。按键位置、大小及对应操作保持不变。
+Skins	皮肤
+Without a skin	不使用皮肤
+Import a skin (.zip)	导入皮肤（.zip）
+A .zip with skin.json and pictures of the controls, from this device	包含 skin.json 和各按键图片的 .zip 文件（从本设备选择）
+The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	该皮肤将从本设备移除。原使用处会恢复默认外观；如果某游戏曾沿用“所有游戏的皮肤”，它也会恢复。
+copy the save	复制存档
+build the game first	先构建游戏
+Place	放置
+.bin files, or ZIP packs of them	.bin 文件，或其 ZIP 包
+Home	Home 键
+Range	范围
+Pushed.	已推入。
+Found	找到
+Skipped	跳过
+Not a saves folder	不是存档文件夹
+A game's save folder is gone	游戏的存档文件夹不见了
+Turn off anyway	仍然关闭
+Turn off without copying?	不复制并关闭？
+Turn off the saves folder?	关闭存档文件夹？
+Stats	统计
+this game	此游戏
+Random	随机
+Body	体型
+Male	男
+Female	女
+A .zip or a .txt	一个 .zip 或 .txt 文件
+your version	你的版本
+Get mods	获取 Mod
+Not read	无法读取
+Switch	Switch 键
+The log could not be shared from here. Settings › Help › Share log sends it.	无法从这里分享日志。请在 设置 › 帮助 › 分享日志 中发送。
+Released	发布日期
+Checksum	校验和
+A driver zip with its meta.json, from anywhere on the phone.	包含 meta.json 的驱动 zip，可从手机任意位置选择。
+A .zip or a pack folder made elsewhere	在别处制作的 .zip 或整合包文件夹
+Allow file access: dump folders need it, .nup files do not. Opens Android's settings	允许文件访问：dump 文件夹需要它，.nup 文件不需要。打开 Android 设置
+making the game	制作游戏
+importing the game	导入游戏
+not added yet	尚未添加
+Pick the folder your firmware is extracted into, or a firmware .zip (its NCA files flat inside, stored or deflated).	选择固件解压后的文件夹，或固件 .zip（NCA 文件平铺其中，可存储或压缩）。
+Open the game's Mods & Cheats again to get mods.	请重新打开游戏的“Mod 与作弊”获取 Mod。
+Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names.	每个 Mod 都来自其作者的网站。Peanuts Native 不托管任何 Mod，并已用所列版本在设备上逐一测试。
+Site	网站
+License	许可证
+You may download it and install it	你可以下载并安装它
+Its makers were asked, and allow more	已征询作者同意，允许更多用途
+Tested in Peanuts Native	已在 Peanuts Native 中测试
+Peanuts Native hosts none of these files. Get opens the makers' site in your browser.	Peanuts Native 不托管这些文件。“获取”会在浏览器中打开作者的网站。
+Get	获取
+plays with a build with mods	可在带 Mod 的构建中运行
+does not work	无法运行
+is not tested yet	尚未测试
+Reading	读取中
+A .zip file	一个 .zip 文件
+Throttling	降频
+GPU-bound	受 GPU 限制
+Bat	电量
+Graph	图表
+Your picture. It stays on this device; the original may go.	你的图片。它只保存在本设备上；原始图片可能会消失。
+Lighten	变亮
+Dim	变暗
+Ground	底色
+Panels	面板
+Corners	圆角
+Standard	标准
+Not Supported Yet	暂不支持
+Cheated values are stored when the game saves.	作弊修改后的数值会在游戏存档时保存。
+Cheat list in the in-game panel (General). Cheated values are stored when the game saves	游戏内菜单中的金手指列表（综合）。作弊修改后的数值会在游戏存档时保存
+No cheats	无金手指
+The game's own file, and Atmosphère-format files you import for this game's build	游戏自带文件，以及你为此游戏构建导入的 Atmosphère 格式文件
+%1$s (comes with the app)	%1$s（随应用提供）
+The game's own file: Prepare again to add it to this game's pack	游戏自带文件：请重新准备以将其添加到此游戏的整合包
+Import cheat file…	导入金手指文件…
+Export cheats…	导出金手指…
+Import cheats…	导入金手指…
+Imported %1$s. Its cheats are listed in the in-game panel from the next start.	已导入 %1$s。其金手指将在下次启动后显示在游戏内菜单中。
+Not imported: %1$s	未导入：%1$s
+Imported %1$d cheat files and the cheat switches.	已导入 %1$d 个金手指文件及相应开关。
+Cheats exported.	金手指已导出。
+Frame generation floor	帧生成下限
+Texture cache limit	纹理缓存上限
+Memory pressure guard	内存压力保护
+Mesh prepass workaround	网格预通道变通
+Soft textures	柔和纹理
+Soft texture levels	柔和纹理级别
+generated frames look bad when the game runs slowly (raise it); 0 always generates	游戏运行较慢时生成的帧观感差（调高）；0 表示始终生成
+the game is killed for memory (lower it) or textures keep reloading (raise it)	游戏因内存不足被系统终止（调低），或纹理反复重新加载（调高）
+textures reload and stutter although the phone has free memory (Off gives the older behaviour)	手机还有可用内存，但纹理反复加载并卡顿（关闭则恢复旧行为）
+the picture shows spikes or flicker on models (it is a workaround for Qualcomm's driver)	模型画面出现尖刺或闪烁（这是针对高通驱动的变通方案）
+the game runs out of memory; large textures lose their finest level and look a little softer	游戏内存不足；大型纹理会丢失最精细层级，观感略柔和
+the game still runs out of memory with Soft textures on (more levels save more, textures get softer)	开启“柔和纹理”后游戏仍然内存不足（级别越多越省内存，但纹理也更柔和）
+1 level	1 级
+2 levels	2 级
+3 levels	3 级
+Too high a limit lets Android kill the game.	上限过高会导致 Android 杀掉游戏。
+Textures look slightly softer. Not measured on every game.	纹理看起来会略柔和。未在每款游戏上实测。
+Textures look softer with more levels.	级别越高，纹理越柔和。
+Game settings > Frame rate cap	游戏设置 › 帧率上限
+Game settings > Game language	游戏设置 › 游戏语言
+Game settings > RAM saver	游戏设置 › 内存节省
+Game settings > Motion sensitivity	游戏设置 › 体感灵敏度
+Game settings > GPU timing	游戏设置 › GPU 时序
+Settings > Rumble	设置 › 振动
+Game settings > Classic render passes	游戏设置 › 经典渲染通道
+Settings > GPU driver	设置 › GPU 驱动
+Game settings > Instanced draws	游戏设置 › 实例化绘制
+Game settings > Background pipelines	游戏设置 › 后台管线
+Game settings > Full vegetation	游戏设置 › 完整植被
+Per profile: own when the game profile sets audio_clock own, frames otherwise	按游戏配置：游戏配置将 audio_clock 设为 own 时使用 own，否则使用 frames
+30 fps	30 fps
+1 on Turnip, 0 elsewhere; DM_VK_CS_WARM=1 forces it on	Turnip 上为 1，其他为 0；DM_VK_CS_WARM=1 可强制开启
+On with Qualcomm's driver before 512.800, off elsewhere	高通驱动 512.800 之前开启，其余关闭
+On; 0 (off) with Qualcomm's driver before 512.800	开启；高通驱动 512.800 之前为 0（关闭）
+1 (quad shuffles) with Turnip, 0 with other drivers	Turnip 上为 1（四元组 shuffle），其他驱动为 0
+1 with Qualcomm's driver, 0 with others	高通驱动为 1，其他为 0
+0 with Qualcomm's driver, 1 with others	高通驱动为 0，其他为 1
+1: on for every game; 0 each image its own memory	1：所有游戏开启；0：每张图像使用独立内存
+Measured from free memory	根据可用内存测算
+On: the texture cache shrinks when Android stalls on memory	开启：Android 因内存停滞时缩小纹理缓存
+On; off with Qualcomm's driver, where mesh draws go through compute	开启；高通驱动下关闭（该驱动下网格绘制走 compute）
+On with Qualcomm's driver when its mesh shaders are on, else off	高通驱动下开启其网格着色器时为开启，否则关闭
+The game profile's one-lane shaders with Qualcomm's driver, none with others	高通驱动下使用游戏配置的单通道着色器，其他驱动不启用
+30 ms with Turnip, 0 (off) with other drivers	Turnip 上为 30 ms，其他驱动为 0（关闭）
+4 threads; 0 (off) with Qualcomm's driver before 512.800	4 个线程；高通驱动 512.800 之前为 0（关闭）
+1 with Turnip, 4 with other drivers	Turnip 上为 1，其他驱动为 4
+1 on Turnip and Qualcomm, 0 on other drivers	Turnip 与高通上为 1，其他驱动为 0
+Per profile: 0 (off) with Qualcomm's driver before 512.800 when the game profile asks for it, 1 (on) otherwise	按游戏配置：游戏配置要求且为高通驱动 512.800 之前时为 0（关闭），否则为 1（开启）
+1 with Turnip, 0 with other drivers	Turnip 上为 1，其他驱动为 0
+1 (on) for every game	所有游戏均为 1（开启）
+1 (shuffles through workgroup memory) with Turnip, 0 with other drivers	Turnip 上为 1（通过工作组内存进行 shuffle），其他驱动为 0
+0 (one-lane geometry subgroups) with Turnip, 1 with other drivers	Turnip 上为 0（单通道几何子组），其他驱动为 1
+0 (no pinning) with Qualcomm's driver, 1 (every stage that can) with other drivers	高通驱动为 0（不固定），其他驱动为 1（尽可能固定每个阶段）
+Per profile: 0 (off) when the game profile sets tbuf_copy off, 1 (on) otherwise	按游戏配置：游戏配置将 tbuf_copy 设为 off 时为 0（关闭），否则为 1（开启）
+1: on for every game; 0 copies every submission	1：所有游戏开启；0：每次提交都复制
+the proof, for every game	所有游戏都使用验证
+1: on for every game; 0 the profile keys alone	1：所有游戏开启；0：仅使用配置键
+The game's profile decides	由游戏配置决定
+On where the device has it; off with Qualcomm's driver before 512.800	设备支持时开启；高通驱动 512.800 之前关闭
+No limit with Turnip, 32 MiB with other drivers	Turnip 上无限制，其他驱动为 32 MiB
+off	关闭
+Try	试用
+Mode	模式
+Swipe	滑动
+Capture	截图
+ZL	ZL
+ZR	ZR
+Stick	摇杆
+
+Favorite	特别好友
+
+The Vulkan driver this game runs on. A driver picked here is for this game only; Default follows Settings.	此游戏使用的 Vulkan 驱动。此处选择的驱动仅用于此游戏；“默认”跟随设置。
+Draws frames between the game's own, for smoother motion with a little more input delay. Needs your Lossless.dll. Default follows Settings.	在游戏自身帧之间插帧，使画面更顺滑，但会增加少量输入延迟。需要你的 Lossless.dll。“默认”跟随设置。
+Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.	跳过最终会被遮挡的图层。速度更快；若画面出现缺失，请关闭。
+Installs a companion for this game from a .dsmod.zip on this device.	从此设备上的 .dsmod.zip 文件为此游戏安装配套应用。
+Takes a save from a .zip or a folder. The save you have now is backed up first.	从 .zip 或文件夹导入存档。当前存档会先自动备份。
+Saves the game's pack as one .zip, in a folder you pick.	将游戏的整合包保存为一个 .zip 文件，存放到你选择的文件夹。
+Takes a pack from a .zip or a folder. It is checked before it replaces anything.	从 .zip 或文件夹导入整合包。替换前会先校验。
+Sends the logs of this game's build in one .zip, for a bug report.	将此次游戏构建的日志打包为一个 .zip 发送，用于问题反馈。
+A folder the app looks in for your games: NSP, NSZ, XCI and XCZ files, .nup files and dump folders. Everything inside shows on Home. Open it to remove it from the list; its files stay where they are.	应用查找游戏的文件夹：NSP、NSZ、XCI、XCZ 文件、.nup 文件和 Dump 文件夹。其中的内容都会显示在主页。打开可将其从列表中移除，文件本身仍保留在原位。
+A folder with game updates and DLC as NSP or NSZ files, matched to their games by title ID. Open it to remove it from the list; its files stay where they are.	存放游戏更新和 DLC（NSP 或 NSZ 文件）的文件夹，会按 Title ID 匹配对应游戏。打开可将其从列表中移除，文件本身仍保留在原位。
+One folder for every game's save, each in a folder named after its title ID, so a sync app such as Syncthing or a save editor can reach them, and they stay when the app is uninstalled. Setting it copies your saves there, and a game with a different save in each place asks which one to keep; nothing is deleted. A game with its own save folder keeps that one. Open it to pick another or turn it off.	所有游戏存档集中存放的文件夹，每个游戏的存档位于以其 Title ID 命名的子文件夹中，便于 Syncthing 等同步工具或存档编辑器访问，卸载应用后仍会保留。设置后会立即复制存档；若两处存档不同，会询问保留哪一份，不会删除任何内容。单独设置过存档文件夹的游戏仍使用其专属文件夹。打开可另选文件夹或关闭。
+Adds a folder with games, with updates and DLC, for builds, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	添加游戏、更新与 DLC、构建、存档、前端图片或前端文件夹：会先询问文件夹用途，再打开文件夹选择器。可连续添加多个，手机存储和 SD 卡均可。
+Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	直接构建并运行未压缩的 NSP 和 XCI 文件，无需生成 .nup 副本，可节省数 GB 存储空间。但原始文件必须保持在原位，且每次启动时密钥都必须保留在应用中。NSZ 和 XCZ 文件仍会导入为 .nup。
+A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.	仅在手机充电时启动新的构建。已开始的构建在拔掉电源后仍会继续，下一个构建会等待接通充电器。
+New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.	仅允许在 23:00 至 7:00 启动新的构建。7:00 时正在运行的构建会继续，下一个会等到夜间。在 Android 14 及更新版本中会请求一次“闹钟和提醒”权限，以确保构建准时开始。
+Your console's firmware, from a folder or a .zip. The app takes its fonts and Mii parts from it. Use the same version as your keys.	主机的固件，可从文件夹或 .zip 文件导入。应用会从中提取字体和 Mii 部件。请使用与密钥一致的版本。
+The default language and region (such as English, Spanish or Japanese) every game starts in. Once set, each game's Default follows this language instead of the phone's, and a game's own Game language setting can still override it with any fixed language.	所有游戏启动时使用的默认语言和区域（如英语、西班牙语或日语）。设置后，各游戏的“默认”会跟随此语言而非手机语言；游戏自带的“游戏语言”设置仍可用固定语言覆盖。
+Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.	在副屏上为游戏的配套应用画面同步启用相同的 CRT 滤镜效果，实时生效。需要 Android 13 及以上版本；不适用于与游戏并排显示的配套应用。
+How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	控制器打开游戏内菜单的方式：按下打开游戏菜单，长按打开快捷菜单。触屏时，从左侧边缘向右滑打开游戏菜单，从右侧边缘向左滑打开快捷菜单。
+Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.	双屏配套应用是为单个游戏制作的页面，在游玩时显示地图、物品或数据等信息：可显示在副屏、游戏旁，或从游戏内菜单打开。可在此安装、更新或移除，也可离线从 .dsmod.zip 文件安装。
+Whether a game keeps the screen in landscape (either side, or one fixed side), or turns with the phone.	游戏是保持横屏（两侧均可或固定一侧），还是随手机旋转。
+How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.	主页显示游戏的方式：网格、单行、紧凑、轮播或封面。主页的“视图”按钮也可切换；长按可自行选择。
+Where pop-ups show in a game. At the top they come down from the top edge, at the bottom left and right they slide in from that side. Short ones stack away from the edge, the newest nearest it; a longer one shows alone. In the app they always show at the top center, joined into one.	游戏内弹窗的显示位置：顶部从屏幕上缘滑下，左下/右下从对应边缘滑入。短弹窗向屏幕内侧堆叠，最新的最靠近边缘；较长弹窗单独显示。应用内始终合并显示在顶部中央。
+A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. Ready ahead, a build starts at once and works without internet. Allow unsigned build kits, off unless you turn it on, also takes kit files no release names, each only after you say yes to it; the project has not checked them.	游戏的构建套件包含其着色器列表和修复内容。应用会从 GitHub 发行版下载并保存它，用于构建游戏；提前准备好后，构建可立即开始且无需联网。“允许未签名构建套件”默认关闭，开启后也可使用未在发行版中列出的套件文件，每次使用前都会先征得你的同意；项目未验证这些文件。
+
+FAQ	常见问题
+Player wiki	玩家指南
+Install unknown apps	安装未知应用
+Language	语言
+Reverse	反向
+Now:	当前：
+Simple	简洁
+ · needs Prepare again	 · 需要重新准备
+ · release app only	 · 仅发行版应用提供
+
+Pure black, and nothing moves.	纯黑，静态无动画。
+Aurora	极光
+Winter	凛冬
+Pine	松绿
+Brick	砖红
+Mist	雾灰

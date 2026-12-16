@@ -151,8 +151,8 @@ final class AboutPage {
         TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.bn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
+        card.setContentDescription(number(Cracked.total(a)) + " 颗花生已破解");
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " 颗花生已破解"); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }
@@ -214,8 +214,8 @@ final class AboutPage {
         glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(glass, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         EditText e = new EditText(a);
-        e.setHint(Zh.t("Name, short name or title ID"));
-        e.setText(query);
+        e.setHint("名称、简称或 Title ID");
+        e.setText(dev.peanuts.ui.Zh.t(query));
         e.setSelection(query.length());
         e.setSingleLine(true);
         e.setBackground(null);
@@ -224,13 +224,13 @@ final class AboutPage {
         e.setHintTextColor(PUi.col(a, R.color.bn_text_2));
         e.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         e.setPadding(PUi.dp(a, 10), 0, PUi.dp(a, 6), 0);
-        e.setContentDescription("Search the games");
+        e.setContentDescription(dev.peanuts.ui.Zh.t("Search the games"));
         f.addView(e, new LinearLayout.LayoutParams(0, PUi.dp(a, 48), 1));
         ImageView x = new ImageView(a);
         x.setImageDrawable(CoverMarks.icon(a, "close", PUi.col(a, R.color.bn_text)));
         x.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         x.setPadding(PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10));
-        x.setContentDescription("Clear the search");
+        x.setContentDescription(dev.peanuts.ui.Zh.t("Clear the search"));
         x.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 999), 0, 0)));
         x.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> e.setText(Zh.t(""))));
         x.setVisibility(query.isEmpty() ? View.INVISIBLE : View.VISIBLE);
@@ -309,8 +309,8 @@ final class AboutPage {
         for (TextView t : chipViews) styleChip(a, t, ((Integer) t.getTag()) == filter);
         box.addView(chips, PUi.fill());
         if (found != null && list.isEmpty()) {
-            String said = found.idUnknown ? "No game this app includes has that title ID. The list holds every game it builds."
-                    : "No game matches “" + query + "”." + (close.isEmpty() ? " Try a short name or the title ID on your file." : "");
+            String said = found.idUnknown ? "本应用收录的游戏里没有这个 Title ID。列表包含它支持构建的全部游戏。"
+                    : "没有与“" + query + "”匹配的游戏。" + (close.isEmpty() ? "请尝试简称或你文件上的 Title ID。" : "");
             PUi.add(box, PUi.body(a, said), 12);
         }
         PUi.add(box, grid, 12);
@@ -331,7 +331,7 @@ final class AboutPage {
         t.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 14), 0);
         t.setClickable(true);
         t.setFocusable(true);
-        t.setContentDescription(label + ", " + count + (count == 1 ? " game" : " games"));   // a search finds one game often
+        t.setContentDescription(dev.peanuts.ui.Zh.t(label + ", " + count + (count == 1 ? " game" : " games")));   // a search finds one game often
         return t;
     }
 
@@ -409,7 +409,7 @@ final class AboutPage {
         card.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 20), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1))));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setContentDescription(g.name + (why == null ? "" : ", " + why));
+        card.setContentDescription(dev.peanuts.ui.Zh.t(g.name + (why == null ? "" : ", " + why)));
         card.setTag(g.name);   // the letter jump reads it
         card.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> GameCatalogPage.open(a, g.titleId)));
         card.setOnFocusChangeListener((v, has) -> { if (has) explainCard(a, g, mine); });
@@ -423,16 +423,16 @@ final class AboutPage {
         GameCatalog.Entry g = s.game;
         if (h.file >= 0 && h.why != GameSearch.Why.DLC) {
             String v = g.version(h.file);
-            if (h.file == 0) return v != null || g.updates().isEmpty() ? "This file is the base game. This app builds it." : "This file is the base game.";
-            if (v != null) return "This file is update " + v + ". This app builds it.";
-            return "This file is an update this app does not build. Dump update " + GameCatalog.or(g.updates()) + ".";
+            if (h.file == 0) return v != null || g.updates().isEmpty() ? "此文件是本体游戏，本应用支持构建。" : "此文件是本体游戏。";
+            if (v != null) return "此文件是更新 " + v + "，本应用支持构建。";
+            return "此文件是本应用暂不支持的更新。请转储更新 " + GameCatalog.or(g.updates()) + "。";
         }
         switch (h.why) {
-            case SHORT: return "Found by its short name " + h.by;
-            case AKA: return "Also known as " + h.by;
-            case ID: return "Found by its title ID";
-            case UPDATE: return "This title ID is its update";
-            case DLC: return "This title ID is a DLC of it";
+            case SHORT: return "按简称找到：" + h.by;
+            case AKA: return "又名 " + h.by;
+            case ID: return "按 Title ID 找到";
+            case UPDATE: return "此 Title ID 是它的更新";
+            case DLC: return "此 Title ID 是它的 DLC";
             default: return null;
         }
     }
@@ -490,29 +490,29 @@ final class AboutPage {
             e.key = "game:" + g.titleId;
             e.icon = "game";
             e.title = g.name;
-            e.place = "About, Games";
-            e.text = st == null ? "Not in your library." : "In your library, " + st.toLowerCase(java.util.Locale.ROOT) + ".";
+            e.place = "关于，游戏";
+            e.text = st == null ? "不在你的资料库中。" : "已在资料库：" + dev.peanuts.ui.Zh.t(st) + "。";
             e.rows = new ArrayList<>();
             List<String> ups = g.updates();
-            e.rows.add(new CharSequence[] {"What you need", ups.isEmpty() ? "The base game, title ID " + g.titleId : "The base game and update " + GameCatalog.or(ups)});
-            if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"Title IDs", g.titleId + " and " + g.updateId()});
+            e.rows.add(new CharSequence[] {"你需要准备", ups.isEmpty() ? "本体游戏，Title ID " + g.titleId : "本体游戏及更新 " + GameCatalog.or(ups)});
+            if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"Title ID", g.titleId + " 与 " + g.updateId()});
             List<String> with = new ArrayList<>();
-            if (g.companion) with.add("Dual-screen companion");
-            if (dev.peanuts.local.LdnGames.tested(g.titleId)) with.add("Play together");
-            if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod kit");
-            if (GameCatalog.facts(g.titleId).cheats) with.add("Cheats");
-            if (!with.isEmpty()) e.rows.add(new CharSequence[] {"Supported", String.join(", ", with)});
+            if (g.companion) with.add("双屏配套应用");
+            if (dev.peanuts.local.LdnGames.tested(g.titleId)) with.add("一起玩");
+            if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod 套件");
+            if (GameCatalog.facts(g.titleId).cheats) with.add("金手指");
+            if (!with.isEmpty()) e.rows.add(new CharSequence[] {"支持", String.join("、", with)});
             List<dev.peanuts.build.KitNotes.Version> h = dev.peanuts.build.Kits.history(a, g.titleId);
             if (!h.isEmpty() && !h.get(0).notes.isEmpty()) {
                 String d = KitsUi.day(h.get(0).date);
-                e.rows.add(new CharSequence[] {"Newest change, " + h.get(0).version + (d == null ? "" : ", " + d), h.get(0).notes.get(0).text});
+                e.rows.add(new CharSequence[] {"最新改动 " + h.get(0).version + (d == null ? "" : "，" + d), h.get(0).notes.get(0).text});
             }
             List<String[]> k = new ArrayList<>();
-            k.add(new String[] {"A", "Open"});
-            k.add(new String[] {"Y", "Search"});
+            k.add(new String[] {"A", "打开"});
+            k.add(new String[] {"Y", "搜索"});
             k.add(new String[] {"ZL", ""});
-            k.add(new String[] {"ZR", "Letter"});
-            k.add(new String[] {"B", "Back"});
+            k.add(new String[] {"ZR", "首字母"});
+            k.add(new String[] {"B", "返回"});
             e.keys = k;
             BottomScreen.explain(a, e);
         };
@@ -525,12 +525,12 @@ final class AboutPage {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "games:search";
         e.icon = "search";
-        e.title = "Search the games";
-        e.place = "About, Games";
-        e.text = "A name or part of one in any order, a short name like SMO or BotW, a title ID, or the name of your file with its version.";
+        e.title = "搜索游戏";
+        e.place = "关于，游戏";
+        e.text = "可输入名称或其中任意顺序的部分文字、类似 SMO 或 BotW 的简称、Title ID，或带版本的文件名。";
         List<String[]> k = new ArrayList<>();
-        k.add(new String[] {"A", "Keyboard"});
-        k.add(new String[] {"B", "Back"});
+        k.add(new String[] {"A", "键盘"});
+        k.add(new String[] {"B", "返回"});
         e.keys = k;
         BottomScreen.explain(a, e);
     }
@@ -572,7 +572,7 @@ final class AboutPage {
         v.addView(n, lp);
         v.setClickable(true);
         v.setFocusable(true);
-        v.setContentDescription(name + ", GitHub");
+        v.setContentDescription(dev.peanuts.ui.Zh.t(name + ", GitHub"));
         v.setOnClickListener(x -> { Haptics.play(x, Haptics.Word.TICK); open(a, "https://github.com/" + name); });
         return v;
     }
@@ -648,7 +648,7 @@ final class AboutPage {
         r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setClickable(true);
         r.setFocusable(true);
-        r.setContentDescription(title + (line == null ? "" : ", " + line) + ", opens the browser");
+        r.setContentDescription(dev.peanuts.ui.Zh.t(title + (line == null ? "" : ", " + line) + ", opens the browser"));
         r.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); open(a, url); });
         return r;
     }

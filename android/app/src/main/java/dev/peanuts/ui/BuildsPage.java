@@ -259,7 +259,7 @@ public final class BuildsPage {
             t.setClickable(true);
             t.setFocusable(true);
             t.setSelected(on);
-            t.setContentDescription(labels[k] + (on ? ", tab, selected" : ", tab"));
+            t.setContentDescription(dev.peanuts.ui.Zh.t(labels[k] + (on ? ", tab, selected" : ", tab")));
             t.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> { if (!key.equals(tab)) { tab = key; expanded = null; render(); } }));
             row.addView(t, PUi.wrap());
             keyed.add(t);
@@ -417,19 +417,19 @@ public final class BuildsPage {
         if (a == null || nowBar == null) return;
         BuildSteps.Now n = BuildSteps.now(a);
         if (n == null) return;
-        nowPct.setText(n.percent + " %");
+        nowPct.setText(dev.peanuts.ui.Zh.t(n.percent + " %"));
         Motion.progress(nowBar, Math.max(0, Math.min(100, n.percent)), false);
-        nowLeft.setText(n.mods ? "" : BuildTime.leftWords(n.left));
+        nowLeft.setText(dev.peanuts.ui.Zh.t(n.mods ? "" : BuildTime.leftWords(n.left)));
         for (int s = 0; s < BuildHistory.STEPS; s++) {
             TextView t = stepRight[s];
             if (t == null) continue;
-            if (s < n.stage) t.setText(BuildSteps.took(n.times[s]));
-            else if (s == n.stage) t.setText(n.stagePercent >= 0 ? n.stagePercent + " %" : "");
+            if (s < n.stage) t.setText(dev.peanuts.ui.Zh.t(BuildSteps.took(n.times[s])));
+            else if (s == n.stage) t.setText(dev.peanuts.ui.Zh.t(n.stagePercent >= 0 ? n.stagePercent + " %" : ""));
             else t.setText(Zh.t(""));
         }
         boolean hot = BuildPipeline.goOnOffered(n.titleId);
         String paused = hot ? "Waiting: the phone is hot. It goes on from where it stopped when it has cooled down. If it does not feel hot, tap Go on anyway." : null;
-        if (nowWait != null) { nowWait.setText(paused); nowWait.setVisibility(paused == null ? View.GONE : View.VISIBLE); }
+        if (nowWait != null) { nowWait.setText(dev.peanuts.ui.Zh.t(paused)); nowWait.setVisibility(paused == null ? View.GONE : View.VISIBLE); }
         if (nowGoOn != null) nowGoOn.setVisibility(hot ? View.VISIBLE : View.GONE);
     }
 
@@ -524,7 +524,7 @@ public final class BuildsPage {
             moreMark(a, r);
             r.setFocusable(true);
             r.setClickable(true);
-            r.setContentDescription(i.name() + ", " + (place.isEmpty() ? "waits" : place) + ". Build next, move or remove");
+            r.setContentDescription(dev.peanuts.ui.Zh.t(i.name() + ", " + (place.isEmpty() ? "waits" : place) + ". Build next, move or remove"));
             r.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> menu(a, q, i)));
             r.setOnLongClickListener(v -> { menu(a, q, i); return true; });
             yOf.put(r, () -> removeAsk(a, i));
@@ -692,7 +692,7 @@ public final class BuildsPage {
         row.addView(PUi.small(a, android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(r.ended))), PUi.wrap());
         row.setFocusable(true);
         row.setClickable(true);
-        row.setContentDescription(r.name() + ", " + line);
+        row.setContentDescription(dev.peanuts.ui.Zh.t(r.name() + ", " + line));
         LibraryScanner.Title t = GameSheet.titleOf(r.titleId);
         row.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
             if (r.ready()) { GameSheet.open(a, r.titleId); return; }
@@ -842,20 +842,20 @@ public final class BuildsPage {
         if (a == null) return;
         BuildSteps.Now n = BuildSteps.now(a);
         int waiting = BuildPipeline.queue(a).waiting().size();
-        String text = n != null ? n.name + " builds now" + (waiting == 0 ? "." : waiting == 1 ? ", and 1 game waits." : ", and " + waiting + " games wait.")
-                : waiting > 0 ? waiting + (waiting == 1 ? " game waits." : " games wait.") : "Nothing builds now. History shows the builds that ended.";
-        show(a, start("page", "build", "Builds", text, null), keys(new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"}));
+        String text = n != null ? "正在构建 " + n.name + (waiting == 0 ? "。" : "，另有 " + waiting + " 个游戏等待。")
+                : waiting > 0 ? waiting + " 个游戏等待。" : "当前没有正在构建的任务。历史记录显示已结束的构建。";
+        show(a, start("page", "build", "构建", text, null), keys(new String[] {"B", "主页"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
     }
 
     private static void explainRunning(Activity a) {
         BuildSteps.Now n = BuildSteps.now(a);
         if (n == null) { explainPage(); return; }
-        String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "Starting";
+        String step = n.stage >= 0 ? dev.peanuts.ui.Zh.t(BuildSteps.NAMES[n.stage]) : "正在启动";
         String left = BuildTime.leftWords(n.left);
-        BottomScreen.Explain e = start("running", "build", n.mods ? n.name + " with mods" : n.name, n.mods ? n.detail
-                : step + (n.stagePercent >= 0 ? ", " + n.stagePercent + " % of this step" : "") + ". " + (left.isEmpty() ? "" : left + ". ")
-                + "Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.", n.percent + " %");
-        show(a, e, keys(new String[] {"A", "Game page"}, new String[] {"Y", "Stop"}, new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"}));
+        BottomScreen.Explain e = start("running", "build", n.mods ? n.name + "（含 Mod）" : n.name, n.mods ? n.detail
+                : step + (n.stagePercent >= 0 ? "，本步骤 " + n.stagePercent + "%" : "") + "。" + (left.isEmpty() ? "" : left + "。")
+                + "每个游戏开始前，如果手机过热、电量低或正在运行游戏，队列会等待。熄屏后仍会继续。", n.percent + " %");
+        show(a, e, keys(new String[] {"A", "游戏页"}, new String[] {"Y", "停止"}, new String[] {"B", "主页"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
     }
 
     private static BottomScreen.Explain start(Object key, String icon, String title, String text, CharSequence value) {
@@ -863,7 +863,7 @@ public final class BuildsPage {
         e.key = "builds:" + key;
         e.icon = icon;
         e.title = title;
-        e.place = NOW.equals(tab) ? "Builds, now" : "Builds, history";
+        e.place = NOW.equals(tab) ? "构建，当前" : "构建，历史";
         e.text = text == null ? "" : text;
         e.value = value;
         return e;

@@ -54,10 +54,10 @@ final class SavesFolder {
         if (root == null || root.isEmpty()) return null;
         File r = new File(root);
         if (!allFiles && !SaveStore.inside(r, appRoot))
-            return "The saves folder " + root + " needs All files access, which the app does not have now. Allow it again in Settings › Library › Allow file access.";
+            return "存档文件夹 " + root + " 需要“所有文件访问权限”，应用当前没有该权限。请在 设置 › 资料库 › 允许文件访问 中重新授予。";
         if (!r.isDirectory())
-            return "The saves folder " + root + " cannot be reached: an SD card that is out, or a folder renamed or moved? Put it back where it was. "
-                    + "If it is gone for good, Settings › Library › Saves folder › Turn off asks what to do.";
+            return "无法访问存档文件夹 " + root + "：SD 卡是否已取出，或文件夹被重命名/移动？请将其放回原位。"
+                    + "如果确实已永久丢失，可在 设置 › 资料库 › 存档文件夹 › 关闭 中选择处理方式。";
         return null;
     }
 
@@ -66,32 +66,32 @@ final class SavesFolder {
         if (!lives) return null;
         File d = folderIn(root, id);
         if (d.isDirectory()) return null;
-        return "The folder " + d.getName() + " in the saves folder " + root + " is gone, and " + name.get() + " played its save from there. "
-                + "Was it moved, deleted, or removed by a sync app? Put it back.";
+        return "存档文件夹 " + root + " 中的文件夹 " + d.getName() + " 不见了，而 " + name.get() + " 之前从那里读取存档。"
+                + "是否被移动、删除或被同步应用移除？请将其放回原位。";
     }
 
     /** One part into place through a staging folder beside it; a part with no file is skipped, and so is a target part that holds a file already */
     static void copyPart(File from, File to) throws IOException {
         if (!SaveStore.hasFiles(from) || SaveStore.hasFiles(to)) return;
         File parent = to.getAbsoluteFile().getParentFile();
-        if (parent == null || !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
+        if (parent == null || !parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
         File stage = new File(parent, "." + to.getName() + STAGING);
         SaveStore.deleteTree(stage);   // this copy's own staging folder, left by one that stopped
         long[] want = new long[2], got = new long[2];
         copyTree(from, stage, want);
         count(stage, got);
-        if (want[0] != got[0] || want[1] != got[1]) throw new IOException("the copy of " + from + " does not match it (" + got[0] + " of " + want[0] + " files)");
+        if (want[0] != got[0] || want[1] != got[1]) throw new IOException("复制 " + from + " 的结果与原件不一致（" + got[0] + " / " + want[0] + " 个文件）");
         String diff = SaveStore.scan(from).diff(SaveStore.scan(stage));   // every file's SHA-256 as well, as a backup is checked: a short read keeps the size of nothing
-        if (diff != null) throw new IOException("the copy of " + from + " does not match it (" + diff + ")");
-        if (to.exists() && !deleteEmpty(to)) throw new IOException(to + " is in the way");
-        if (!stage.renameTo(to)) throw new IOException("cannot rename " + stage + " to " + to);
+        if (diff != null) throw new IOException("复制 " + from + " 的结果与原件不一致（" + diff + "）");
+        if (to.exists() && !deleteEmpty(to)) throw new IOException(to + " 已被占用");
+        if (!stage.renameTo(to)) throw new IOException("无法将 " + stage + " 重命名为 " + to);
     }
 
     /** Copies a tree, counting files and bytes; no attributes (FUSE /sdcard has no xattrs), but each file keeps its time (shown in the question: DefaultSaves.ask) */
     private static void copyTree(File from, File to, long[] n) throws IOException {
         if (Files.isSymbolicLink(from.toPath())) return;
         if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
             File[] l = from.listFiles();
             if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()), n);
         } else {

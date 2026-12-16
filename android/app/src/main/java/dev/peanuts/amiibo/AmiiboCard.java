@@ -132,8 +132,8 @@ final class AmiiboCard extends FrameLayout {
             t.animate().alpha(on ? 1f : 0.62f).scaleX(on ? 1f : 0.9f).scaleY(on ? 1f : 0.9f).setDuration(140).setInterpolator(Look.OUT).start();
         }
         AmiiboStore.Own o = own.get(k);
-        name.setText(db.get(o.id).title());
-        sub.setText(why(o));
+        name.setText(dev.peanuts.ui.Zh.t(db.get(o.id).title()));
+        sub.setText(dev.peanuts.ui.Zh.t(why(o)));
     }
 
     private String why(AmiiboStore.Own o) {
@@ -191,7 +191,7 @@ final class AmiiboCard extends FrameLayout {
         p.addView(t, lp);
         p.setOnClickListener(click);
         p.setFocusable(false);
-        p.setContentDescription(word);
+        p.setContentDescription(dev.peanuts.ui.Zh.t(word));
         return p;
     }
 
@@ -225,7 +225,7 @@ final class AmiiboCard extends FrameLayout {
 
     private TextView text(String s, float sp, int color, boolean bold) {
         TextView t = new TextView(a);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTypeface(Typeface.create(Typeface.SANS_SERIF, bold ? 600 : 400, false));

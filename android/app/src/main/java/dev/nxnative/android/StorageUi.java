@@ -30,11 +30,11 @@ final class StorageUi {
         List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) {
             if (p.processName == null) continue;
-            if (p.processName.endsWith(":game")) return "A game is running: stop it first (its in-game panel › Stop the game).";
-            if (p.processName.endsWith(":pack")) return "Prepare is running: wait for it, or pause it, and close the app's Prepare first.";
+            if (p.processName.endsWith(":game")) return "游戏正在运行：请先停止（游戏内菜单 › 停止游戏）。";
+            if (p.processName.endsWith(":pack")) return "准备正在运行：请等待或暂停，并先关闭应用的“准备”页面。";
         }
-        if (GameCopy.running()) return "A copy into the app is running: wait for it.";
-        for (Game g : games) if (SaveUi.busy(g.titleId) || PackUi.busy(g.titleId)) return "A save backup or a pack export of " + g.name + " is running: wait for it.";
+        if (GameCopy.running()) return "正在复制到应用：请等待。";
+        for (Game g : games) if (SaveUi.busy(g.titleId) || PackUi.busy(g.titleId)) return "正在备份存档或导出整合包：" + g.name + "，请等待。";
         return null;
     }
 
@@ -91,7 +91,7 @@ final class StorageUi {
         Runnable sum = () -> {
             long n = 0;
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) n += order.get(i).bytes;
-            total.setText("可清理 " + StorageScan.bytes(StorageScan.total(items)) + "；已勾选 " + StorageScan.bytes(n) + "。存档永远不会被列出或删除。");
+            total.setText(dev.peanuts.ui.Zh.t("可清理 " + StorageScan.bytes(StorageScan.total(items)) + "；已勾选 " + StorageScan.bytes(n) + "。存档永远不会被列出或删除。"));
         };
         if (items.isEmpty()) box.note("Nothing to clean up.");
         for (Map.Entry<StorageScan.Kind, List<StorageScan.Item>> e : StorageScan.byKind(items).entrySet()) {
@@ -100,7 +100,7 @@ final class StorageUi {
             box.note(k.about);
             for (StorageScan.Item it : e.getValue()) {
                 CheckBox cb = new CheckBox(a);
-                cb.setText(it.label + " · " + StorageScan.bytes(it.bytes));
+                cb.setText(dev.peanuts.ui.Zh.t(it.label + " · " + StorageScan.bytes(it.bytes)));
                 cb.setChecked(k.preselected);
                 cb.setOnCheckedChangeListener((b, on) -> sum.run());
                 box.add(cb, it == e.getValue().get(0) ? dev.peanuts.ui.Sheet.LABEL : 0);   // the kind's check boxes: one block under its heading
@@ -114,21 +114,21 @@ final class StorageUi {
             box.note("A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.");
         }
         AlertDialog[] d = {null};
-        for (Game g : games) box.under(Ui.button(a, "Remove " + g.name + " data…", Ui.Kind.TONAL, v -> { d[0].dismiss(); gameData(a, r, games, g); }));
+        for (Game g : games) box.under(Ui.button(a, "移除 " + g.name + " 的数据…", Ui.Kind.TONAL, v -> { d[0].dismiss(); gameData(a, r, games, g); }));
         AlertDialog.Builder b = Ui.sheet(a, "Storage", box).setNegativeButton("Close", null);
         if (!items.isEmpty()) b.setPositiveButton("Remove ticked", (x, w) -> {
             List<StorageScan.Item> pick = new ArrayList<>();
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) pick.add(order.get(i));
             if (pick.isEmpty()) return;
-            confirm(a, r, "Remove " + pick.size() + " item" + (pick.size() == 1 ? "" : "s") + "?", pick, null);
+            confirm(a, r, "移除 " + pick.size() + " 个项目？", pick, null);
         });
         d[0] = b.show();
     }
 
     private static void gameData(MainActivity a, StorageScan.Roots r, List<Game> games, Game g) {
         List<StorageScan.Item> l = StorageScan.gameData(r, listed(List.of(g)).get(0), listed(games));
-        if (l.isEmpty()) { a.error(g.name + " has no data in the app's storage that can go (its pack is elsewhere, or there is none). Saves are never removed."); return; }
-        confirm(a, r, "Remove " + g.name + " data?", l, "The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.");
+        if (l.isEmpty()) { a.error(g.name + " 在应用存储中没有可清理的数据（整合包在别处或不存在）。存档永远不会被移除。"); return; }
+        confirm(a, r, "移除 " + g.name + " 的数据？", l, "游戏仍会保留在列表中；“游玩”需要重新准备（或使用“导入整合包…”）。你的存档会保留。");
     }
 
     /** Names exactly what goes, then removes it off the UI thread (each item checked by the guard again) */
@@ -136,10 +136,10 @@ final class StorageUi {
         List<StorageScan.Item> l = StorageScan.distinct(pick);
         StringBuilder m = new StringBuilder();
         for (StorageScan.Item it : l) m.append("· ").append(it.label).append(" (").append(StorageScan.bytes(it.bytes)).append(")\n");
-        m.append("\n").append(StorageScan.bytes(StorageScan.total(l))).append(" in all. This cannot be undone.");
+        m.append("\n").append("共计 ").append(StorageScan.bytes(StorageScan.total(l))).append("，此操作无法撤销。");
         if (note != null) m.append(" ").append(note);
-        else m.append(" Saves are never removed.");
-        Ui.confirmDanger(a, title, m, "Remove", () -> {
+        else m.append(" 存档永远不会被删除。");
+        Ui.confirmDanger(a, title, m, "删除", () -> {
             String why = busy(a, Game.load(a));   // something may have started while the list showed
             if (why != null) { a.error(why); return; }
             AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage(Zh.t("Removing…")).setCancelable(false).show();
@@ -149,9 +149,9 @@ final class StorageUi {
                     wait.dismiss();
                     if (gone(a)) return;
                     a.refresh();
-                    String done = StorageScan.bytes(res.freed) + " freed.";
-                    if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setMessage(done).setPositiveButton("OK", null).show();
-                    else Ui.explain(a, "Not everything was removed", done, String.join("\n", res.problems)).setPositiveButton("OK", null).show();
+                    String done = "已释放 " + StorageScan.bytes(res.freed) + "。";
+                    if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setMessage(done).setPositiveButton("确定", null).show();
+                    else Ui.explain(a, "未能删除全部内容", done, String.join("\n", res.problems)).setPositiveButton("确定", null).show();
                 });
             }, "nxstorage-remove").start();
         });

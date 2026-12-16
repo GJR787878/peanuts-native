@@ -38,9 +38,9 @@ public final class DefaultSaves {
     private DefaultSaves() {}
 
     /** Ends the sentence of a refused start (GameActivity.saveDir) */
-    static final String NOT_STARTED = "The game was not started, so it does not start on an older save or a new empty one.";
+    static final String NOT_STARTED = "游戏未启动，因此不会使用较旧的存档或新的空存档。";
     /** Ends the sentence of a refused change (copyAll, FolderKinds.SAVES) */
-    public static final String NOT_CHANGED = "The saves folder was not changed.";
+    public static final String NOT_CHANGED = "存档文件夹未更改。";
 
     // ---- the games that live in the saves folder ----
 
@@ -134,7 +134,7 @@ public final class DefaultSaves {
      * has one (copied and checked as every copy is), so the game plays from the saves folder again. The app's copy stays as it is
      */
     static void refill(Activity a, String id, Runnable done) {
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setTitle("Saves folder").setMessage("Copying the save").setCancelable(false).show();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setTitle("存档文件夹").setMessage("正在复制存档").setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             try {
@@ -157,7 +157,7 @@ public final class DefaultSaves {
                 a.runOnUiThread(() -> {
                     try { wait.dismiss(); } catch (RuntimeException x) { /* the activity went */ }
                     if (e != null && !a.isFinishing() && !a.isDestroyed())
-                        new dev.peanuts.ui.Sheet(a).setTitle("Saves folder").setMessage("The save was not copied: " + e).setPositiveButton("OK", null).show();
+                        new dev.peanuts.ui.Sheet(a).setTitle("存档文件夹").setMessage("未能复制存档：" + e).setPositiveButton("OK", null).show();
                     done.run();
                 });
             }
@@ -182,8 +182,8 @@ public final class DefaultSaves {
     public static String refuse(String path) {
         String n = new File(path).getName();
         if (SavesFolder.idOf(n) != null || n.endsWith(SaveStore.DEVICE_SUFFIX) || n.contains(SaveStore.USER_SUFFIX))
-            return "That looks like one game's save folder. Pick the folder that should hold every game's save (an empty folder such as \"Switch saves\"): "
-                    + "each game gets a folder of its own inside it.";
+            return "这看起来是某个游戏的存档文件夹。请选择用来存放所有游戏存档的文件夹（例如空文件夹“Switch 存档”）："
+                    + "每个游戏会在其中拥有自己的文件夹。";
         return null;
     }
 
@@ -212,7 +212,7 @@ public final class DefaultSaves {
     /** A game's name for the summary: its name, else its title ID */
     private static String label(Map.Entry<String, String> e) { return e.getValue() != null && !e.getValue().isEmpty() ? e.getValue() : e.getKey(); }
 
-    private static String where(String root) { return root != null ? root : "the app's storage"; }
+    private static String where(String root) { return root != null ? root : "应用存储"; }
 
     /**
      * The saves folder goes from {@code from} to {@code to} (either null: the app's storage): every game's save copied across (see the class comment), then a
@@ -225,7 +225,7 @@ public final class DefaultSaves {
      * is gone stops it (outOfReach); the saves still only in the app's storage are copied in
      */
     public static void changed(Activity a, String from, String to, java.util.function.Consumer<Boolean> after) {
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setTitle("Saves folder").setMessage("Copying the saves").setCancelable(false).show();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setTitle("存档文件夹").setMessage("正在复制存档").setCancelable(false).show();
         new Thread(() -> {
             Result r = copyAll(a, from, to);
             a.runOnUiThread(() -> {
@@ -261,23 +261,23 @@ public final class DefaultSaves {
         Differ d = left.remove(0);
         boolean tie = d.from == d.there, fromNewer = d.from > d.there;
         // the two times and what is safe in the message, the long part behind Details: on a 1080p landscape screen all of it ran below the buttons
-        StringBuilder s = new StringBuilder(d.label).append(" has a different save in each place.\n\n")
-                .append("Played until now, in ").append(where(from)).append(": saved ").append(when(d.from)).append(fromNewer ? " (newer)" : "").append('\n')
-                .append("In ").append(where(to)).append(": saved ").append(when(d.there)).append(!tie && !fromNewer ? " (newer)" : "")
-                .append("\n\nThe one you keep plays. Nothing is deleted: a save copied over is backed up first.");
-        StringBuilder more = new StringBuilder("The times come from the save's files, and a folder that another app or a sync app writes can keep old times, so check them.")
-                .append("\n\nKeep the one played until now: it is copied into ").append(where(to))
-                .append(", and the one there is backed up first (the game's Saves tab › Restore saves lists it).")
-                .append("\nKeep the one in ").append(where(to)).append(": nothing is copied.")
-                .append("\n\nEither way, the save in ").append(where(from)).append(" stays as it is.");
+        StringBuilder s = new StringBuilder(d.label).append(" 在两个位置各有一份不同的存档。\n\n")
+                .append("之前一直使用，位于 ").append(where(from)).append("：保存于 ").append(when(d.from)).append(fromNewer ? "（较新）" : "").append('\n')
+                .append("位于 ").append(where(to)).append("：保存于 ").append(when(d.there)).append(!tie && !fromNewer ? "（较新）" : "")
+                .append("\n\n保留哪份就使用哪份。不会删除任何内容：覆盖前会先备份被替换的存档。");
+        StringBuilder more = new StringBuilder("时间取自存档文件；其他应用或同步应用写入的文件夹可能保留旧时间，请检查确认。")
+                .append("\n\n保留之前一直使用的：会复制到 ").append(where(to))
+                .append("，并先备份该位置原有的存档（游戏的“存档”标签页 ›“还原存档”中会列出）。")
+                .append("\n保留位于 ").append(where(to)).append(" 的：不复制任何内容。")
+                .append("\n\n无论选哪份，位于 ").append(where(from)).append(" 的存档都保持原样。");
         Runnable keepFrom = () -> { copy.add(d); ask(a, from, to, left, copy, after); }, keepThere = () -> ask(a, from, to, left, copy, after);
-        dev.peanuts.ui.Sheet b = Ui.explain(a, "Two different saves", s, more);
+        dev.peanuts.ui.Sheet b = Ui.explain(a, "两份不同的存档", s, more);
         b.setCancelable(false);
         if (tie) {
-            b.setPositiveButton("Keep the one played until now", (x, w) -> keepFrom.run()).setNegativeButton("Keep the one there", (x, w) -> keepThere.run());
+            b.setPositiveButton("保留之前一直使用的", (x, w) -> keepFrom.run()).setNegativeButton("保留新位置的那份", (x, w) -> keepThere.run());
         } else {
-            b.setPositiveButton("Keep the newer one", (x, w) -> (fromNewer ? keepFrom : keepThere).run())
-                    .setNegativeButton("Keep the older one", (x, w) -> (fromNewer ? keepThere : keepFrom).run());
+            b.setPositiveButton("保留较新的", (x, w) -> (fromNewer ? keepFrom : keepThere).run())
+                    .setNegativeButton("保留较旧的", (x, w) -> (fromNewer ? keepThere : keepFrom).run());
         }
         b.show();
     }
@@ -351,15 +351,15 @@ public final class DefaultSaves {
         // the old folder out of reach: nothing could be copied from it, and the app's older copies would play (or be copied into the new folder) in its place
         if (from != null) { String why = outOfReach(a, from); if (why != null) { r.stop = why + " " + NOT_CHANGED; return r; } }
         if (to != null && !android.os.Environment.isExternalStorageManager() && !SaveStore.inside(new File(to), AppStorage.root(a))) {
-            r.stop = "The app needs All files access to copy the saves into " + to + " and play them from there. Allow it (Settings › Library › Allow file access), "
-                    + "then pick the folder again. " + NOT_CHANGED;
+            r.stop = "应用需要“所有文件访问权限”才能将存档复制到 " + to + " 并从那里游玩。请允许该权限（设置 › 资料库 › 允许文件访问），"
+                    + "然后重新选择文件夹。" + NOT_CHANGED;
             return r;
         }
         Map<String, String> ids = games(a, from, to);
         // a game that runs stops the change before anything is copied
         for (Map.Entry<String, String> e : ids.entrySet()) {
             File src = placeFor(a, from, e.getKey());
-            if (SaveStore.inUse(src)) { r.stop = label(e) + " is running, or a backup or restore of its save is: stop it first. " + NOT_CHANGED; return r; }
+            if (SaveStore.inUse(src)) { r.stop = label(e) + " 正在运行，或其存档正在备份/还原：请先停止。" + NOT_CHANGED; return r; }
         }
         for (Map.Entry<String, String> e : ids.entrySet()) {
             File src = placeFor(a, from, e.getKey()), dst = targetFor(a, to, e.getKey());
@@ -368,7 +368,7 @@ public final class DefaultSaves {
                 try {
                     compare(e, src, dst, r);
                 } catch (IOException | RuntimeException x) {
-                    r.stop = label(e) + "'s two saves could not be compared (" + x.getMessage() + "). " + NOT_CHANGED;
+                    r.stop = label(e) + " 的两份存档无法比较（" + x.getMessage() + "）。" + NOT_CHANGED;
                     return r;
                 }
                 continue;
@@ -380,7 +380,7 @@ public final class DefaultSaves {
                 SavesFolder.copyPart(src, dst);   // last: the main save appearing makes this the game's save
                 r.copied.add(label(e));
             } catch (IOException | RuntimeException x) {
-                r.stop = "Copying " + label(e) + "'s save failed (" + x.getMessage() + "). " + NOT_CHANGED + " What was copied stays in " + dst.getParent() + ".";
+                r.stop = "复制 " + label(e) + " 的存档失败（" + x.getMessage() + "）。" + NOT_CHANGED + " 已复制的内容保留在 " + dst.getParent() + "。";
                 return r;
             }
         }
@@ -394,7 +394,7 @@ public final class DefaultSaves {
      */
     private static void compare(Map.Entry<String, String> e, File src, File dst, Result r) throws IOException {
         if (SaveStore.pending(src) || SaveStore.pending(dst))
-            throw new IOException("a restore of its save was not finished: start the game once, which finishes it, then try again");
+            throw new IOException("尚未完成其存档的还原：请先启动游戏一次以完成还原，然后重试");
         Differ d = new Differ(e.getKey(), label(e), dst);
         boolean copied = false;
         if (SaveMigrate.hasSave(src)) {
@@ -419,7 +419,7 @@ public final class DefaultSaves {
                 continue;
             }
             if (SaveStore.pending(u.getValue()) || SaveStore.pending(du))
-                throw new IOException("a restore of another user's save was not finished: start the game once, which finishes it, then try again");
+                throw new IOException("尚未完成其他用户存档的还原：请先启动游戏一次以完成还原，然后重试");
             if (!SaveCompare.sameUser(u.getValue(), du)) {
                 d.pairs.add(new File[] {u.getValue(), du});
                 d.from = Math.max(d.from, SaveCompare.newestIn(u.getValue()));
@@ -436,17 +436,17 @@ public final class DefaultSaves {
         if (r.stop != null) s.append(r.stop);
         else {
             boolean asks = !r.differ.isEmpty();   // the change waits for the last answer (changed): not "now" yet
-            s.append(asks ? "Each game's save goes into " : "Each game's save is now in ").append(where(to)).append(to != null ? ", in a folder named after its title ID" : "")
-                    .append(asks ? ", once you have chosen which save plays for the games below." : ".");
-            if (!r.copied.isEmpty()) s.append("\n\nCopied: ").append(String.join(", ", r.copied)).append(". The old copies stay where they were: nothing was deleted.");
-            if (!r.same.isEmpty()) s.append("\n\nAlready there, the same save: ").append(String.join(", ", r.same)).append('.');
+            s.append(asks ? "各游戏的存档将复制到：" : "各游戏的存档现已位于：").append(where(to)).append(to != null ? "（以 Title ID 命名的文件夹）" : "")
+                    .append(asks ? "，待你为下方游戏选定保留哪份存档后生效。" : "。");
+            if (!r.copied.isEmpty()) s.append("\n\n已复制：").append(String.join("、", r.copied)).append("。旧副本保留在原位：没有删除任何内容。");
+            if (!r.same.isEmpty()) s.append("\n\n新位置已有相同存档：").append(String.join("、", r.same)).append("。");
             if (!r.differ.isEmpty()) {
                 List<String> n = new ArrayList<>();
                 for (Differ d : r.differ) n.add(d.label);
-                s.append("\n\nA different save in each place: ").append(String.join(", ", n)).append(". You choose next which one plays.");
+                s.append("\n\n两处存档不同：").append(String.join("、", n)).append("。接下来会由你选择保留哪一份。");
             }
-            s.append("\n\nA game with its own save folder (its Folders) keeps that one.");
+            s.append("\n\n在游戏的“文件夹”中设置了自己存档文件夹的游戏会继续使用其专属文件夹。");
         }
-        return new dev.peanuts.ui.Sheet(a).setTitle(r.stop != null ? "Saves folder not changed" : to != null ? "Saves folder set" : "Saves folder turned off").setMessage(s);
+        return new dev.peanuts.ui.Sheet(a).setTitle(r.stop != null ? "存档文件夹未更改" : to != null ? "已设置存档文件夹" : "已关闭存档文件夹").setMessage(s);
     }
 }

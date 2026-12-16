@@ -185,7 +185,7 @@ final class GameCatalog {
             String[] c = row.split("\\|");
             if (c.length < 3 || !c[1].trim().equals("ram_gib")) continue;
             String gb = c[2].trim();
-            return c[0].trim().equals("required") ? "Needs " + gb + " GB of memory" : "Runs best with " + gb + " GB of memory or more";
+            return c[0].trim().equals("required") ? "需要 " + gb + " GB 内存" : "建议 " + gb + " GB 或更多内存";
         }
         return null;
     }

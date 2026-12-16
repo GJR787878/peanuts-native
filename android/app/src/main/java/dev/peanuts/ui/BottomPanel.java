@@ -480,9 +480,9 @@ public final class BottomPanel extends Presentation {
     private void bindCracked() {
         Context c = getContext();
         long n = Cracked.total(c);
-        crCount.setText(AboutPage.number(n) + " cracked");
+        crCount.setText(dev.peanuts.ui.Zh.t(AboutPage.number(n) + " cracked"));
         long goal = CrackedCount.next(n);
-        crNext.setText(AboutPage.number(goal));
+        crNext.setText(dev.peanuts.ui.Zh.t(AboutPage.number(goal)));
         crFill.setScaleX(Math.max(0.02f, CrackedCount.progress(n)));
         crChips.removeAllViews();
         for (long m : CrackedCount.around(n)) {
@@ -504,7 +504,7 @@ public final class BottomPanel extends Presentation {
                     t.setCompoundDrawablePadding(PUi.dp(c, 5));
                 }
             }
-            t.setContentDescription(AboutPage.number(m) + (reached ? ", reached" : ""));
+            t.setContentDescription(dev.peanuts.ui.Zh.t(AboutPage.number(m) + (reached ? ", reached" : "")));
             LinearLayout.LayoutParams lp = PUi.wrap();
             if (crChips.getChildCount() > 0) lp.setMarginStart(PUi.dp(c, 6));
             crChips.addView(t, lp);
@@ -652,7 +652,7 @@ public final class BottomPanel extends Presentation {
         Context c = getContext();
         boolean same = shownCard != null && shownCard.titleId.equals(k.titleId);
         shownCard = k;
-        cardName.setText(k.name);
+        cardName.setText(dev.peanuts.ui.Zh.t(k.name));
         if (!same) setTile(cardTile, k.name, k.icon); else if (k.icon != null && cardTile.getCurrentTextColor() != Color.TRANSPARENT) Motion.cover(cardTile, k.icon);
         stateMark(c, k);
         boolean ready = k.kind == BottomScreen.Card.K_READY, toBuild = k.kind == BottomScreen.Card.K_BUILD;
@@ -665,17 +665,17 @@ public final class BottomPanel extends Presentation {
         cardStats.setVisibility(stats ? View.VISIBLE : View.GONE);
         if (stats) {
             String none = "\u2014";
-            statValue[0].setText(k.play == null ? none : dev.peanuts.launch.PlayLedger.compact(k.play.ms));
-            statValue[1].setText(k.play == null || k.play.lastRun <= 0 ? none : dev.peanuts.launch.PlayLedger.compact(k.play.lastRun));
-            statValue[2].setText(playedShort(last));
+            statValue[0].setText(dev.peanuts.ui.Zh.t(k.play == null ? none : dev.peanuts.launch.PlayLedger.compact(k.play.ms)));
+            statValue[1].setText(dev.peanuts.ui.Zh.t(k.play == null || k.play.lastRun <= 0 ? none : dev.peanuts.launch.PlayLedger.compact(k.play.lastRun)));
+            statValue[2].setText(dev.peanuts.ui.Zh.t(playedShort(last)));
         }
         String l2 = ready ? (k.update != null ? k.update : stats ? "" : played(k.played)) : toBuild ? k.space : "";   // a newer update or add-ons found say so first
         setLine(cardLine1, cardLine1Row, l1);
         setLine(cardLine2, cardLine2, l2);
         cardPrimary.setVisibility(k.primary != null ? View.VISIBLE : View.GONE);
-        if (k.primary != null) { cardPrimary.setText(k.primaryLabel); setKey(cardPrimary, pad ? "A" : null, k.primaryIcon); }
+        if (k.primary != null) { cardPrimary.setText(dev.peanuts.ui.Zh.t(k.primaryLabel)); setKey(cardPrimary, pad ? "A" : null, k.primaryIcon); }
         cardSecond.setVisibility(k.second != null ? View.VISIBLE : View.GONE);
-        if (k.second != null) cardSecond.setText(k.secondLabel);
+        if (k.second != null) cardSecond.setText(dev.peanuts.ui.Zh.t(k.secondLabel));
         boolean together = k.together != null;
         cardTogether.setVisibility(together ? View.VISIBLE : View.GONE);
         ViewGroup.LayoutParams tile = cardTile.getLayoutParams();
@@ -699,7 +699,7 @@ public final class BottomPanel extends Presentation {
         setHint(true);
         boolean same = shownBuild != null && shownBuild.titleId.equals(b.titleId);
         shownBuild = b;
-        buildName.setText(b.name);
+        buildName.setText(dev.peanuts.ui.Zh.t(b.name));
         if (!same) setTile(buildTile, b.name, b.icon);
         updateBuild(b);
         switchTo(BUILD);
@@ -712,12 +712,12 @@ public final class BottomPanel extends Presentation {
         shownBuild = b;
         swap(buildStatus, b.step);
         buildStatus.setTextColor(PUi.col(c, b.failed ? R.color.bn_danger : R.color.bn_accent));
-        buildBody.setText(b.body);
+        buildBody.setText(dev.peanuts.ui.Zh.t(b.body));
         buildBar.setVisibility(b.failed ? View.GONE : View.VISIBLE);
         buildBar.setIndeterminate(b.indeterminate);
         if (!b.indeterminate) Motion.progress(buildBar, b.percent, fresh);
         buildPct.setVisibility(b.failed || b.indeterminate ? View.GONE : View.VISIBLE);
-        buildPct.setText(b.percent + " %");
+        buildPct.setText(dev.peanuts.ui.Zh.t(b.percent + " %"));
         // running: Stop and Screens off; stopped or not ours: Open Builds
         ((View) buildStop.getParent()).setVisibility(b.failed ? View.GONE : View.VISIBLE);
         buildStop.setVisibility(b.stop != null ? View.VISIBLE : View.GONE);
@@ -763,19 +763,19 @@ public final class BottomPanel extends Presentation {
         exCard.animate().cancel();   // a fade still running (another explanation came while it went out) would take the card back to nothing
         exCard.setAlpha(1f);
         exIcon.setImageDrawable(Icons.get(c, e.icon, Icons.Ink.NORMAL));
-        exTitle.setText(e.title);
-        exPlace.setText(e.place);
+        exTitle.setText(dev.peanuts.ui.Zh.t(e.title));
+        exPlace.setText(dev.peanuts.ui.Zh.t(e.place));
         exPlace.setVisibility(e.place == null || e.place.isEmpty() ? View.GONE : View.VISIBLE);
-        exText.setText(e.text);
+        exText.setText(dev.peanuts.ui.Zh.t(e.text));
         exText.setVisibility(e.text == null || e.text.isEmpty() ? View.GONE : View.VISIBLE);
         boolean row = e.rows == null;
         exSwitch.setVisibility(row && e.on != null ? View.VISIBLE : View.GONE);
         if (e.on != null) exSwitch.select(e.on ? 1 : 0);
         boolean now = row && e.on == null && e.value != null && e.value.length() > 0;
         exNowBox.setVisibility(now ? View.VISIBLE : View.GONE);
-        if (now) exNow.setText(e.value);
+        if (now) exNow.setText(dev.peanuts.ui.Zh.t(e.value));
         exChips.setVisibility(row && e.deflt != null ? View.VISIBLE : View.GONE);
-        if (e.deflt != null) exDefault.setText("应用默认：" + e.deflt);
+        if (e.deflt != null) exDefault.setText(dev.peanuts.ui.Zh.t("应用默认：" + e.deflt));
         bindKeys(e);
         exList.removeAllViews();
         exList.setVisibility(row ? View.GONE : View.VISIBLE);
@@ -889,8 +889,8 @@ public final class BottomPanel extends Presentation {
     private static void swap(TextView t, CharSequence s) {
         if (TextUtils.equals(t.getText().toString(), s.toString())) return;
         t.animate().cancel();
-        if (!Motion.on() || !t.isShown() || t.getText().length() == 0) { t.setText(s); t.setAlpha(1f); return; }
-        t.animate().alpha(0f).setDuration(Motion.SNAP).withEndAction(() -> { t.setText(s); t.animate().alpha(1f).setDuration(Motion.FOCUS); });
+        if (!Motion.on() || !t.isShown() || t.getText().length() == 0) { t.setText(dev.peanuts.ui.Zh.t(s)); t.setAlpha(1f); return; }
+        t.animate().alpha(0f).setDuration(Motion.SNAP).withEndAction(() -> { t.setText(dev.peanuts.ui.Zh.t(s)); t.animate().alpha(1f).setDuration(Motion.FOCUS); });
     }
 
     private static void act(View v, Runnable r, boolean weighty) {
@@ -910,7 +910,7 @@ public final class BottomPanel extends Presentation {
             ok.setBackground(PUi.round(PUi.col(c, R.color.bn_leaf), PUi.dp(c, 999), 0, 0));
             ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             cardMark.addView(ok, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
-            cardState.setText(k.state);
+            cardState.setText(dev.peanuts.ui.Zh.t(k.state));
             LinearLayout.LayoutParams lp = PUi.wrap();
             lp.leftMargin = PUi.dp(c, 8);
             cardMark.addView(cardState, lp);
@@ -928,19 +928,19 @@ public final class BottomPanel extends Presentation {
             pill.setPadding(PUi.dp(c, 10), PUi.dp(c, 5), PUi.dp(c, 10), PUi.dp(c, 5));
             cardMark.addView(pill, PUi.wrap());
         }
-        cardMark.setContentDescription(k.state);
+        cardMark.setContentDescription(dev.peanuts.ui.Zh.t(k.state));
     }
 
     private static void setLine(TextView t, View row, CharSequence s) {
         boolean has = s != null && s.length() > 0;
-        t.setText(has ? s : "");
+        t.setText(dev.peanuts.ui.Zh.t(has ? s : ""));
         row.setVisibility(has ? View.VISIBLE : View.GONE);
     }
 
     /** Letter first, then the art */
     private static void setTile(TextView tile, String name, Bitmap icon) {
         String n = name == null ? "" : name.trim();
-        tile.setText(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
+        tile.setText(dev.peanuts.ui.Zh.t(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT)));
         PUi.tileIcon(tile, null);
         if (icon != null) PUi.tileIcon(tile, icon);
     }
@@ -977,10 +977,10 @@ public final class BottomPanel extends Presentation {
         Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
         then.setTimeInMillis(at);
         int days = daysBetween(then, now);
-        if (days <= 0) return "TODAY";
-        if (days == 1) return "YESTERDAY";
-        if (days < 7) return days + "D AGO";
-        return new java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(new java.util.Date(at)).toUpperCase(java.util.Locale.US);
+        if (days <= 0) return "今天";
+        if (days == 1) return "昨天";
+        if (days < 7) return days + " 天前";
+        return new java.text.SimpleDateFormat("M月d日", java.util.Locale.CHINESE).format(new java.util.Date(at));
     }
 
     /** "Last played yesterday" and the like; empty if never */
@@ -989,10 +989,10 @@ public final class BottomPanel extends Presentation {
         Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
         then.setTimeInMillis(at);
         int days = daysBetween(then, now);
-        if (days <= 0) return "Last played today";
-        if (days == 1) return "Last played yesterday";
-        if (days < 7) return "Last played " + days + " days ago";
-        return "Last played on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
+        if (days <= 0) return "上次游玩：今天";
+        if (days == 1) return "上次游玩：昨天";
+        if (days < 7) return "上次游玩：" + days + " 天前";
+        return "上次游玩：" + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale.CHINESE).format(new java.util.Date(at));
     }
 
     private static int daysBetween(Calendar a, Calendar b) {

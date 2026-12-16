@@ -33,12 +33,12 @@ public final class AmiiboImport {
          */
         public String words() {
             List<String> s = new ArrayList<>();
-            if (added > 0) s.add(added == 1 ? "1 amiibo added." : added + " amiibo added.");
-            if (known > 0) s.add(known == 1 ? "1 was already there." : known + " were already there.");
-            if (skipped > 0) s.add(skipped == 1 ? "1 file is no amiibo." : skipped + " files are no amiibo.");
-            if (s.isEmpty()) s.add("No amiibo found there.");
-            if (data > 0) s.add(data + " with game data.");
-            if (encrypted > 0) s.add(encrypted + " encrypted, without game data.");
+            if (added > 0) s.add("已添加 " + added + " 个 amiibo。");
+            if (known > 0) s.add("其中 " + known + " 个之前已存在。");
+            if (skipped > 0) s.add(skipped + " 个文件不是 amiibo。");
+            if (s.isEmpty()) s.add("未找到 amiibo。");
+            if (data > 0) s.add(data + " 个带有游戏数据。");
+            if (encrypted > 0) s.add(encrypted + " 个已加密，不含游戏数据。");
             return String.join(" ", s);
         }
     }

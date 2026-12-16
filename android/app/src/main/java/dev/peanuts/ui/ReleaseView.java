@@ -117,7 +117,7 @@ final class ReleaseView {
                 if (head && i > 0 && k > 0 && k < cells.get(0).length && cells.get(0)[k].length() > 0) said.append(cells.get(0)[k]).append(' ');
                 said.append(s);
             }
-            line.setContentDescription(said);   // TalkBack reads a row with its columns' names
+            line.setContentDescription(dev.peanuts.ui.Zh.t(said));   // TalkBack reads a row with its columns' names
             line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             line.setScreenReaderFocusable(true);
             if (i > 0) box.addView(PUi.divider(a));
@@ -170,7 +170,7 @@ final class ReleaseView {
         inside.setVisibility(View.GONE);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setContentDescription(b.text);
+        row.setContentDescription(dev.peanuts.ui.Zh.t(b.text));
         row.setStateDescription("Closed");
         row.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
             boolean open = inside.getVisibility() != View.VISIBLE;
@@ -197,7 +197,7 @@ final class ReleaseView {
         hold.setPadding(p, p, p, p);
         TextView words = PUi.small(a, "");
         words.setMinHeight(PUi.dp(a, 96));
-        words.setContentDescription(alt);
+        words.setContentDescription(dev.peanuts.ui.Zh.t(alt));
         words.setGravity(Gravity.CENTER);
         words.setPadding(p, PUi.dp(a, 20), p, PUi.dp(a, 20));
         words.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 12), 0, 0));
@@ -206,7 +206,7 @@ final class ReleaseView {
         Runnable none = () -> {
             if (b.text.isEmpty() || b.text.equals(next)) { into.removeView(hold); return; }
             words.setMinHeight(0);
-            words.setText(alt);
+            words.setText(dev.peanuts.ui.Zh.t(alt));
         };
         if (pictures == null) { none.run(); return; }
         pictures.picture(a, b.url, a.getResources().getDisplayMetrics().widthPixels, bitmap -> {
@@ -225,7 +225,7 @@ final class ReleaseView {
         boolean banner = b.getWidth() >= 2 * b.getHeight() && b.getWidth() >= PUi.dp(a, 280);
         if (!banner) v.setMaxHeight(PUi.dp(a, 320));
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setContentDescription(alt);
+        v.setContentDescription(dev.peanuts.ui.Zh.t(alt));
         float r = PUi.dp(a, 12);
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View x, Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), r); }

@@ -192,7 +192,7 @@ public final class CompanionSection {
 
         void install(Companions.Item item) {
             if (root == null) { dev.peanuts.ui.Feel.refused(c); dev.peanuts.ui.Toasts.makeText(c, "Build the game first. Its companion is installed next to the build.", Toast.LENGTH_LONG).show(); return; }
-            busy = true; busyText = "Downloading version " + item.version + "…";
+            busy = true; busyText = "正在下载版本 " + item.version + "…";
             render();
             new Thread(() -> {
                 String err = null;
@@ -204,7 +204,7 @@ public final class CompanionSection {
                     busy = false;
                     installedKnown = false;   // Found in review: the one point this cache is invalidated - an install actually finished, not merely ticked
                     if (ferr == null) dev.peanuts.ui.Feel.accepted(c); else dev.peanuts.ui.Feel.refused(c);   // the install ended: done, or refused
-                    dev.peanuts.ui.Toasts.makeText(c, ferr == null ? "Installed version " + item.version + ". It shows on the second screen the next time the game starts." : "Not installed: " + ferr, Toast.LENGTH_LONG).show();
+                    dev.peanuts.ui.Toasts.makeText(c, ferr == null ? "已安装版本 " + item.version + "，游戏下次启动时会在第二块屏幕上显示。" : "未安装：" + dev.peanuts.ui.Zh.t(ferr), Toast.LENGTH_LONG).show();
                     render();
                 });
             }, "peanuts-install").start();

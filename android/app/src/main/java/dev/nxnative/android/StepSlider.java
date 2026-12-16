@@ -37,8 +37,8 @@ final class StepSlider {
             LinearLayout ends = new LinearLayout(c);
             ends.setOrientation(LinearLayout.HORIZONTAL);
             TextView l = new TextView(c), r = new TextView(c);
-            l.setText(left == null ? "" : left);
-            r.setText(right == null ? "" : right);
+            l.setText(dev.peanuts.ui.Zh.t(left == null ? "" : left));
+            r.setText(dev.peanuts.ui.Zh.t(right == null ? "" : right));
             l.setTextSize(12);
             r.setTextSize(12);
             r.setGravity(android.view.Gravity.END);
@@ -61,7 +61,7 @@ final class StepSlider {
         CheckBox def = null;
         if (dflt != null) {
             def = new CheckBox(c);
-            def.setText("默认（" + dflt + "）");
+            def.setText(dev.peanuts.ui.Zh.t("默认（" + dflt + "）"));
             def.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);
             def.setOnCheckedChangeListener((b, on) -> slider.setAlpha(on ? 0.4f : 1f));

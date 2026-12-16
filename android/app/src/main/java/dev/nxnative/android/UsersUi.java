@@ -36,19 +36,19 @@ final class UsersUi {
 
     private static void user(Activity a, Users.User u, Runnable changed) {
         boolean first = u.uid.equals(Users.FIRST), isDef = u.uid.equals(Users.defaultUid(a));
-        String[] items = first ? new String[] {"Rename", "Games start with this user"} : new String[] {"Rename", "Games start with this user", "Remove"};
+        String[] items = first ? new String[] {"重命名", "游戏默认使用此用户"} : new String[] {"重命名", "游戏默认使用此用户", "移除"};
         new dev.peanuts.ui.Sheet(a).setTitle(u.name).setItems(items, (d, w) -> {
-            if (w == 0) name(a, "Rename", u.name, n -> { Users.rename(a, u.uid, n); changed.run(); dialog(a, changed); });
+            if (w == 0) name(a, "重命名", u.name, n -> { Users.rename(a, u.uid, n); changed.run(); dialog(a, changed); });
             else if (w == 1) { if (!isDef) Users.setDefault(a, u.uid); changed.run(); dialog(a, changed); }
-            else Ui.confirmDanger(a, "Remove " + u.name + "?", "Games no longer offer this user. Its saves stay on the phone (each game's save folder with _user_" + u.uid.substring(0, 8)
-                    + "… at the end), and come back if the user is added again with the same ID, which a new user never has.", "Remove", () -> { Users.remove(a, u.uid); changed.run(); dialog(a, changed); });
-        }).setNegativeButton("Back", (d, w) -> dialog(a, changed)).show();
+            else Ui.confirmDanger(a, "移除 " + u.name + "？", "游戏中不再提供此用户。其存档会保留在手机上（各游戏存档文件夹名末尾带 _user_" + u.uid.substring(0, 8)
+                    + "…），若用相同 ID 重新添加该用户即可恢复，新用户不会拥有相同 ID。", "移除", () -> { Users.remove(a, u.uid); changed.run(); dialog(a, changed); });
+        }).setNegativeButton("返回", (d, w) -> dialog(a, changed)).show();
     }
 
     private static void name(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
         EditText f = new EditText(a);
         f.setSingleLine(true); f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        f.setText(initial); f.setSelection(f.getText().length()); f.setHint(Zh.t("Name"));
+        f.setText(dev.peanuts.ui.Zh.t(initial)); f.setSelection(f.getText().length()); f.setHint(Zh.t("Name"));
         FrameLayout box = new FrameLayout(a);
         box.addView(f);
         new dev.peanuts.ui.Sheet(a).setTitle(title).setView(box).setPositiveButton("OK", (d, w) -> {

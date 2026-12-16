@@ -62,29 +62,29 @@ public final class JoinState {
     /** Under the title: what the game asks for */
     public String wants(String game) {
         String g = game == null || game.trim().isEmpty() || game.equals("null") ? "This game" : game.trim();
-        if (max == 1) return g + " wants 1 player";
-        if (min == max) return g + " wants " + max + " players";
-        if (min <= 1) return g + " wants up to " + max + " players";
-        return g + " wants " + min + " to " + max + " players";
+        if (max == 1) return "《" + g + "》需要 1 名玩家";
+        if (min == max) return "《" + g + "》需要 " + max + " 名玩家";
+        if (min <= 1) return "《" + g + "》最多需要 " + max + " 名玩家";
+        return "《" + g + "》需要 " + min + " 至 " + max + " 名玩家";
     }
 
     /** What is still missing before Continue, null when enough have joined */
     public String missing() {
         int need = Math.max(min, 1) - joined();
-        return need <= 0 ? null : need == 1 ? "1 more player needed" : need + " more players needed";
+        return need <= 0 ? null : "还需要 " + need + " 名玩家";
     }
 
     /** The line under the cards */
     public String how() {
-        return max == 1 ? "Press L and R together on the controller you want to play with." : "Each player presses L and R together.";
+        return max == 1 ? "在要使用的控制器上同时按 L 和 R。" : "每位玩家同时按 L 和 R。";
     }
 
-    public static String status(Slot s) { return s.joined() ? "Ready" : "Press L + R"; }
+    public static String status(Slot s) { return s.joined() ? "已就绪" : "按 L + R"; }
 
     /** An open place's tag: the game needs it or not; null for a joined one */
     public String tag(int i) {
         if (i < 0 || i >= slots.size() || slots.get(i).joined()) return null;
-        return i < min ? "Needed" : "Optional";
+        return i < min ? "必需" : "可选";
     }
 
     /** A player's lights, as on the console's controllers: four, from the left (players 1 to 8) */

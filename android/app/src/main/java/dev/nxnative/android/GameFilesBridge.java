@@ -22,7 +22,7 @@ public final class GameFilesBridge {
      */
     public static byte[] romfsFile(File game, File packDir, String path, BooleanSupplier keys) throws IOException {
         String romfs = Pack.read(packDir).romfsPath(game);
-        if (romfs == null) throw new IOException("the game's RomFS is not there");
+        if (romfs == null) throw new IOException("游戏的 RomFS 不存在");
         // PEANUTS (#1552): a game played from its NSP or XCI files (Load NSP / XCI directly) has the RomFS nsp:<base>[|<update>], which the importer reads.
         // Nup.parse took it for a .nup (it ends in .nsp), so every mod a port installs failed with "nsp:<base>|<update> is not a file".
         // The importer reads it only with the player's keys, which this process may not have loaded yet (a fresh app start whose library came from its cache):
@@ -30,11 +30,10 @@ public final class GameFilesBridge {
         // A file the read cannot give whole is refused, never edited cut short
         if (romfs.startsWith("nsp:")) {
             if (!keys.getAsBoolean())
-                throw new IOException("Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.");
+                throw new IOException("密钥未加载，无法读取游戏的 NSP 或 XCI 文件。请在“设置 › 主机 › 密钥”中选择密钥后重试。");
             byte[] b = dev.peanuts.build.NspDirect.readRomfsFileOrFail(romfs, path, DIRECT_MAX);
             if (b != null && b.length >= DIRECT_MAX)
-                throw new IOException(path + " of the game is " + (DIRECT_MAX >> 20) + " MB or more, more than the app reads at once from NSP or XCI files. Turn off"
-                        + " Load NSP / XCI directly (Settings › Library), build the game again, then try again.");
+                throw new IOException("游戏文件 " + path + " 达到 " + (DIRECT_MAX >> 20) + " MB 以上，超过应用从 NSP 或 XCI 一次性读取的上限。请关闭“直接读取 NSP / XCI”（设置 › 资料库），重新构建游戏后再试。");
             return b;
         }
         Nup.Ref r = Nup.parse(romfs);

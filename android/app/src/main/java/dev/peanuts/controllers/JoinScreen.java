@@ -127,12 +127,12 @@ public final class JoinScreen extends FrameLayout {
         shown = raw + touchOffered;
         this.touchOffered = touchOffered;
         Context c = getContext();
-        sub.setText(s.wants(game));
-        how.setText(s.how());
+        sub.setText(dev.peanuts.ui.Zh.t(s.wants(game)));
+        how.setText(dev.peanuts.ui.Zh.t(s.how()));
         boolean can = s.canEnd;
         String missing = s.missing();
         cont.setEnabled(can);
-        cont.setText(can || missing == null ? "Continue" : missing);
+        cont.setText(dev.peanuts.ui.Zh.t(can || missing == null ? "Continue" : missing));
         cont.setBackground(Look.round(can ? Look.YELLOW : Look.CHIP, Look.dp(c, 999)));
         cont.setTextColor(can ? Look.ON_YELLOW : Look.QUIET);
         cont.setCompoundDrawablesRelative(can ? glyph(c, "A", true) : null, null, null, null);
@@ -254,8 +254,8 @@ public final class JoinScreen extends FrameLayout {
             g.setGravity(Gravity.CENTER);
             card.addView(g);
         }
-        card.setContentDescription("Player " + slot.player + ", " + (joined ? name + ", ready" : (tag == null ? "" : tag.toLowerCase(java.util.Locale.ROOT) + ", ")
-                + "open. Press L and R together on a controller to join") + (touch ? ", or play with touch" : "") + (slot.text.isEmpty() ? "" : ", " + slot.text));
+        card.setContentDescription(dev.peanuts.ui.Zh.t("Player " + slot.player + ", " + (joined ? name + ", ready" : (tag == null ? "" : tag.toLowerCase(java.util.Locale.ROOT) + ", ")
+                + "open. Press L and R together on a controller to join") + (touch ? ", or play with touch" : "") + (slot.text.isEmpty() ? "" : ", " + slot.text)));
     }
 
     private LinearLayout.LayoutParams pictureParams(Context c) {
@@ -308,7 +308,7 @@ public final class JoinScreen extends FrameLayout {
 
     private static TextView text(Context c, String s, float sp, int colour, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(sp);
         t.setTextColor(colour);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);

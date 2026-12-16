@@ -51,7 +51,7 @@ public final class ModCatalogUi {
         List<ModCatalog.Entry> all = catalog(a, titleId);
         if (all.isEmpty()) return null;
         View v = row.make(all.size() == 1 ? all.get(0).name + ", tested in Peanuts Native" : all.size() + " mods tested in Peanuts Native",
-                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "Open the game's Mods & Cheats again to get mods.", Toast.LENGTH_LONG).show(); }));
+                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "请重新打开游戏的“Mod 与金手指”后再获取 Mod。", Toast.LENGTH_LONG).show(); }));
         v.setEnabled(enabled);
         v.setAlpha(enabled ? 1f : 0.5f);
         return v;
@@ -72,7 +72,7 @@ public final class ModCatalogUi {
         Game g = new Game(titleId, gameName, gameVersion, gameDir, packDir, modsDir);
         List<ModCatalog.Entry> all = catalog(a, titleId);
         for (ModCatalog.Entry e : all) if (e.id.equals(entryId)) { entry(a, content, g, e); return; }
-        PUi.add(content, note(a, "Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names."), 12);
+        PUi.add(content, note(a, "每个 Mod 都来自其作者的网站。Peanuts Native 不托管任何 Mod，且已用所列版本在设备上测试过每个条目。"), 12);
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout pair = null;
         for (int i = 0; i < all.size(); i++) {
@@ -125,18 +125,18 @@ public final class ModCatalogUi {
 
         ModSource src = e.source();
         LinearLayout facts = PUi.add(content, PUi.listCard(a), 12);
-        fact(a, facts, "user", "Made by", e.by, null);
-        if (e.site != null) fact(a, facts, "link", "Site", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
-        fact(a, facts, "key", "License", "download-install".equals(e.license) ? "You may download it and install it" : "ask-ok".equals(e.license) ? "Its makers were asked, and allow more" : e.license, null);
-        fact(a, facts, "download", "Comes from", "Its download page on " + host(src.link()) + ", in your browser. Add the zip with Add mod.", null);
-        if (e.kit != null) fact(a, facts, "kit", "Mod kit", "Converts it for your version of " + g.name + " when you add it", null);
+        fact(a, facts, "user", "作者", e.by, null);
+        if (e.site != null) fact(a, facts, "link", "网站", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
+        fact(a, facts, "key", "许可", "download-install".equals(e.license) ? "可下载并安装" : "ask-ok".equals(e.license) ? "已征得作者同意，允许进一步使用" : e.license, null);
+        fact(a, facts, "download", "下载位置", host(src.link()) + " 上的下载页（在浏览器中打开），下载后用“添加 Mod”导入 zip。", null);
+        if (e.kit != null) fact(a, facts, "kit", "Mod 套件", "添加时会将它转换为适用于你的 " + g.name + " 版本", null);
 
-        PUi.add(content, PUi.heading(a, "Tested in Peanuts Native"), 20);
+        PUi.add(content, PUi.heading(a, "Peanuts Native 测试结果"), 20);
         List<ModCatalog.Status> tests = new java.util.ArrayList<>(e.status);
         tests.sort((x, y) -> dev.peanuts.build.KitNotes.compare(y.mod, x.mod));
         LinearLayout box = PUi.add(content, PUi.card(a), 8);
         for (ModCatalog.Status s : tests) PUi.add(box, PUi.body(a, said(s)), box.getChildCount() == 0 ? 0 : 10);
-        PUi.add(content, note(a, "Peanuts Native hosts none of these files. Get opens the makers' site in your browser."), 12);
+        PUi.add(content, note(a, "Peanuts Native 不托管这些文件。“获取”会在浏览器中打开作者网站。"), 12);
     }
 
     private static void fact(Activity a, LinearLayout box, String icon, String label, String value, View.OnClickListener tap) {
@@ -150,7 +150,7 @@ public final class ModCatalogUi {
     /** Get; none when the game has the mod, which its Installed chip says */
     private static Button action(Activity a, Game g, ModCatalog.Entry e) {
         if (installed(g.modsDir, e)) return null;
-        return PUi.button(a, "Get", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
+        return PUi.button(a, "获取", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
     }
 
     /** How the mod plays on this game version (its newest test when none is for it), and Installed */
@@ -167,7 +167,7 @@ public final class ModCatalogUi {
         if (installed(g.modsDir, e)) {
             LinearLayout.LayoutParams lp = PUi.wrap();
             lp.leftMargin = PUi.dp(a, 6);
-            r.addView(PUi.chip(a, "Installed"), lp);
+            r.addView(PUi.chip(a, "已安装"), lp);
         }
         return r;
     }
@@ -175,11 +175,11 @@ public final class ModCatalogUi {
     /** A test in a chip's words */
     static String state(ModCatalog.Status s) {
         switch (s.state) {
-            case "works": return "Works on " + s.game;
-            case "port": return "Works on " + s.game + " with its mod kit";
-            case "build": return "Needs a build with mods";
-            case "broken": return "Does not work on " + s.game;
-            default: return "Not tested yet";
+            case "works": return "适用于 " + s.game;
+            case "port": return "适用于 " + s.game + "（需其 Mod 套件）";
+            case "build": return "需要带 Mod 构建";
+            case "broken": return "不适用于 " + s.game;
+            default: return "尚未测试";
         }
     }
 
@@ -187,15 +187,15 @@ public final class ModCatalogUi {
     static String said(ModCatalog.Status s) {
         String how;
         switch (s.state) {
-            case "works": how = "works"; break;
-            case "port": how = "plays through its mod kit"; break;
-            case "build": how = "plays with a build with mods"; break;
-            case "broken": how = "does not work"; break;
-            default: how = "is not tested yet"; break;
+            case "works": how = "可用"; break;
+            case "port": how = "可通过其 Mod 套件运行"; break;
+            case "build": how = "需带 Mod 构建运行"; break;
+            case "broken": how = "不可用"; break;
+            default: how = "尚未测试"; break;
         }
         String day = KitsUi.day(s.date);
-        return "Version " + s.mod + " on game version " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", tried" + (s.by == null ? "" : " by " + s.by) + " on " + day + " on " + s.device + ".")
-                + (s.says.equals("-") ? "" : " " + s.says + ".");
+        return "版本 " + s.mod + "（游戏版本 " + s.game + "）" + how + (day == null || s.device.equals("-") ? "。" : "，测试于 " + day + "（" + s.device + "）" + (s.by == null ? "" : "，测试者 " + s.by) + "。")
+                + (s.says.equals("-") ? "" : " " + s.says + "。");
     }
 
     private static ModCatalog.Status newest(ModCatalog.Entry e) {
@@ -205,7 +205,7 @@ public final class ModCatalogUi {
     }
 
     private static String byLine(ModCatalog.Entry e) {
-        return "By " + e.by + ". From " + host(e.site != null ? e.site : e.source().link()) + ".";
+        return "作者 " + e.by + "。来自 " + host(e.site != null ? e.site : e.source().link()) + "。";
     }
 
     private static String host(String link) {
@@ -230,8 +230,8 @@ public final class ModCatalogUi {
         ModSource src = e.source();
         LinearLayout box = column(a);
         PUi.add(box, PUi.body(a, e.name + " comes from its makers' site, " + host(src.link()) + ". Download it there, then open the download with Add mod, or share it with Peanuts Native."), 0);
-        if (e.kit != null) PUi.add(box, PUi.small(a, "It was made for another version of " + g.name + ". Its mod kit converts it for yours when you add it."), 6);
-        PUi.sheet(a, "Get " + e.name, box).setPositiveButton("Open the download page", (x, w) -> open(a, src.link())).setNegativeButton("Cancel", null).show();
+        if (e.kit != null) PUi.add(box, PUi.small(a, "它是为另一个版本的 " + g.name + " 制作的，添加时其 Mod 套件会转换为你的版本。"), 6);
+        PUi.sheet(a, "获取 " + e.name, box).setPositiveButton("打开下载页", (x, w) -> open(a, src.link())).setNegativeButton("取消", null).show();
     }
 
     /**
@@ -251,7 +251,7 @@ public final class ModCatalogUi {
 
     private static void open(Activity a, String link) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link))); }
-        catch (RuntimeException x) { new Sheet(a).setTitle("No browser").setMessage("No app here opens web pages. Open " + link + " on another device.").setPositiveButton("OK", null).show(); }
+        catch (RuntimeException x) { new Sheet(a).setTitle("没有浏览器").setMessage("此设备上没有可打开网页的应用。请在另一台设备上打开 " + link + "。").setPositiveButton("确定", null).show(); }
     }
 
     private static TextView note(Activity a, CharSequence s) {

@@ -34,7 +34,7 @@ public final class GameHelp {
         m.put("Hold 60 fps", "Keeps the game at 60 when a frame is late, instead of dropping to 30.");
         m.put("Full game speed", "Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.");
         m.put("Dynamic resolution", "Lets the game draw smaller while a scene is heavy, so its frame rate holds.");
-        m.put("Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. Needs your Lossless.dll. Default follows Settings.");
+        m.put("Frame generation", "在游戏自身帧之间插帧，使画面更顺滑，但会增加少量输入延迟。需要你的 Lossless.dll。“默认”跟随设置。");
         // Game options
         m.put("Switch 2 Edition", "Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.");
         m.put("Full vegetation", "All grass and foliage, or less of it for less work on the GPU.");
@@ -49,7 +49,7 @@ public final class GameHelp {
         m.put("amiibo", "Lets this game find your amiibo on Peanuts' own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.");
         // Companion
         m.put("Dual-screen companion", "The second screen's page made for this game: install it, update it or remove it.");
-        m.put("Install from file", "Installs a companion for this game from a .dsmod.zip on this device.");
+        m.put("Install from file", "从此设备上的 .dsmod.zip 文件为此游戏安装配套应用。");
         m.put("Second screen", "Whether the companion shows on the second screen while the game runs.");
         // Saves
         m.put("Back up saves", "Copies the save into a backup you can bring back. The game and its save stay as they are.");
@@ -58,7 +58,7 @@ public final class GameHelp {
         m.put("Copy to another user", "Gives this save to another user of this device. Their save is backed up first.");
         m.put("Delete save data", "Backs the save up, then deletes it, so the game starts from the beginning.");
         // Build: the area's rows of upstream's Prepare
-        m.put("Prepare again", "Makes the game's pack again from its dump, for what no longer fits.");
+        m.put("Prepare again", "从 dump 重新生成游戏整合包，用于修复不再适配的部分。");
         m.put("Preparing", "The preparation of this game that runs now: forget it, or delete its files.");
         m.put("Export pack…", "Saves the game's pack as one .zip, in a folder you pick.");
         m.put("Import pack…", "Takes a pack from a .zip or a folder. It is checked before it replaces anything.");

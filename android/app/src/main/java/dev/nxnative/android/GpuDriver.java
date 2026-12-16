@@ -156,13 +156,13 @@ final class GpuDriver {
     static Info install(Context c, InputStream zin, String fallbackName) throws IOException {
         File dir = DriverZip.install(root(c), zin, fallbackName, GpuDriver::metaFields);
         JSONObject m = meta(new File(dir, "meta.json"));
-        if (m == null) throw new IOException("cannot read the installed " + dir + "/meta.json");
+        if (m == null) throw new IOException("无法读取已安装的 " + dir + "/meta.json");
         return new Info(dir, m);
     }
 
     static Info install(Context c, Uri uri) throws IOException {
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("cannot open " + uri);
+            if (in == null) throw new IOException("无法打开 " + uri);
             String last = uri.getLastPathSegment();
             return install(c, in, last == null ? "driver" : last.replaceAll(".*[/:]", "").replaceAll("\\.zip$", ""));
         }
@@ -213,7 +213,7 @@ final class GpuDriver {
             final Info i = got; final String f = fail;
             UI.post(() -> {
                 if (!a.isFinishing() && !a.isDestroyed()) { try { wait.dismiss(); } catch (RuntimeException ignored) { /* its window is gone */ } }
-                dev.peanuts.ui.Toasts.makeText(app, f != null ? "GPU driver not installed: " + f : "GPU driver installed and picked: " + i.label(), Toast.LENGTH_LONG).show();
+                dev.peanuts.ui.Toasts.makeText(app, f != null ? "GPU 驱动未安装：" + dev.peanuts.ui.Zh.t(f) : "GPU 驱动已安装并选用：" + i.label(), Toast.LENGTH_LONG).show();
                 if (after != null) after.run();
             });
         }, "driver-install").start();
@@ -227,7 +227,7 @@ final class GpuDriver {
             Info sel = null;
             for (Info d : installed(a)) if (d.dir.getName().equals(pick)) sel = d;
             select(a, sel);
-            dev.peanuts.ui.Toasts.makeText(a, "GPU driver: " + (sel == null ? "system" : sel.label()), Toast.LENGTH_SHORT).show();
+            dev.peanuts.ui.Toasts.makeText(a, "GPU 驱动：" + (sel == null ? "系统" : sel.label()), Toast.LENGTH_SHORT).show();
         };
         if (zip != null) installInBackground(a, new File(zip).getName(), () -> install(a, new File(zip)), doPick);
         else if (doPick != null) doPick.run();
@@ -242,29 +242,29 @@ final class GpuDriver {
         int checked = 0;
         for (int k = 0; k < inst.size(); k++) {
             String bad = problemText(a, inst.get(k));   // PEANUTS: a known bad build says so (KnownDrivers)
-            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? " (recommended)" : "") + (bad != null ? "\n" + bad : ""));   // PEANUTS: bad
+            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? "（推荐）" : "") + (bad != null ? "\n" + bad : ""));   // PEANUTS: bad
             if (sel != null && inst.get(k).dir.equals(sel.dir)) checked = k + 1;
         }
         new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("GPU driver (takes effect at the next game start)"))
                 .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> { select(a, w == 0 ? null : inst.get(w - 1)); d.dismiss(); })
-                .setPositiveButton("Install…", (d, w) -> installDialog(a, request))
-                .setNeutralButton(sel != null ? "Remove picked…" : "Close", (d, w) -> {
+                .setPositiveButton("安装…", (d, w) -> installDialog(a, request))
+                .setNeutralButton(sel != null ? "移除所选…" : "关闭", (d, w) -> {
                     if (sel == null) return;
-                    Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
-                            + "your games, packs and saves. The game uses the phone's own driver until you pick another.", "Remove driver", () -> {
+                    Ui.confirmDanger(a, "移除 " + sel.label() + "？", "将删除：应用内此驱动的副本（" + sel.dir + "）。\n\n将保留：安装所用的 zip、"
+                            + "你的游戏、整合包与存档。在你选择其他驱动之前，游戏会使用手机自带驱动。", "移除驱动", () -> {
                         DriverZip.deleteTree(sel.dir); select(a, null);
-                        dev.peanuts.ui.Toasts.makeText(a, "Removed " + sel.label() + "; the system driver is used", Toast.LENGTH_LONG).show();
+                        dev.peanuts.ui.Toasts.makeText(a, "已移除 " + sel.label() + "，将使用系统驱动", Toast.LENGTH_LONG).show();
                     });
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     private static void installDialog(Activity a, int request) {
         List<File> zips = found(a);   // names only, in the app's own folder
         List<String> labels = new ArrayList<>();
-        for (File f : zips) labels.add(f.getName() + "  (the app's gpu_drivers folder)");
-        labels.add("Pick a zip…");
-        labels.add("Download…");   // DriverFetch: GitHub releases, only on a tap
+        for (File f : zips) labels.add(f.getName() + "（应用的 gpu_drivers 文件夹）");
+        labels.add("选择 zip…");
+        labels.add("下载…");   // DriverFetch: GitHub releases, only on a tap
         new dev.peanuts.ui.Sheet(a).setTitle(Zh.t("Install a driver zip (with meta.json)"))
                 .setItems(labels.toArray(new String[0]), (d, w) -> {
                     if (w == zips.size() + 1) { DriverFetch.dialog(a, request); return; }
@@ -275,12 +275,12 @@ final class GpuDriver {
                     }
                     File z = zips.get(w);
                     installInBackground(a, z.getName(), () -> install(a, z), null);
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("取消", null).show();
     }
 
     /** The picker's result (MainActivity.onActivityResult) */
     static void picked(Activity a, Uri uri) {
         String last = uri.getLastPathSegment();
-        installInBackground(a, last == null ? "the driver" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
+        installInBackground(a, last == null ? "驱动" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
     }
 }

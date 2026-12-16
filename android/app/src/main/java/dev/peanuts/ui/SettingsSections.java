@@ -59,7 +59,7 @@ public final class SettingsSections {
                     new Group("PC", r("Ignore PCs", "link")),
                     new Group("Space", r("Load NSP / XCI directly", "storage"), r("Free up space", "trash"), r("Storage", "storage")),
                     new Group("Play time", r("Played", "clock"))),
-            new Section("console", "Console", "console", "What games find on a console of their own: its keys, its firmware, its language and its clock.",
+            new Section("console", "Console", "console", "游戏在主机环境中会找到的内容：密钥、固件、语言和时钟。",
                     new Group("Keys and firmware", r("Keys", "key"), r("Firmware", "firmware")),
                     new Group("Language", r("Console language", "language")),
                     new Group("Clock", r("Time of day", "clock"))),
@@ -95,22 +95,22 @@ public final class SettingsSections {
             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"))),
-            new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
+            new Section("developer", "Developer", "developer", "用于测试与 adb。除被要求修改外，请保持原样。",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
 
     /** What each section holds, in a few words: a tablet's tile of it (SettingsPage's hub) */
     private static final String[][] SUMMARY = {
-            {"library", "Game, update and DLC folders, builds, space and play time"}, {"console", "Keys, firmware, language and the clock"},
-            {"graphics", "GPU driver, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
-            {"screens", "Both screens, the companion, a TV, rotation, keeping the screen on"}, {"users", "Users, Miis and amiibo"},
-            {"app", "Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound"},
-            {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},
-            {"about", "The app, its games, credits, licenses and Peanuts cracked"}};
+            {"library", "游戏、更新和 DLC 文件夹、构建、空间与游玩时间"}, {"console", "密钥、固件、语言和时钟"},
+            {"graphics", "GPU 驱动、画面和速度"}, {"controls", "按键、屏幕触控和控制器"},
+            {"screens", "双屏、配套应用、电视、旋转和屏幕常亮"}, {"users", "用户、Mii 和 amiibo"},
+            {"app", "主页视图、主题、触感、动效、声音、弹窗、游戏内面板、更新、流畅体验和其他应用声音"},
+            {"help", "就绪检查、自检、日志与常见问题"}, {"developer", "高级设置、测试者选项、adb 与开发者视图"},
+            {"about", "应用、游戏、致谢、许可证与 Peanuts 破解说明"}};
 
     /** A section's few words of what it holds; its line when there are none. Screens' on a device without a second screen speaks of one screen */
     public static String summary(Section s, DeviceScreens.Kind kind) {
-        if (s.key.equals("screens") && kind != DeviceScreens.Kind.TWO_SCREENS) return "The companion beside the game, a TV, rotation, keeping the screen on";
+        if (s.key.equals("screens") && kind != DeviceScreens.Kind.TWO_SCREENS) return "游戏旁的配套应用、电视、旋转与屏幕常亮";
         for (String[] x : SUMMARY) if (x[0].equals(s.key)) return x[1];
         return s.line;
     }

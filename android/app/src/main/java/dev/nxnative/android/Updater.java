@@ -153,14 +153,14 @@ final class Updater {
         c.setInstanceFollowRedirects(true);   // GitHub's release assets redirect to its object storage (https to https: HttpURLConnection never follows a change of protocol)
         if (fresh) dev.peanuts.update.Updates.listAnswer(c);   // PEANUTS: a list's refusal in the player's words (the limit with its time)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new Failure(label + " rate limit, try again later"); }
-        if (code != 200) { c.disconnect(); throw new Failure(label + " answered HTTP " + code); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new Failure(label + " 访问频率超限，请稍后重试"); }
+        if (code != 200) { c.disconnect(); throw new Failure(label + " 返回 HTTP " + code); }
         return c;
     }
 
     private static String why(Throwable e, String label) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "No network (cannot reach " + label + ")";
-        if (e instanceof SocketTimeoutException) return "No network (" + label + " did not answer in time)";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "无网络（无法连接 " + label + "）";
+        if (e instanceof SocketTimeoutException) return "无网络（" + label + " 响应超时）";
         if (e instanceof Failure) return e.getMessage();
         if (e instanceof IllegalArgumentException) return label + "'s answer could not be read: " + e.getMessage();
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
@@ -216,7 +216,7 @@ final class Updater {
             for (int k = 0; k < n; k++) {
                 List<UpdateCheck.Release> l = got.get(k);
                 if (l == null) {
-                    String e = err[k] != null ? err[k] : "No network (" + src.get(k).name + " did not answer in time)";
+                    String e = err[k] != null ? err[k] : "无网络（" + src.get(k).name + " 响应超时）";
                     Log.w(TAG, "release source " + src.get(k).name + " failed: " + e);
                     fails.append(fails.length() > 0 ? "; " : "").append(e);
                 }
@@ -282,7 +282,7 @@ final class Updater {
         }, "nx-update-check").start();
     }
 
-    private static void msg(Activity a, String title, String msg) { new dev.peanuts.ui.Sheet(a).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
+    private static void msg(Activity a, String title, String msg) { new dev.peanuts.ui.Sheet(a).setTitle(title).setMessage(msg).setPositiveButton("确定", null).show(); }
 
     /** The release page (ReleasePage): version, the release notes with their pictures, size; Later, Update */
     static void popup(Activity a, UpdateCheck.Update u) {
@@ -290,7 +290,7 @@ final class Updater {
         try { ReleasePage.show(a, u, version(a), () -> download(a, u)); }
         catch (Throwable e) {   // PEANUTS: the page is shown at every start when a release is newer, so nothing in it may close the app (0.1.1 and 0.1.2 did, on Android 13: a NoSuchMethodError in the notes)
             Log.e(TAG, "the update page did not open for " + u.tag(), e);
-            try { dev.peanuts.ui.Toasts.makeText(a, "Version " + UpdateCheck.text(u.version) + " is available, but its page could not be shown. Get it from the project's releases page.", Toast.LENGTH_LONG).show(); }
+            try { dev.peanuts.ui.Toasts.makeText(a, "版本 " + UpdateCheck.text(u.version) + " 已可用，但无法显示更新页面。请前往项目的发布页面获取。", Toast.LENGTH_LONG).show(); }
             catch (Throwable ignored) { }
         }
     }
@@ -426,7 +426,7 @@ final class Updater {
             File f = null; String err = null;
             try { f = fetch(app, u, cancel, (n, total) -> UI.post(() -> {
                     bar.setProgress(total > 0 ? (int) (n * 1000 / total) : 0);
-                    st.setText(UpdateCheck.mb(n) + " of " + UpdateCheck.mb(total));
+                    st.setText(dev.peanuts.ui.Zh.t(UpdateCheck.mb(n) + " of " + UpdateCheck.mb(total)));
                 })); }
             catch (Throwable e) { err = why(e, u.release.source.name); Log.w(TAG, "download of " + u.apk.url + " failed: " + err); }
             final File got = f; final String fail = err;
@@ -445,22 +445,22 @@ final class Updater {
     /** Downloads the APK into the cache and checks it: the size the API gives, and the SHA-256 of its digest when it has one. Only a checked file is returned */
     static File fetch(Context c, UpdateCheck.Update u, boolean[] cancel, Progress p) throws IOException {
         long size = u.apk.size;
-        if (size > MAX_APK) throw new Failure("the APK is larger than 1 GB");
+        if (size > MAX_APK) throw new Failure("APK 超过 1 GB");
         File d = dir(c);
-        if (!d.isDirectory() && !d.mkdirs()) throw new Failure("cannot make " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new Failure("无法创建 " + d);
         String name = "peanuts-native-" + u.tag().replaceAll("[^A-Za-z0-9._-]", "_");
         File part = new File(d, name + ".part"), apk = new File(d, name + ".apk");
         part.delete(); apk.delete();
         MessageDigest md;
-        try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new Failure("no SHA-256"); }
+        try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new Failure("缺少 SHA-256"); }
         long n = 0;
-        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("the download link is not on " + u.release.source.name + ": " + u.apk.url);   // UpdateCheck.apk checked it already
+        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("下载链接不在 " + u.release.source.name + " 上：" + u.apk.url);   // UpdateCheck.apk checked it already
         HttpsURLConnection conn = open(u.apk.url, "application/octet-stream", u.release.source.name, DL_CONNECT_MS, DL_READ_MS, false);   // the asset's own browser_download_url, as it is: the source counts the download; no cache-busting (the link is new per release, the file is checked below)
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
             byte[] b = new byte[1 << 16]; int k; long shown = 0;
             while ((k = in.read(b)) > 0) {
                 if (cancel[0]) throw new Failure("cancelled");
-                if ((n += k) > MAX_APK || (size > 0 && n > size)) throw new Failure("the download is larger than the release says");
+                if ((n += k) > MAX_APK || (size > 0 && n > size)) throw new Failure("下载内容大于发行说明中的大小");
                 out.write(b, 0, k);
                 md.update(b, 0, k);
                 if (n - shown >= (256 << 10)) { shown = n; p.at(n, size); }
@@ -468,14 +468,14 @@ final class Updater {
         } catch (IOException e) { part.delete(); throw e; }
         finally { conn.disconnect(); }
         p.at(n, size);
-        if (size > 0 && n != size) { part.delete(); throw new Failure("the download is incomplete (" + n + " of " + size + " bytes)"); }
+        if (size > 0 && n != size) { part.delete(); throw new Failure("下载不完整（" + n + " / " + size + " 字节）"); }
         if (u.sha256 != null) {
             StringBuilder h = new StringBuilder();
             for (byte x : md.digest()) h.append(String.format(Locale.ROOT, "%02x", x));
-            if (!h.toString().equals(u.sha256)) { part.delete(); throw new Failure("the download's SHA-256 does not match the release (" + h + ")"); }
+            if (!h.toString().equals(u.sha256)) { part.delete(); throw new Failure("下载文件的 SHA-256 与发行版不一致（" + h + "）"); }
             Log.i(TAG, u.apk.name + ": " + n + " bytes, SHA-256 matches");
         } else Log.i(TAG, u.apk.name + ": " + n + " bytes (the release gives no SHA-256)");
-        if (!part.renameTo(apk)) { part.delete(); throw new Failure("cannot rename the download"); }
+        if (!part.renameTo(apk)) { part.delete(); throw new Failure("无法重命名下载文件"); }
         return apk;
     }
 

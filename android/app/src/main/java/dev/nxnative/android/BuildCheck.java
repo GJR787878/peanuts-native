@@ -133,7 +133,7 @@ final class BuildCheck {
                 Nup n = Nup.open(game);
                 Nup.Pkg p = prog > 0 ? n.newestOf(prog) : null, o = p == null && prog > 0 ? n.newest() : null;
                 if (o != null && o.own == prog) p = o;   // a .nup of program n alone (nximport_cli nup --program n): its own packages are base and update
-                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " has no " + version + " package: import the game again (every program goes into its .nup)");
+                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " 没有 " + version + " 包：请重新导入游戏（每个程序都会写入其 .nup）");
                 String label = p.selector() + "/exefs/" + m;
                 return new Mod(null, n, n.lookup(p, "exefs/" + m), label, null);
             } catch (IOException e) {
@@ -159,7 +159,7 @@ final class BuildCheck {
 
     /** An NSO's build ID (64 hex digits, lower case) from its first 0x60 bytes */
     static String nsoBuildId(byte[] h, String name) throws IOException {
-        if (h.length < 0x60 || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new IOException(name + " is not an NSO");
+        if (h.length < 0x60 || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new IOException(name + " 不是 NSO 文件");
         StringBuilder b = new StringBuilder();
         for (int i = 0x40; i < 0x60; i++) b.append(String.format(Locale.ROOT, "%02x", h[i] & 0xff));
         return b.toString();
@@ -192,13 +192,13 @@ final class BuildCheck {
             Mod nso = mod(game, gv, e.getKey());
             if (nso.error != null) return new Result(Kind.UNREADABLE, nso.error, nso.label + ": " + nso.error);
             if (!nso.exists())
-                return new Result(Kind.MISSING, "The pack is for " + name + " " + Profile.versionName(parse(p.version)) + ", but the game " + (nso.nup != null ? ".nup" : "folder")
-                        + " has no " + nso.label + ". Pick the dump that has that update, or Prepare again from this one.", "no " + nso.label + " (pack version " + p.version + ")");
+                return new Result(Kind.MISSING, "整合包针对 " + name + " " + Profile.versionName(parse(p.version)) + "，但游戏" + (nso.nup != null ? " .nup" : "文件夹")
+                        + "中没有 " + nso.label + "。请选择包含该更新的 dump，或从此 dump 重新准备。", "缺少 " + nso.label + "（整合包版本 " + p.version + "）");
             String id;
             try {
                 id = nsoBuildId(nso.head(0x60), nso.label);
             } catch (IOException ex) {
-                return new Result(Kind.UNREADABLE, nso.label + " cannot be read: " + ex.getMessage(), nso.label + ": " + ex.getMessage());
+                return new Result(Kind.UNREADABLE, nso.label + " 无法读取：" + ex.getMessage(), nso.label + "：" + ex.getMessage());
             }
             if (!id.startsWith(e.getValue())) {
                 diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append(": pack ").append(shortId(e.getValue())).append(", game ").append(shortId(id))
@@ -207,9 +207,9 @@ final class BuildCheck {
             }
         }
         if (firstMod != null)
-            return new Result(Kind.OTHER_BUILD, "The pack was made from another build of " + name + " (" + firstMod + " " + shortId(firstWant) + "…) than the one in the game "
-                    + (Nup.isNup(game) ? ".nup" : "folder") + " (" + shortId(firstHave) + "…, " + Profile.versionName(parse(p.version))
-                    + "). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: " + diff, diff.toString());
+            return new Result(Kind.OTHER_BUILD, "整合包基于 " + name + " 的另一个构建（" + firstMod + " " + shortId(firstWant) + "…），"
+                    + "而游戏" + (Nup.isNup(game) ? " .nup" : "文件夹") + "中为 " + shortId(firstHave) + "…，" + Profile.versionName(parse(p.version))
+                    + "。其代码在此游戏上会崩溃：请从此 dump 重新准备，重写游戏代码（需几分钟，着色器会保留）。\n\n不一致的构建 ID：" + diff, diff.toString());
         Profile prof = Profile.of(p.titleId);
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         if (!sup.isEmpty()) {
@@ -227,8 +227,8 @@ final class BuildCheck {
                 StringBuilder s = new StringBuilder();
                 for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
-                return new Result(Kind.UNSUPPORTED, "The pack is for " + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with (it supports "
-                        + prof.supportedShort() + ").", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
+                return new Result(Kind.UNSUPPORTED, "整合包针对 " + name + "（" + Profile.versionName(parse(p.version)) + "），此版本尚未经过本应用测试（支持 "
+                        + prof.supportedShort() + "）。", (row == null ? "整合包版本 " + p.version + "，应用支持 " + s : bad.toString()) + "\n" + prof.supported());
             }
         }
         // its RomFS is the data of that version (RomfsCheck: game.tsv romfs_check), else the game takes another version's data and may crash

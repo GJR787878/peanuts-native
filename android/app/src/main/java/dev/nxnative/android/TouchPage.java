@@ -48,8 +48,8 @@ public final class TouchPage extends Activity {
     private static final int SLIDER_STEP = 5;
     private static final int EXPORT = 1, IMPORT = 2, BACKDROP = 3;
     private PUi.Setting backdropRow;
-    private static final String[][] SHIFT_WORDS = {{"Spacing across", "Closer", "Wider"}, {"Spacing up and down", "Closer", "Wider"},
-            {"Offset across", "Left", "Right"}, {"Offset up and down", "Up", "Down"}};
+    private static final String[][] SHIFT_WORDS = {{"水平间距", "更近", "更远"}, {"垂直间距", "更近", "更远"},
+            {"水平偏移", "向左", "向右"}, {"垂直偏移", "向上", "向下"}};
 
     private TouchControls preview;
     private PUi.Setting shownRow, gamesRow, colorsRow, skinRow;
@@ -66,7 +66,7 @@ public final class TouchPage extends Activity {
     static String gameLabel(Activity a, String titleId) {
         java.util.Map<String, ?> all = Prefs.open(a, "touch_controls").getAll();
         boolean settings = !ControllerSettings.owned(all.keySet(), titleId).isEmpty(), layout = all.containsKey(GameLayouts.key(titleId));
-        return settings && layout ? "Its own settings and layout" : settings ? "Its own settings" : layout ? "Its own layout" : "As for all games";
+        return settings && layout ? "独立设置和布局" : settings ? "独立设置" : layout ? "独立布局" : "与所有游戏相同";
     }
     /** Where a row writes: the game's own pref on a game's page, else every game's */
     private String k(String key) { return ControllerSettings.gameKey(key, titleId); }
@@ -82,98 +82,98 @@ public final class TouchPage extends Activity {
         LinearLayout content = PUi.page(this, frame, 900);
         titleId = getIntent().getStringExtra("title_id");
         String name = getIntent().getStringExtra("name");
-        content.addView(titleId == null ? PUi.header(this, PUi.back(this, v -> finish()), "On-screen controller", "For all games", null)
-                : PUi.header(this, PUi.back(this, v -> finish()), "On-screen controller", name != null ? name + ": its own settings" : "This game's own settings", null));
+        content.addView(titleId == null ? PUi.header(this, PUi.back(this, v -> finish()), "屏幕触控", "适用于所有游戏", null)
+                : PUi.header(this, PUi.back(this, v -> finish()), "屏幕触控", name != null ? name + "：独立设置" : "此游戏的独立设置", null));
         preview = TouchControls.withoutHost(this);
         if (titleId != null) preview.setGame(titleId);
         preview.onLaidOut = () -> preview.post(() -> shownRow.value(ControllerSettings.shownLabel(preview.laidOut())));   // after the layout pass it runs in
         preview.onTap = () -> { if (!oldLayoutWaits()) TouchEditor.open(this, titleId); };   // full screen: edit, or Try the controls there
         View box = previewBox(this, preview);
         PUi.add(content, box, 8, (LinearLayout.LayoutParams) box.getLayoutParams());   // its own params: centred
-        PUi.add(content, PUi.small(this, "Tap the preview to edit and try the controls full screen."), 6);
+        PUi.add(content, PUi.small(this, "点击预览可编辑并全屏试用触控。"), 6);
 
-        LinearLayout layout = card(content, "Layout");
-        layout.addView(row("touch-controls", "Edit layout", titleId == null ? "For all games. A game's own layout is edited on its game page or in the game." : "This game's own layout. Its first change starts from the layout for all games.",
+        LinearLayout layout = card(content, "布局");
+        layout.addView(row("touch-controls", "编辑布局", titleId == null ? "适用于所有游戏。单个游戏的独立布局可在其游戏页面或游戏内编辑。" : "此游戏的独立布局。首次修改会从所有游戏的布局开始。",
                 v -> { if (!oldLayoutWaits()) TouchEditor.open(this, titleId); }).chevron(this).view);
         if (titleId == null) {
-            gamesRow = row("game", "Games with their own layout", null, v -> games()).chevron(this);
+            gamesRow = row("game", "拥有独立布局的游戏", null, v -> games()).chevron(this);
             layout.addView(gamesRow.view);
         }
-        shownRow = row("buttons", "Buttons shown", null, v -> { if (!oldLayoutWaits()) preview.buttons(() -> {}); }).chevron(this);
+        shownRow = row("buttons", "显示的按键", null, v -> { if (!oldLayoutWaits()) preview.buttons(() -> {}); }).chevron(this);
         layout.addView(shownRow.view);
         if (titleId == null) {   // the editor's grid, for every game
-            layout.addView(toggle("view-covers", "Snap to grid", "A moved control lands on the grid", "grid", ControllerSettings.GRID).view);
-            PUi.Setting grid = row("display", "Grid size", prefs().getInt("grid_size", ControllerSettings.GRID_DP) + " dp", null).chevron(this);
+            layout.addView(toggle("view-covers", "对齐网格", "移动控件时会落在网格上", "grid", ControllerSettings.GRID).view);
+            PUi.Setting grid = row("display", "网格大小", prefs().getInt("grid_size", ControllerSettings.GRID_DP) + " dp", null).chevron(this);
             grid.view.setOnClickListener(v -> {
                 int[] sizes = ControllerSettings.GRID_SIZES;
                 String[] names = new String[sizes.length];
                 int at = 0, now = prefs().getInt("grid_size", ControllerSettings.GRID_DP);
                 for (int k = 0; k < sizes.length; k++) { names[k] = sizes[k] + " dp"; if (sizes[k] == now) at = k; }
-                new dev.peanuts.ui.Sheet(this).setTitle("Grid size").setSingleChoiceItems(names, at, (d, w) -> {
+                new dev.peanuts.ui.Sheet(this).setTitle("网格大小").setSingleChoiceItems(names, at, (d, w) -> {
                     prefs().edit().putInt("grid_size", sizes[w]).commit();
                     grid.value(names[w]);
                     d.dismiss();
                 }).setNegativeButton("Cancel", null).show();
             });
             layout.addView(grid.view);
-            backdropRow = row("picture", "Editor background", backdropLabel(), v -> backdrop()).chevron(this);   // under the editor and the preview
+            backdropRow = row("picture", "编辑器背景", backdropLabel(), v -> backdrop()).chevron(this);   // under the editor and the preview
             layout.addView(backdropRow.view);
 
-            LinearLayout share = card(content, "Share");   // the file holds everything of the controller (Pnc)
-            share.addView(row("share", "Export layout", "The layouts for all games and each game, the colors, the settings and the skins in use, as a .pnc file", v -> startActivityForResult(
+            LinearLayout share = card(content, "分享");   // the file holds everything of the controller (Pnc)
+            share.addView(row("share", "导出布局", "将所有游戏和各游戏的布局、颜色、设置及使用中的皮肤导出为 .pnc 文件", v -> startActivityForResult(
                     new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")   // not JSON: the name keeps .pnc
                             .putExtra(Intent.EXTRA_TITLE, TouchColors.layout(this).name + ".pnc"), EXPORT)).view);
-            share.addView(row("download", "Import layout", "A .pnc file, an ARMSX2 profile or skin, a RetroArch overlay or a skin (.zip); pick a profile and its skin together", v -> startActivityForResult(
+            share.addView(row("download", "导入布局", ".pnc 文件、ARMSX2 配置或皮肤、RetroArch 覆盖层或皮肤（.zip）；可同时选择配置及其皮肤", v -> startActivityForResult(
                     new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), IMPORT)).view);
         }
 
-        LinearLayout show = card(content, "Show");
-        PUi.Setting mode = row("eye", "Show", modeLabel(TouchControls.mode(this, titleId)), null).chevron(this);
+        LinearLayout show = card(content, "显示");
+        PUi.Setting mode = row("eye", "显示", modeLabel(TouchControls.mode(this, titleId)), null).chevron(this);
         mode.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Show"))
                 .setSingleChoiceItems(TouchControls.MODE_NAMES, TouchControls.mode(this, titleId), (d, w) -> { prefs().edit().putInt(k("mode"), w).commit(); mode.value(modeLabel(w)); d.dismiss(); })
                 .setNegativeButton("Cancel", null).show());
         show.addView(mode.view);
-        PUi.Setting after = row("clock", "Hide after no touch", afterLabel(prefs().getInt(r("hide_after"), ControllerSettings.HIDE_AFTER)), null).chevron(this);
+        PUi.Setting after = row("clock", "无触控后隐藏", afterLabel(prefs().getInt(r("hide_after"), ControllerSettings.HIDE_AFTER)), null).chevron(this);
         after.view.setOnClickListener(v -> {
             int[] secs = dev.peanuts.touch.AutoHide.AFTER;
             String[] names = new String[secs.length];
             int at = 0, now = prefs().getInt(r("hide_after"), ControllerSettings.HIDE_AFTER);
-            for (int k = 0; k < secs.length; k++) { names[k] = secs[k] == 0 ? "Off" : secs[k] + " s"; if (secs[k] == now) at = k; }
-            new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Hide after no touch")).setSingleChoiceItems(names, at, (d, w) -> {
+            for (int k = 0; k < secs.length; k++) { names[k] = secs[k] == 0 ? "关闭" : secs[k] + " 秒"; if (secs[k] == now) at = k; }
+            new dev.peanuts.ui.Sheet(this).setTitle("无触控后隐藏").setSingleChoiceItems(names, at, (d, w) -> {
                 prefs().edit().putInt(k("hide_after"), secs[w]).commit();
                 after.value(afterLabel(secs[w]));
                 d.dismiss();
             }).setNegativeButton("Cancel", null).show();
         });
         show.addView(after.view);
-        PUi.Setting button = toggle("eye", "Show / hide button", "The small button at the top centre that hides the controls", "button", ControllerSettings.BUTTON);
+        PUi.Setting button = toggle("eye", "显示 / 隐藏按钮", "顶部中央用于隐藏触控的小按钮", "button", ControllerSettings.BUTTON);
         button.toggle.setOnCheckedChangeListener((b, on) -> { prefs().edit().putBoolean(k("button"), on).commit(); Icons.tile(tile(button), on ? "eye" : "eye-off"); preview.reload(); });
         Icons.tile(tile(button), button.toggle.isChecked() ? "eye" : "eye-off");
         show.addView(button.view);
 
-        LinearLayout look = card(content, "Look");
-        look.addView(slider("scale", "Size", "scale", ControllerSettings.SIZE, 60, 150));
-        look.addView(slider("layers", "Opacity", "opacity", ControllerSettings.OPACITY, 10, 100));
-        look.addView(toggle("aspect", "Fit to screen", "Shrinks the controls on a short screen", "fit", ControllerSettings.FIT).view);
+        LinearLayout look = card(content, "外观");
+        look.addView(slider("scale", "大小", "scale", ControllerSettings.SIZE, 60, 150));
+        look.addView(slider("layers", "不透明度", "opacity", ControllerSettings.OPACITY, 10, 100));
+        look.addView(toggle("aspect", "适应屏幕", "在较矮的屏幕上缩小控件", "fit", ControllerSettings.FIT).view);
         if (titleId == null) {   // the spacing and the colours are for every game
-            look.addView(row("aim", "Spacing and offset", "Landscape and portrait", v -> spacing()).chevron(this).view);
-            colorsRow = row("prism", "Colors", null, v -> TouchColors.open(this)).chevron(this);
+            look.addView(row("aim", "间距与偏移", "横屏和竖屏", v -> spacing()).chevron(this).view);
+            colorsRow = row("prism", "颜色", null, v -> TouchColors.open(this)).chevron(this);
             look.addView(colorsRow.view);
         }
-        skinRow = row("picture", "Skin", null, v -> TouchSkins.open(this, titleId, name)).chevron(this);   // for all games, or this game's own
+        skinRow = row("picture", "皮肤", null, v -> TouchSkins.open(this, titleId, name)).chevron(this);   // for all games, or this game's own
         look.addView(skinRow.view);
 
-        LinearLayout feel = card(content, "Feel");
-        feel.addView(toggle("haptics", "Vibrate on press", null, "haptics", ControllerSettings.HAPTICS).view);
-        feel.addView(toggle("beside", "Touch beside the buttons", "Goes to the game's touch screen", "beside", ControllerSettings.BESIDE).view);
+        LinearLayout feel = card(content, "手感");
+        feel.addView(toggle("haptics", "按下时振动", null, "haptics", ControllerSettings.HAPTICS).view);
+        feel.addView(toggle("beside", "按键旁触控", "传递到游戏的触摸屏", "beside", ControllerSettings.BESIDE).view);
         feel.addView(stickRow(false));
         feel.addView(stickRow(true));
-        feel.addView(slider("motion", "Swipe sensitivity", "swipe", ControllerSettings.SWIPE, 25, 300));
+        feel.addView(slider("motion", "滑动灵敏度", "swipe", ControllerSettings.SWIPE, 25, 300));
 
         if (titleId != null) {   // a game's page: its own settings go, every game's stay
-            LinearLayout reset = card(content, "This game");
-            reset.addView(row("undo", "Use the settings for all games", "Removes what is set here for this game; its own layout stays", v -> PUi.confirmDanger(this, "Use the settings for all games?",
-                    "Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).", "Use them", () -> {
+            LinearLayout reset = card(content, "此游戏");
+            reset.addView(row("undo", "使用所有游戏的设置", "移除此游戏在此处的独立设置；独立布局会保留", v -> PUi.confirmDanger(this, "使用所有游戏的设置？",
+                    "此游戏在本页的所有独立设置会被移除，并重新使用所有游戏的设置。其独立布局会保留（编辑布局 > 重置）。", "使用", () -> {
                         SharedPreferences.Editor e = prefs().edit();
                         for (String own : ControllerSettings.owned(prefs().getAll().keySet(), titleId)) e.remove(own);
                         e.commit();
@@ -183,9 +183,9 @@ public final class TouchPage extends Activity {
             return;
         }
 
-        LinearLayout reset = card(content, "Reset");
-        reset.addView(row("undo", "Reset the controls", "Size, Opacity, Fit, Vibrate and Spacing back to the defaults; the layout stays", v -> PUi.confirmDanger(this, "Reset the controls?",
-                "Size, Opacity, Fit to screen, Vibrate on press and Spacing and offset go back to their defaults, for every game. The layout, Show and the grid stay.", "Reset", this::resetSettings)).chevron(this).view);
+        LinearLayout reset = card(content, "重置");
+        reset.addView(row("undo", "重置触控设置", "大小、不透明度、适应屏幕、振动和间距恢复默认；布局会保留", v -> PUi.confirmDanger(this, "重置触控设置？",
+                "所有游戏的大小、不透明度、适应屏幕、按下时振动、间距与偏移都会恢复默认设置。布局、显示方式和网格会保留。", "重置", this::resetSettings)).chevron(this).view);
         PadFocus.watch(getWindow());
     }
 
@@ -209,10 +209,10 @@ public final class TouchPage extends Activity {
     private View stickRow(boolean right) {
         int count = right ? 4 : 3;
         String[] names = java.util.Arrays.copyOf(TouchControls.STICK_NAMES, count);
-        PUi.Setting row = row("controller", right ? "Right stick" : "Left stick", null, null).chevron(this);
+        PUi.Setting row = row("controller", right ? "右摇杆" : "左摇杆", null, null).chevron(this);
         Runnable value = () -> row.value(stickLabel(StickFloat.mode(stickNow(right))));
         value.run();
-        row.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(right ? "Right stick" : "Left stick")
+        row.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(right ? "右摇杆" : "左摇杆")
                 .setSingleChoiceItems(names, StickFloat.mode(stickNow(right)), (d, w) -> {
                     if (titleId == null) TouchControls.stickMode(this, right, StickFloat.MODES[w]);
                     else prefs().edit().putString(k(right ? "stick_r" : "stick_l"), StickFloat.MODES[w]).commit();   // a game's own: over any layout's mode
@@ -230,29 +230,29 @@ public final class TouchPage extends Activity {
 
     /** A stick mode's value: what it does */
     private static String stickLabel(int m) {
-        return m == StickFloat.FLOATING ? "Floating: it comes to your thumb near it" : m == StickFloat.HIDDEN ? "Hidden: anywhere on its half, drawn under your thumb"
-                : m == StickFloat.SWIPE ? "Swipe: turns the camera as you swipe its half" : "Fixed: where it is drawn";
+        return m == StickFloat.FLOATING ? "浮动：跟随附近的拇指出现" : m == StickFloat.HIDDEN ? "隐藏：所在半屏任意位置，画在拇指下方"
+                : m == StickFloat.SWIPE ? "滑动：在该半屏滑动即可转动视角" : "固定：保持在绘制位置";
     }
 
     /** Games with their own layout's value: how many */
-    private static String gamesLabel(int n) { return n == 0 ? "None" : n == 1 ? "1 game" : n + " games"; }
+    private static String gamesLabel(int n) { return n == 0 ? "无" : n == 1 ? "1 个游戏" : n + " 个游戏"; }
 
     /** Games with their own layout: each by name; open one to reset it, so it uses the layout for all games again */
     private void games() {
         java.util.List<String> ids = new java.util.ArrayList<>(GameLayouts.games(prefs().getAll()));
         if (ids.isEmpty()) {
-            new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Games with their own layout"))
-                    .setMessage(Zh.t("None yet. In a game, Edit layout changes that game's own layout first.")).setPositiveButton("OK", null).show();
+            new dev.peanuts.ui.Sheet(this).setTitle("拥有独立布局的游戏")
+                    .setMessage("暂无。在游戏内，“编辑布局”会先修改该游戏的独立布局。").setPositiveButton("确定", null).show();
             return;
         }
         String[] names = new String[ids.size()];
         for (int k = 0; k < names.length; k++) names[k] = dev.peanuts.build.BuildLogShare.gameName(this, ids.get(k));
-        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Games with their own layout"))
-                .setItems(names, (d, k) -> Ui.confirmDanger(this, "Reset " + names[k] + "'s layout?", "It uses the layout for all games again.", "Reset", () -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("拥有独立布局的游戏")
+                .setItems(names, (d, k) -> Ui.confirmDanger(this, "重置 " + names[k] + " 的布局？", "它将重新使用所有游戏的布局。", "重置", () -> {
                     prefs().edit().remove(GameLayouts.key(ids.get(k))).commit();   // only that game's own layout
                     gamesRow.value(gamesLabel(GameLayouts.games(prefs().getAll()).size()));
                 }))
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton("关闭", null).show();
     }
 
     /** Reset the controls: the Look and Feel rows back to ControllerSettings' defaults (their prefs removed), the layout untouched; the page is built again to show them */
@@ -266,19 +266,19 @@ public final class TouchPage extends Activity {
     /** A layout moved in groups by an earlier version moves over in the first game, where the picture's place is known: editing here would keep it for a guessed picture */
     private boolean oldLayoutWaits() {
         if (!preview.legacyPending()) return false;
-        new dev.peanuts.ui.Sheet(this).setTitle(Zh.t("Start a game first"))
-                .setMessage(Zh.t("The controls you moved in an earlier version move over to the new layout the first time a game runs, because the picture's place is known only there. Edit the layout after that."))
-                .setPositiveButton("OK", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("请先启动一次游戏")
+                .setMessage("旧版本中移动过的控件会在游戏首次运行时迁移到新布局，因为只有那时才能确定画面的位置。请在之后编辑布局。")
+                .setPositiveButton("确定", null).show();
         return true;
     }
 
     /** Hide after no touch's value */
-    private static String afterLabel(int s) { return s <= 0 ? "Off" : "After " + s + " s. Tap the screen to bring it back"; }
+    private static String afterLabel(int s) { return s <= 0 ? "关闭" : s + " 秒后隐藏。点击屏幕即可重新显示"; }
 
     /** Show's value: what each choice does */
     private static String modeLabel(int m) {
-        return m == TouchControls.MODE_AUTO ? "Auto: hides when you use a controller, back when it disconnects"
-                : m == TouchControls.MODE_ON ? "On: also while you use a controller" : "Off: never shown";
+        return m == TouchControls.MODE_AUTO ? "自动：使用手柄时隐藏，断开后恢复"
+                : m == TouchControls.MODE_ON ? "开启：使用手柄时也显示" : "关闭：从不显示";
     }
 
     /** The preview: the controls laid out for the game's window in landscape (so for the layout a game gets), drawn smaller, at most 480 dp wide */
@@ -296,7 +296,7 @@ public final class TouchPage extends Activity {
                 super.onMeasure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(gameH * s), MeasureSpec.EXACTLY));
             }
         };
-        box.setContentDescription("Preview of the on-screen controller");
+        box.setContentDescription("屏幕触控预览");
         box.setBackground(PUi.round(Color.BLACK, PUi.dp(a, 12), 0, 0));
         box.setClipToOutline(true);
         box.addView(preview, new FrameLayout.LayoutParams(gameW, gameH));
@@ -341,7 +341,7 @@ public final class TouchPage extends Activity {
         SeekBar sb = new SeekBar(this);
         sb.setMax((hi - lo) / SLIDER_STEP);
         sb.setProgress(Math.round((prefs().getFloat(r(key), dflt) * 100 - lo) / SLIDER_STEP));
-        sb.setContentDescription(title);
+        sb.setContentDescription(dev.peanuts.ui.Zh.t(title));
         Runnable value = () -> s.value((lo + sb.getProgress() * SLIDER_STEP) + " %");
         value.run();
         sliders.add(() -> sb.setProgress(Math.round((prefs().getFloat(r(key), dflt) * 100 - lo) / SLIDER_STEP)));
@@ -367,8 +367,8 @@ public final class TouchPage extends Activity {
 
     private void backdrop() {
         int at = java.util.Arrays.asList(EditorBackdrop.MODES).indexOf(EditorBackdrop.mode(this));
-        new dev.peanuts.ui.Sheet(this).setTitle("Editor background")
-                .setMessage("What the layout editor and the preview show where the game's picture goes. A game's last picture is kept on your phone when you leave the game.")
+        new dev.peanuts.ui.Sheet(this).setTitle("编辑器背景")
+                .setMessage("布局编辑器和预览中显示在游戏画面位置的内容。离开游戏时，游戏最后一帧会保留在你的手机上。")
                 .setSingleChoiceItems(EditorBackdrop.NAMES, at, (d, k) -> {
                     d.dismiss();
                     if (EditorBackdrop.OWN.equals(EditorBackdrop.MODES[k]))
@@ -383,7 +383,7 @@ public final class TouchPage extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ok) { prefs().edit().putString(EditorBackdrop.PREF, EditorBackdrop.OWN).commit(); refresh(); }
-                else new dev.peanuts.ui.Sheet(this).setTitle("Not a picture").setMessage("Nothing was changed. Pick a picture, for example a screenshot.").setPositiveButton("OK", null).show();
+                else new dev.peanuts.ui.Sheet(this).setTitle("不是图片").setMessage("未做任何更改。请选择一张图片，例如截图。").setPositiveButton("确定", null).show();
             });
         }, "backdrop").start();
     }
@@ -417,8 +417,8 @@ public final class TouchPage extends Activity {
             boolean done = ok;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (done) dev.peanuts.ui.Toasts.makeText(this, "Layout, colors and skins exported", android.widget.Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
-                else failed("The file was not written", "Your controller is as it was. Pick another place and try again.");
+                if (done) dev.peanuts.ui.Toasts.makeText(this, "已导出布局、颜色和皮肤", android.widget.Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
+                else failed("文件未写入", "触控设置保持不变。请另选位置后重试。");
             });
         }, "controls-export").start();
     }
@@ -438,7 +438,7 @@ public final class TouchPage extends Activity {
                     byte[] f = bytes(u);
                     if (f == null) {   // over Pnc.MAX_FILE: only an ARMSX2 backup (save states and all) is read, streamed for its touch profiles
                         try (InputStream s = getContentResolver().openInputStream(u)) { f = s == null ? null : Pnc.armsx2Backup(s); }
-                        if (f == null) throw new IllegalArgumentException("It is larger than " + (Pnc.MAX_FILE >> 20) + " MB: not an on-screen controller's file.");
+                        if (f == null) throw new IllegalArgumentException("它超过 " + (Pnc.MAX_FILE >> 20) + " MB，不是屏幕触控配置文件。");
                     }
                     in.add(new Pnc.Input(fileName(u), f));
                 }
@@ -448,20 +448,20 @@ public final class TouchPage extends Activity {
                     SkinZip.Skin k = skin(root, s.getKey(), s.getValue());   // checked as the skin page checks one, then thrown away until the answer
                     SkinZip.discard(root);
                     skins.put(s.getKey(), k);
-                    if (!k.unused.isEmpty()) b.left.add(k.name + "'s " + String.join(", ", k.unused));
+                    if (!k.unused.isEmpty()) b.left.add(k.name + " 的 " + String.join("、", k.unused));
                 }
             } catch (IllegalArgumentException e) {
                 why = e.getMessage();
             } catch (IOException | SecurityException e) {
                 android.util.Log.w("nxnative", "on-screen controls: import failed: " + e);
-                why = "It could not be read.";
+                why = "无法读取。";
             }
             SkinZip.discard(root);
             Pnc.Bundle got = b;
             String w = why;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (w != null) failed("The file was not imported", w + " Nothing was changed.");
+                if (w != null) failed("文件未导入", w + " 未做任何更改。");
                 else ask(got, skins);
             });
         }, "controls-import").start();
@@ -474,47 +474,47 @@ public final class TouchPage extends Activity {
             Skins.check(new File(root, SkinZip.INSTALLING), s);
             return s;
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("The skin " + key + " cannot be used: " + e.getMessage());
+            throw new IllegalArgumentException("无法使用皮肤 " + key + "：" + e.getMessage());
         }
     }
 
     /** What the import changes, asked before it is kept */
     private void ask(Pnc.Bundle b, Map<String, SkinZip.Skin> skins) {
         File root = Skins.root(this);
-        String from = b.source.get("from"), title, yes = "Use it";
+        String from = b.source.get("from"), title, yes = "使用";
         StringBuilder m = new StringBuilder();
         if (b.whole) {
-            title = "Replace your layout and colors?";
-            yes = "Replace";
+            title = "替换你的布局和颜色？";
+            yes = "替换";
             java.util.Set<String> games = new java.util.TreeSet<>(b.games.keySet());
             games.addAll(b.gameSettings.keySet());
-            m.append("The layout for all games, the colors and the settings become the file's");
-            if (!games.isEmpty()) m.append(games.size() == 1 ? ", and so do one game's own layout and settings" : ", and so do " + games.size() + " games' own layouts and settings");
-            m.append(". Other games keep theirs.");
+            m.append("所有游戏的布局、颜色和设置将改为文件中的内容");
+            if (!games.isEmpty()) m.append(games.size() == 1 ? "，其中一个游戏的独立布局和设置也会被替换" : "，" + games.size() + " 个游戏的独立布局和设置也会被替换");
+            m.append("。其他游戏保留各自设置。");
         } else if (b.layout != null && !b.screensOnly) {   // version 1
-            title = "Replace your layout and colors?";
-            yes = "Replace";
-            m.append("The layout for all games and the colors become the file's. Games with their own layout keep it.");
+            title = "替换你的布局和颜色？";
+            yes = "替换";
+            m.append("所有游戏的布局和颜色将改为文件中的内容。拥有独立布局的游戏会保留自己的布局。");
         } else if (b.layout != null) {
             boolean ra = "RetroArch".equals(from);
-            title = ra ? "Use the RetroArch layout?" : "Use the " + from + " profile?";
-            m.append("The layout for all games on this screen becomes the ").append(ra ? "overlay's " : "profile's ").append(b.taken)
-                    .append(" controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.");
+            title = ra ? "使用 RetroArch 布局？" : "使用 " + from + " 配置？";
+            m.append("此屏幕上所有游戏的布局将改为").append(ra ? "覆盖层的 " : "配置的 ").append(b.taken)
+                    .append(" 个按键；它没有的按键会被隐藏。颜色、其他屏幕和拥有独立布局的游戏保持不变。");
         } else {
-            title = skins.size() == 1 ? "Use the skin " + skins.values().iterator().next().name + "?" : "Use these skins?";
-            m.append("It is kept on this device and used for all games.");
+            title = skins.size() == 1 ? "使用皮肤 " + skins.values().iterator().next().name + "？" : "使用这些皮肤？";
+            m.append("它们会保存在本设备上并用于所有游戏。");
         }
         List<String> names = new ArrayList<>();
         for (SkinZip.Skin s : skins.values()) names.add(s.name);
-        if (b.layout != null && !skins.isEmpty()) m.append(b.whole ? " Its skins come with it: " + String.join(", ", names) + "." : " Its skin " + String.join(", ", names) + " is kept on this device and used for all games.");
+        if (b.layout != null && !skins.isEmpty()) m.append(b.whole ? " 附带的皮肤：" + String.join("、", names) + "。" : " 其皮肤 " + String.join("、", names) + " 会保存在本设备上并用于所有游戏。");
         for (SkinZip.Skin s : skins.values()) {
             SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;
-            if (old != null) m.append(" The skin ").append(old.name).append(" on this device is replaced.");
+            if (old != null) m.append(" 本设备上的皮肤 ").append(old.name).append(" 将被替换。");
         }
         List<String> designs = Pnc.replacedDesigns(b, prefs().getAll());
-        if (!designs.isEmpty()) m.append(designs.size() == 1 ? " Your design " + designs.get(0) + " is replaced by the file's." : " Your designs " + String.join(", ", designs) + " are replaced by the file's.");
-        if (!b.left.isEmpty()) m.append(" Left out, as there is no place for them here: ").append(String.join(", ", b.left)).append('.');
-        if (b.revision > Pnc.REVISION) m.append(" Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.");
+        if (!designs.isEmpty()) m.append(designs.size() == 1 ? " 你的设计 " + designs.get(0) + " 将被文件中的设计替换。" : " 你的设计 " + String.join("、", designs) + " 将被文件中的设计替换。");
+        if (!b.left.isEmpty()) m.append(" 因此处没有对应位置而略过：").append(String.join("、", b.left)).append("。");
+        if (b.revision > Pnc.REVISION) m.append(" 由更新版本的 Peanuts 创建：此版本未使用的内容会保留，并可在导出时一并导出。");
         Ui.confirmDanger(this, title, m.toString(), yes, () -> keep(b));
     }
 
@@ -554,9 +554,9 @@ public final class TouchPage extends Activity {
             String w = why;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (w != null) { failed("The file was not imported", "It could not be kept on this device (" + w + ")."); return; }
+                if (w != null) { failed("文件未导入", "无法保存在本设备上（" + w + "）。"); return; }
                 refresh();
-                dev.peanuts.ui.Toasts.makeText(this, b.layout == null ? "Skin imported and in use" : "Layout imported", android.widget.Toast.LENGTH_SHORT).show();
+                dev.peanuts.ui.Toasts.makeText(this, b.layout == null ? "皮肤已导入并启用" : "布局已导入", android.widget.Toast.LENGTH_SHORT).show();
             });
         }, "controls-import").start();
     }
@@ -578,7 +578,7 @@ public final class TouchPage extends Activity {
     /** The skins of a bundle fit on the device: twice their size (unpacked to check, then kept) and 64 MB to spare; else IllegalArgumentException */
     private static void room(File root, Pnc.Bundle b) {
         long need = 2 * Pnc.skinBytes(b) + (64L << 20), free = (root.isDirectory() ? root : root.getParentFile()).getUsableSpace();
-        if (Pnc.skinBytes(b) > 0 && free < need) throw new IllegalArgumentException("There is not enough free storage for its skins (" + (need >> 20) + " MB needed).");
+        if (Pnc.skinBytes(b) > 0 && free < need) throw new IllegalArgumentException("没有足够的可用存储空间来保存其皮肤（需要 " + (need >> 20) + " MB）。");
     }
 
     /** A picked file's name ("" when the picker gives none) */
@@ -591,7 +591,7 @@ public final class TouchPage extends Activity {
         return "";
     }
 
-    private void failed(String title, String what) { new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(what).setPositiveButton("OK", null).show(); }
+    private void failed(String title, String what) { new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(what).setPositiveButton("确定", null).show(); }
 
     /** Spacing and offset, for landscape and portrait apart: four sliders of -20 to 20 % of the screen each, kept at once */
     private void spacing() {
@@ -608,9 +608,9 @@ public final class TouchPage extends Activity {
                         SHIFT_WORDS[k][1], SHIFT_WORDS[k][2], i -> { prefs().edit().putFloat(key, (i - max) / 100f).commit(); preview.reload(); }));
             }
         };
-        box.group(dev.peanuts.ui.Sheet.tabs(this, new String[] {"Landscape", "Portrait"}, 0, i -> { land[0] = i == 0; fill.run(); }));
+        box.group(dev.peanuts.ui.Sheet.tabs(this, new String[] {"横屏", "竖屏"}, 0, i -> { land[0] = i == 0; fill.run(); }));
         box.group(sliders);
         fill.run();
-        PUi.sheet(this, "Spacing and offset", box).setPositiveButton("Done", null).show();
+        PUi.sheet(this, "间距与偏移", box).setPositiveButton("完成", null).show();
     }
 }

@@ -44,7 +44,7 @@ final class GitHubTextStyle {
     static TextView view(Context c, List<GitHubText.Block> blocks) {
         TextView t = PUi.text(c, "", 15, R.color.bn_text, 400);
         t.setLineSpacing(PUi.dp(c, 3), 1f);
-        t.setText(styled(c, blocks, t.getPaint()));
+        t.setText(dev.peanuts.ui.Zh.t(styled(c, blocks, t.getPaint())));
         t.setOnTouchListener((v, e) -> tapLink((TextView) v, e));
         t.setFocusable(true);
         int r = PUi.dp(c, 14), w = PUi.dp(c, 3), p = PUi.dp(c, 10);

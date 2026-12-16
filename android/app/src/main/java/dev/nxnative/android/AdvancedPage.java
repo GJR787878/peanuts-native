@@ -148,8 +148,8 @@ final class AdvancedPage {
             t.addView(Ui.tag(a, "Experimental", true), bp);
         }
         box.addView(t, Ui.fill());
-        if (!r.tryIf.isEmpty()) box.addView(Ui.small(a, "Try this if " + r.tryIf + "."), Ui.fill());
-        box.addView(Ui.small(a, "Auto: " + r.deflt + (glob != null ? ". Settings: " + r.optionLabel(glob) + "." : ".")), Ui.fill());
+        if (!r.tryIf.isEmpty()) box.addView(Ui.small(a, Zh.t("Try this if ") + Zh.t(r.tryIf) + "。"), Ui.fill());
+        box.addView(Ui.small(a, Zh.t("Auto: ") + Zh.t(r.deflt) + (glob != null ? "。设置：" + Zh.t(r.optionLabel(glob)) + "。" : "。")), Ui.fill());
         if (r.experimental() && !r.warn.isEmpty()) {
             TextView w = Ui.small(a, r.warn);
             w.setTextColor(Ui.col(a, R.color.bn_danger));
@@ -220,15 +220,15 @@ final class AdvancedPage {
     private static View tapRow(MainActivity a, AdvancedTable.Row r, String titleId) {
         String own = AdvancedSettings.own(a, r.name, titleId), glob = titleId == null ? null : AdvancedSettings.own(a, r.name, null);
         Ui.Setting s = new Ui.Setting(a, r.developer() ? "🛠" : "⚙", r.developer() ? r.name : r.title(), null);
-        String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + " (from Settings)" : "Auto" + (r.deflt.isEmpty() ? "" : ": " + r.deflt);
+        String shown = own != null ? Zh.t(r.optionLabel(own)) : glob != null ? Zh.t(r.optionLabel(glob)) + "（来自设置）" : "自动" + (r.deflt.isEmpty() ? "" : "：" + Zh.t(r.deflt));
         if (r.owned()) {
-            s.value("Set in " + r.owner + ".");
+            s.value("设置于 " + Zh.t(r.owner) + "。");
             s.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(a).setTitle(r.title()).setMessage("此项有自己的控制器：" + r.owner + "。").setPositiveButton("OK", null).show());
         } else {
             s.value(shown).chevron(a);
             s.view.setOnClickListener(v -> edit(a, r, titleId, s));
         }
-        s.note(r.developer() ? AdvancedSettings.meaning(a, r.name) : r.tryIf.isEmpty() || r.owned() ? null : "Try this if " + r.tryIf + ".");
+        s.note(r.developer() ? AdvancedSettings.meaning(a, r.name) : r.tryIf.isEmpty() || r.owned() ? null : Zh.t("Try this if ") + Zh.t(r.tryIf) + "。");
         s.note.setMaxLines(8);
         s.value.setMaxLines(6);
         if (r.experimental()) s.badge("Experimental");
@@ -242,15 +242,15 @@ final class AdvancedPage {
         t.setSingleLine(true);
         double[] range = r.range();
         t.setInputType(r.type.equals("number") ? InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        if (cur != null) t.setText(cur);
+        if (cur != null) t.setText(Zh.t(cur));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        String hint = (r.type.equals("number") && range != null ? "A number from " + trim(range[0]) + " to " + trim(range[1]) + (r.unit().isEmpty() ? "" : " " + r.unit()) + ". " : "The value after " + r.name + "=. ")
-                + "Empty or Auto writes nothing." + (r.experimental() ? "\n" + r.warn : "");
+        String hint = (r.type.equals("number") && range != null ? "数值范围 " + trim(range[0]) + " 到 " + trim(range[1]) + (r.unit().isEmpty() ? "" : " " + r.unit()) + "。" : "填写 " + r.name + "= 后面的值。")
+                + "留空或“自动”不会写入任何内容。" + (r.experimental() ? "\n" + Zh.t(r.warn) : "");
         box.text(hint);
         box.group(t);
         Runnable after = () -> {
             String own = AdvancedSettings.own(a, r.name, titleId);
-            s.value(own != null ? r.optionLabel(own) : "Auto" + (r.deflt.isEmpty() ? "" : ": " + r.deflt));
+            s.value(own != null ? Zh.t(r.optionLabel(own)) : "自动" + (r.deflt.isEmpty() ? "" : "：" + Zh.t(r.deflt)));
             s.tag(a, own != null ? "Changed" : null, false);
         };
         Ui.sheet(a, r.developer() ? r.name : r.title(), box).setPositiveButton("Save", (x, w) -> {

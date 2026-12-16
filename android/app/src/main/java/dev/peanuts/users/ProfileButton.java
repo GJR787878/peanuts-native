@@ -44,7 +44,7 @@ public final class ProfileButton {
         UsersPort.User now = current(a, users);
         item.content(UserFace.box(a, now.name, UserPictures.of(a.getFilesDir(), now.uid, users.indexOf(now)), HomeBar.ICON, HomeBar.ICON / 2, false));   // round in the capsule
         item.name = now.name;
-        item.setContentDescription(now.name + ", playing now. Profile and switching users");
+        item.setContentDescription(dev.peanuts.ui.Zh.t(now.name + ", playing now. Profile and switching users"));
     }
 
     private static UsersPort.User current(Context c, List<UsersPort.User> users) {
@@ -118,7 +118,7 @@ public final class ProfileButton {
             c.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 16), PUi.col(a, on ? R.color.bn_banana : R.color.bn_card_stroke), PUi.dp(a, on ? 2 : 1))));
             c.setFocusable(true);
             c.setClickable(true);
-            c.setContentDescription(u.name + (on ? ", playing now" : ""));
+            c.setContentDescription(dev.peanuts.ui.Zh.t(u.name + (on ? ", playing now" : "")));
             c.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, i), 112, 14, false));
             TextView n = PUi.text(a, u.name, 16, R.color.bn_text, 700);
             n.setSingleLine(true);

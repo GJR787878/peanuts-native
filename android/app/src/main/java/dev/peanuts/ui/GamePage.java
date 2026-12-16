@@ -454,7 +454,7 @@ public final class GamePage {
         if (m == null) return null;
         TextView t = PUi.chip(c, m);
         t.setSingleLine(true);
-        t.setContentDescription(m.equals(dev.peanuts.build.Kits.MARK) ? "Unsigned build kit, not checked by the project" : "Built with an unsigned build kit: needs a signed kit");
+        t.setContentDescription(dev.peanuts.ui.Zh.t(m.equals(dev.peanuts.build.Kits.MARK) ? "Unsigned build kit, not checked by the project" : "Built with an unsigned build kit: needs a signed kit"));
         return t;
     }
 
@@ -478,8 +478,8 @@ public final class GamePage {
         f.meta.accept((icon, v, p) -> a.runOnUiThread(() -> {
             if (icon != null && !chosen && cover.getDrawable() == null) cover.setImageBitmap(icon);
             boolean any = false;
-            if (v != null && !v.isEmpty()) { version.setText(v); version.setVisibility(View.VISIBLE); any = true; }
-            if (p != null && !p.isEmpty()) { publisher.setText(p); publisher.setVisibility(View.VISIBLE); any = true; }
+            if (v != null && !v.isEmpty()) { version.setText(dev.peanuts.ui.Zh.t(v)); version.setVisibility(View.VISIBLE); any = true; }
+            if (p != null && !p.isEmpty()) { publisher.setText(dev.peanuts.ui.Zh.t(p)); publisher.setVisibility(View.VISIBLE); any = true; }
             facts.setVisibility(any ? View.VISIBLE : View.GONE);
         }));
     }
@@ -626,7 +626,7 @@ public final class GamePage {
         t.addView(col, PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription("Shader update available. Optional");
+        t.setContentDescription(dev.peanuts.ui.Zh.t("Shader update available. Optional"));
         View press = update;
         CharSequence said = words;
         t.setOnClickListener(Feel.row(v -> shaderSheet(a, said, press)));
@@ -667,7 +667,7 @@ public final class GamePage {
         t.addView(col, PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription("What's new in the build kit. " + when + (said == null ? "" : ". " + said));
+        t.setContentDescription(dev.peanuts.ui.Zh.t("What's new in the build kit. " + when + (said == null ? "" : ". " + said)));
         t.setOnClickListener(Feel.row(x -> KitsUi.history(a, f.titleId, f.name, inUse(f))));
         newsView = t;
         return t;
@@ -687,15 +687,15 @@ public final class GamePage {
         Facts f = facts;
         List<dev.peanuts.build.KitNotes.Version> h = news;
         if (f == null || h == null) return;
-        BottomScreen.Explain e = start("news", "history", "What's new", f.name + ", build kit", null);
+        BottomScreen.Explain e = start("news", "history", "更新内容", f.name + "，构建套件", null);
         String used = inUse(f);
         e.rows = new ArrayList<>();
         for (int i = 0; i < h.size() && i < 3; i++) {
             dev.peanuts.build.KitNotes.Version v = h.get(i);
             String day = KitsUi.day(v.date), said = firstSentence(v);
-            e.rows.add(new CharSequence[] {v.version + (day == null ? "" : ", " + day) + (v.version.equals(used) ? ", in use" : ""), said});
+            e.rows.add(new CharSequence[] {v.version + (day == null ? "" : "，" + day) + (v.version.equals(used) ? "，正在使用" : ""), said});
         }
-        e.keys = keys(new String[] {"A", "All versions"}, playKeyIf(), new String[] {"B", area == null ? "Home" : "Back"});
+        e.keys = keys(new String[] {"A", "全部版本"}, playKeyIf(), new String[] {"B", area == null ? "主页" : "返回"});
         show(e);
     }
 
@@ -771,7 +771,7 @@ public final class GamePage {
         t.addView(col, upright ? PUi.fill() : PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription(ar.label + (line == null || line.length() == 0 ? "" : ". " + line));
+        t.setContentDescription(dev.peanuts.ui.Zh.t(ar.label + (line == null || line.length() == 0 ? "" : ". " + line)));
         t.setOnClickListener(Feel.row(v -> open(ar.key)));
         return t;
     }
@@ -1147,7 +1147,7 @@ public final class GamePage {
                 if (area.equals(GameAreas.COMPANION) && t.equals("Dual-screen companion")) {   // the catalog read: the tile says it
                     values.put("Companion", val == null ? "" : String.valueOf(val.getText()));
                     TextView tl = tileLines.get(GameAreas.COMPANION);
-                    if (tl != null) { CharSequence l = line(GameAreas.COMPANION); tl.setText(l); tl.setVisibility(l == null || l.length() == 0 ? View.GONE : View.VISIBLE); }
+                    if (tl != null) { CharSequence l = line(GameAreas.COMPANION); tl.setText(dev.peanuts.ui.Zh.t(l)); tl.setVisibility(l == null || l.length() == 0 ? View.GONE : View.VISIBLE); }
                 }
                 return;
             }
@@ -1171,27 +1171,27 @@ public final class GamePage {
                     int on = 0;
                     Map<String, List<View>> gs = rows.get(GameAreas.OPTIONS);
                     if (gs != null) for (List<View> l : gs.values()) for (View r : l) { String t = SettingsPage.title(r); if (t != null && Boolean.TRUE.equals(switches.get(t))) on++; }
-                    return GameAreas.line(sv("Game language"), on == 0 ? null : on + (on == 1 ? " switch on" : " switches on"));
+                    return GameAreas.line("游戏语言", on == 0 ? null : "已开启 " + on + " 项");
                 }
                 case GameAreas.CONTROLS: {
                     String map = values.get("Button mapping");
                     return GameAreas.line(switches.containsKey("Rumble") ? (switches.get("Rumble") ? "Rumble on" : "Rumble off") : null,
-                            map == null ? null : map.startsWith("As in Settings") ? "buttons as in Settings" : "own buttons");
+                            map == null ? null : map.startsWith("As in Settings") ? "与设置中相同" : "自定义按键");
                 }
                 case GameAreas.COMPANION:
-                    return sv("Companion");
+                    return sv("配套应用");
                 case GameAreas.BUILD:
-                    return f.sheet != null ? f.sheet.tileLine() : f.built ? "Rebuild, import again" : "Not built yet";
+                    return f.sheet != null ? f.sheet.tileLine() : f.built ? "重新构建或重新导入" : "尚未构建";
                 case GameAreas.FILES:
-                    return f.scanned ? "Import pack, home screen shortcut" : "Pack, folders and shortcut";
+                    return f.scanned ? "导入整合包、主屏幕快捷方式" : "整合包、文件夹与快捷方式";
                 case GameAreas.HELP:
-                    return f.scanned ? "Build log and title ID" : "Share log, title ID and folders";
+                    return f.scanned ? "构建日志与 Title ID" : "分享日志、Title ID 与文件夹";
                 case GameAreas.ADVANCED: {   // Advanced switches' line says how many are set ("3 set"; none: "Search every switch; ...")
                     String v = values.getOrDefault("Advanced switches", "");
                     int i = 0;
                     while (i < v.length() && Character.isDigit(v.charAt(i))) i++;
                     String n = v.substring(0, i);
-                    return !n.isEmpty() && v.startsWith(n + " set") ? n + (n.equals("1") ? " switch set" : " switches set") + ". For testing" : "For testing. Every switch at Auto";
+                    return !n.isEmpty() && v.startsWith(n + " set") ? n + " 项已设置，仅供测试" : "仅供测试，所有开关均为自动";
                 }
                 default:
                     return null;

@@ -209,7 +209,7 @@ public final class LocalStart {
         if (ready) run = ArmedStart.host(titleId, SystemClock.elapsedRealtime());   // the host's lines (DM_COOP=auto): the node hosts and finds rooms
         if (run == null) return false;
         File game = new File(a.getIntent().getStringExtra("game")), pack = new File(a.getIntent().getStringExtra("pack"));
-        if (!ready) note.setText(a.getIntent().getStringExtra("name") + ": checking its mods…");
+        if (!ready) note.setText(a.getIntent().getStringExtra("name") + "：正在检查其 Mod…");
         Runnable slow = () -> dev.peanuts.ui.Toasts.makeText(a, LocalText.CHECKING_MODS, Toast.LENGTH_LONG).show();   // the start screen covers the note
         android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
         ui.postDelayed(slow, 1500);

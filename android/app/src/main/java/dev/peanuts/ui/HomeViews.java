@@ -156,15 +156,15 @@ final class HomeViews {
 
     /** "Played today", "Played yesterday", "Played 3 days ago", "Played on <date>"; "Not played" when never */
     static String played(long at, long now) {
-        if (at <= 0) return "Not played";
+        if (at <= 0) return "未游玩";
         Calendar then = Calendar.getInstance(), today = Calendar.getInstance();
         then.setTimeInMillis(at);
         today.setTimeInMillis(now);
         int days = days(then, today);
-        if (days <= 0) return "Played today";
-        if (days == 1) return "Played yesterday";
-        if (days < 7) return "Played " + days + " days ago";
-        return "Played on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
+        if (days <= 0) return "今天玩过";
+        if (days == 1) return "昨天玩过";
+        if (days < 7) return days + " 天前玩过";
+        return "游玩于 " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale.CHINESE).format(new java.util.Date(at));
     }
 
     private static int days(Calendar a, Calendar b) {

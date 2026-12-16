@@ -420,19 +420,19 @@ public final class CheatFile {
 
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
-        if (c.reason != null) return MncfWords.reason(c.reason) + " It stays off.";
+        if (c.reason != null) return dev.peanuts.ui.Zh.t(MncfWords.reason(c.reason)) + " 它将保持关闭。";
         String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
-                return "Peanuts cannot run this cheat: it uses a part of the cheat format the app does not run (" + c.why + "). It stays off.";
+                return "Peanuts 无法运行此金手指：它使用了应用不支持的金手指格式部分（" + c.why + "）。它将保持关闭。";
             case CODE:
-                if (hold != null) return "While you hold " + hold + ", it changes " + places(c.codePlaces) + " in the game's code. Let go and the original code is back.";
-                return "Changes " + places(c.codePlaces) + " in the game's code. Off puts the original code back.";
+                if (hold != null) return "按住 " + hold + " 时，它会修改游戏代码中的 " + c.codePlaces + " 处；松开后恢复原代码。";
+                return "修改游戏代码中的 " + c.codePlaces + " 处；关闭后恢复原代码。";
             case VALUE:
-                return (hold != null ? "While you hold " + hold + ", it writes" : "Writes") + " one number into the game's data" + (c.pointers ? ", found through a chain of pointers" : "")
-                        + ": " + value + ". No code is changed.";
+                return (hold != null ? "按住 " + hold + " 时，" : "") + "会向游戏数据写入一个数值" + (c.pointers ? "（通过指针链定位）" : "")
+                        + "：" + value + "。不会修改代码。";
             default:
-                return (hold != null ? "While you hold " + hold + ", it changes" : "Changes") + " the game's data" + (c.pointers ? " through a chain of pointers" : "") + ". No code is changed.";
+                return (hold != null ? "按住 " + hold + " 时，会修改" : "修改") + "游戏数据" + (c.pointers ? "（通过指针链定位）" : "") + "。不会修改代码。";
         }
     }
 }

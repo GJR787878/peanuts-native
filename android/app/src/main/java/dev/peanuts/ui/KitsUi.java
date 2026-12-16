@@ -36,7 +36,7 @@ final class KitsUi {
         if (!Kits.allowed(a)) return "Off, nothing is downloaded";
         String m = PeanutsPrefs.kitsAhead(a);
         if (m.equals("build")) return "Each game's kit when you build it";
-        return LABELS[m.equals("all") ? 1 : 0] + (PeanutsPrefs.kitsMobile(a) ? ", on Wi-Fi or mobile data" : ", on Wi-Fi");
+        return (m.equals("all") ? "全部游戏" : "我的游戏") + (PeanutsPrefs.kitsMobile(a) ? "，Wi-Fi 或移动数据下下载" : "，仅在 Wi-Fi 下下载");
     }
 
     /**
@@ -141,15 +141,15 @@ final class KitsUi {
     static String day(String iso) {
         try {
             java.time.LocalDate d = java.time.LocalDate.parse(iso);
-            String f = d.getYear() == java.time.LocalDate.now().getYear() ? "d MMMM" : "d MMMM yyyy";
-            return d.format(java.time.format.DateTimeFormatter.ofPattern(f, java.util.Locale.ENGLISH));
+            String f = d.getYear() == java.time.LocalDate.now().getYear() ? "M月d日" : "yyyy年M月d日";
+            return d.format(java.time.format.DateTimeFormatter.ofPattern(f, java.util.Locale.CHINESE));
         } catch (RuntimeException e) { return null; }
     }
 
     /** Settings › App › Updates › Mod kits, in an APK that brings its build kits: downloads of newer mod kits, a check now, and Use a kit file… */
     static View modRow(Activity a) {
         PUi.Setting r = new PUi.Setting(a, "", "Mod kits", null).chevron(a);
-        Runnable line = () -> r.value(Kits.allowed(a) ? "Newer ones are downloaded on Wi-Fi" : "Off, nothing is downloaded");
+        Runnable line = () -> r.value(Kits.allowed(a) ? "有新版本时在 Wi-Fi 下下载" : "已关闭，不下载任何内容");
         line.run();
         r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> modSheet(a, line)));
         return r.view;
@@ -157,10 +157,9 @@ final class KitsUi {
 
     private static void modSheet(Activity a, Runnable changed) {
         Sheet.Body wrap = new Sheet.Body(a);
-        wrap.text("A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
-                + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.");
+        wrap.text("Mod 套件可把整体 Mod（如 CTGP Deluxe）转换为你的游戏版本。应用自带部分 Mod 套件，只有允许后才会下载新版本；已安装的 Mod 仅在你于游戏的“模组与金手指”中更新时才会改变。");
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
+        allow.setText(dev.peanuts.ui.Zh.t(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded")));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         wrap.group(allow);
@@ -177,8 +176,8 @@ final class KitsUi {
                 int before = ModKits.count(app);
                 boolean ok = ModKits.refresh(app, s -> android.util.Log.i("peanuts", s));
                 boolean more = ModKits.count(app) > before;
-                a.runOnUiThread(() -> state.setText(!ok ? "The list of mod kits could not be downloaded. The mod kits on this device stay as they are."
-                        : more ? "Checked. There is a newer mod kit. The game's Mods & Cheats shows it." : "Checked. There is no newer mod kit."));
+                a.runOnUiThread(() -> state.setText(dev.peanuts.ui.Zh.t(!ok ? "The list of mod kits could not be downloaded. The mod kits on this device stay as they are."
+                        : more ? "Checked. There is a newer mod kit. The game's Mods & Cheats shows it." : "Checked. There is no newer mod kit.")));
             }, "mod-kits").start();
         };
         check.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> look.run()));
@@ -192,19 +191,18 @@ final class KitsUi {
         });
         Icons.tile((TextView) check.view.getChildAt(0), "update");
         wrap.row(check.view);
-        PUi.Setting file = new PUi.Setting(a, "", "Use a kit file…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, null)))
-                .value("A mod kit downloaded on another device").chevron(a);
+        PUi.Setting file = new PUi.Setting(a, "", "使用套件文件…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, null)))
+                .value("在其他设备上下载的 Mod 套件").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "folder");
         wrap.row(file.view);
-        PUi.sheet(a, "Mod kits", wrap).setPositiveButton("Done", null).show();
+        PUi.sheet(a, "Mod 套件", wrap).setPositiveButton("完成", null).show();
     }
 
     private static void sheet(Activity a, Runnable changed) {
         Sheet.Body wrap = new Sheet.Body(a);
-        wrap.text("A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. "
-                + "Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.");
+        wrap.text("游戏的构建套件包含着色器清单与修复补丁；保存在手机上后，构建可立即开始且无需联网。用于转换整体 Mod（如 CTGP Deluxe）的 Mod 套件也会一并校验。");
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined("Download build kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file"));
+        allow.setText(dev.peanuts.ui.Zh.t(PUi.joined("Download build kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file")));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         wrap.group(allow);
@@ -215,7 +213,7 @@ final class KitsUi {
         for (int i = 0; i < MODES.length; i++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);
             rb.setId(View.generateViewId());
-            rb.setText(PUi.joined(LABELS[i], hints[i]));
+            rb.setText(dev.peanuts.ui.Zh.t(PUi.joined(LABELS[i], hints[i])));
             rb.setMinHeight(PUi.dp(a, 48));
             rb.setTag(MODES[i]);
             g.addView(rb);
@@ -235,8 +233,8 @@ final class KitsUi {
             boolean on = Kits.allowed(a);
             Collection<String> want = KitsAhead.wanted(a);
             long[] s = Kits.status(a, want);
-            state.setText(!on ? "Nothing is downloaded until you turn on Download build kits." : PeanutsPrefs.kitsAhead(a).equals("build") || s[1] == 0 ? ""
-                    : s[0] == 0 ? "None of these " + s[1] + " build kits is on this phone yet." : s[0] + " of " + s[1] + " build kits on this phone, " + BuildLogBundle.size(s[2]) + ".");
+            state.setText(dev.peanuts.ui.Zh.t(!on ? "Nothing is downloaded until you turn on Download build kits." : PeanutsPrefs.kitsAhead(a).equals("build") || s[1] == 0 ? ""
+                    : s[0] == 0 ? "None of these " + s[1] + " build kits is on this phone yet." : s[0] + " of " + s[1] + " build kits on this phone, " + BuildLogBundle.size(s[2]) + "."));
             state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);
             for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
             boolean ahead = on && !PeanutsPrefs.kitsAhead(a).equals("build");   // Only when I build: nothing to download now
@@ -272,8 +270,8 @@ final class KitsUi {
         });
         Icons.tile((TextView) check.view.getChildAt(0), "update");
         wrap.row(check.view);
-        PUi.Setting file = new PUi.Setting(a, "", "Use a kit file…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, show)))
-                .value("A kit downloaded on another device, for building without internet").chevron(a);
+        PUi.Setting file = new PUi.Setting(a, "", "使用套件文件…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, show)))
+                .value("在其他设备上下载的套件，可离线构建").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "folder");
         wrap.row(file.view);
         if (Kits.uncheckedCount(a) > 0) {
@@ -284,15 +282,14 @@ final class KitsUi {
             wrap.row(stop.view);
         }
         unsignedRows(a, wrap, changed);
-        PUi.sheet(a, "Build kits", wrap).setPositiveButton("Done", null).show();
+        PUi.sheet(a, "构建套件", wrap).setPositiveButton("完成", null).show();
         if (KitsAhead.running()) progress(a, after[0]);   // a download goes on: its dialog again, as it is now
     }
 
     /** Allow unsigned build kits' words: what it means, under the switch and in the question before it turns on */
-    static final String UNSIGNED_WARNING = "An unsigned build kit is a kit file no Peanuts Native release names, from someone else or made by you. The project has not checked it. "
-            + "It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, "
-            + "for that game only. Each kit file asks before it is used, "
-            + "and games that use one say Unsigned kit on their card, their page and in their logs.";
+    static final String UNSIGNED_WARNING = "未签名构建套件是不在任何 Peanuts Native 发行版中的套件文件，可能来自他人或由你自行制作，项目未对其进行审核。"
+            + "它可能导致该游戏构建或运行异常。它不能携带代码或代码补丁，但可以改变应用自身钩子在该游戏代码中的位置，且仅对该游戏生效。"
+            + "每个套件文件在使用前都会询问确认，使用它的游戏会在卡片、页面和日志中标注“未签名套件”。";
 
     /**
      * Allow unsigned build kits (BUILD-KITS.md, "Unsigned kits"): off by default; on asks once more with the warning. Off again deletes nothing: the kits stay,
@@ -300,19 +297,19 @@ final class KitsUi {
      */
     private static void unsignedRows(Activity a, Sheet.Body wrap, Runnable changed) {
         android.widget.Switch sw = new android.widget.Switch(a);
-        sw.setText(PUi.joined("Allow unsigned build kits", "Off: only kits a release names. " + UNSIGNED_WARNING));
+        sw.setText("允许未签名构建套件\n关闭：仅使用发行版列出的套件。" + UNSIGNED_WARNING);
         sw.setChecked(Kits.unsignedAllowed(a));
         sw.setMinHeight(PUi.dp(a, 48));
         wrap.group(sw);
         java.util.List<String> games = Kits.unsignedGames(a);
-        PUi.Setting remove = new PUi.Setting(a, "", "Remove unsigned kits", null).chevron(a)
+        PUi.Setting remove = new PUi.Setting(a, "", "移除未签名套件", null).chevron(a)
                 .value(games.size() == 1 ? "1 game has one" : games.size() + " games have one");
         Icons.tile((TextView) remove.view.getChildAt(0), "close");
         remove.view.setVisibility(games.isEmpty() ? View.GONE : View.VISIBLE);
-        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle(Zh.t("Remove unsigned kits?"))
-                .setMessage(Zh.t("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay."))
-                .setPositiveButton("Remove", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
-                .setNegativeButton("Cancel", null).show()));
+        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("移除未签名套件？")
+                .setMessage("用未签名套件构建的游戏会重新使用已签名套件。仅靠未签名套件添加的游戏从下次启动起不再列出，构建产物保留。")
+                .setPositiveButton("移除", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
+                .setNegativeButton("取消", null).show()));
         wrap.row(remove.view);
         boolean[] quiet = {false};
         sw.setOnCheckedChangeListener((x, on) -> {
@@ -321,16 +318,15 @@ final class KitsUi {
             if (!on) {
                 Kits.allowUnsigned(a, false);
                 if (!Kits.unsignedGames(a).isEmpty())
-                    new Sheet(a).setTitle(Zh.t("Unsigned build kits off"))
-                            .setMessage("The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
-                                    + "adds is not supported from the next start of the app.").setPositiveButton("OK", null).show();
+                    new Sheet(a).setTitle("未签名构建套件已关闭")
+                            .setMessage("未签名套件会留在本机但不再使用。用它构建过的游戏需要已签名套件：请重新构建。仅靠未签名套件添加的游戏在应用下次启动后不再受支持。").setPositiveButton("确定", null).show();
                 changed.run();
                 Library.kitsChanged();
                 return;
             }
-            new Sheet(a).setTitle(Zh.t("Allow unsigned build kits?")).setMessage(UNSIGNED_WARNING)
-                    .setPositiveButton("Allow", (d, w) -> { Kits.allowUnsigned(a, true); changed.run(); Library.kitsChanged(); })
-                    .setNegativeButton("Cancel", null)
+            new Sheet(a).setTitle("允许未签名构建套件？").setMessage(UNSIGNED_WARNING)
+                    .setPositiveButton("允许", (d, w) -> { Kits.allowUnsigned(a, true); changed.run(); Library.kitsChanged(); })
+                    .setNegativeButton("取消", null)
                     .setOnDismissListener(d -> { quiet[0] = true; sw.setChecked(Kits.unsignedAllowed(a)); quiet[0] = false; })
                     .show();
         });
@@ -373,9 +369,9 @@ final class KitsUi {
             bar.setProgress(t.permille());
             bar.setVisibility(on || t.end != Kits.Tally.End.OFF && t.of > 0 ? View.VISIBLE : View.GONE);
             if (on) {
-                head.setText(t.stop ? "Stopping." : t.of == 0 ? "Checking which build kits are missing." : t.have + " of " + t.of + " build kits on this phone");
-                amount.setText(BuildLogBundle.size(t.bytes()) + " of " + BuildLogBundle.size(t.ofBytes));
-                if (t.now != null) game.setText("Downloading " + Upstream.profiles().getOrDefault(t.now, t.now));
+                head.setText(dev.peanuts.ui.Zh.t(t.stop ? "Stopping." : t.of == 0 ? "Checking which build kits are missing." : t.have + " of " + t.of + " build kits on this phone"));
+                amount.setText(dev.peanuts.ui.Zh.t(BuildLogBundle.size(t.bytes()) + " of " + BuildLogBundle.size(t.ofBytes)));
+                if (t.now != null) game.setText(dev.peanuts.ui.Zh.t("Downloading " + Upstream.profiles().getOrDefault(t.now, t.now)));
                 button(yes, "Hide", d::dismiss);
                 button(no, "Cancel", t.stop ? null : () -> { KitsAhead.stop(a); fill[0].run(); });
             } else {
@@ -384,28 +380,28 @@ final class KitsUi {
                 Runnable again = () -> { KitsAhead.start(a, false); fill[0].run(); };
                 switch (t.end) {
                     case ALL:
-                        head.setText(s[1] == 0 ? "None of your games has a build kit to download yet." : "All " + s[1] + " build kits are on this phone (" + BuildLogBundle.size(s[2]) + ").");
+                        head.setText(dev.peanuts.ui.Zh.t(s[1] == 0 ? "None of your games has a build kit to download yet." : "All " + s[1] + " build kits are on this phone (" + BuildLogBundle.size(s[2]) + ")."));
                         button(yes, "Done", d::dismiss); button(no, null, null);
                         break;
                     case METERED:
-                        head.setText("There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. " + here);
-                        button(yes, "Use mobile data this time", () -> { KitsAhead.start(a, true); fill[0].run(); });
-                        button(no, "Wait for Wi-Fi", () -> { KitsAhead.now(a); d.dismiss(); });
+                        head.setText("当前没有 Wi-Fi，且“使用移动数据”已关闭，构建套件将等待 Wi-Fi。" + here);
+                        button(yes, "本次使用移动数据", () -> { KitsAhead.start(a, true); fill[0].run(); });
+                        button(no, "等待 Wi-Fi", () -> { KitsAhead.now(a); d.dismiss(); });
                         break;
                     case OFFLINE:
-                        head.setText("GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. " + here);
+                        head.setText(dev.peanuts.ui.Zh.t("GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. " + here));
                         button(yes, "Try again", again); button(no, "Close", d::dismiss);
                         break;
                     case STOPPED:
-                        head.setText("Stopped. " + here + " The one that was downloading was not kept.");
+                        head.setText(dev.peanuts.ui.Zh.t("Stopped. " + here + " The one that was downloading was not kept."));
                         button(yes, "Go on", again); button(no, "Close", d::dismiss);
                         break;
                     case OFF:
-                        head.setText(Zh.t("Download build kits is off, so nothing is downloaded."));
-                        button(yes, "Close", d::dismiss); button(no, null, null);
+                        head.setText("构建套件下载已关闭，不会下载任何内容。");
+                        button(yes, "关闭", d::dismiss); button(no, null, null);
                         break;
                     default:
-                        head.setText((t.failed == 1 ? "1 build kit" : t.failed + " build kits") + " could not be downloaded. " + here);
+                        head.setText(dev.peanuts.ui.Zh.t((t.failed == 1 ? "1 build kit" : t.failed + " build kits") + " could not be downloaded. " + here));
                         button(yes, "Retry", again); button(no, "Close", d::dismiss);
                         break;
                 }
@@ -421,7 +417,7 @@ final class KitsUi {
     /** One of the dialog's buttons as the state wants it: its word and what it does; label null: hidden, r null: shown, not pressable */
     private static void button(android.widget.Button b, String label, Runnable r) {
         b.setVisibility(label == null ? View.GONE : View.VISIBLE);
-        if (label != null) b.setText(label);
+        if (label != null) b.setText(dev.peanuts.ui.Zh.t(label));
         b.setEnabled(r != null);
         b.setOnClickListener(r == null ? null : Haptics.on(Haptics.Word.TICK, v -> r.run()));
     }

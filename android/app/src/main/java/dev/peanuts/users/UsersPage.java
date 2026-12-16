@@ -105,7 +105,7 @@ public final class UsersPage {
         UserFace.rowIcon(a, card.getChildAt(0), "user");
         int miis = MiiStore.load(a.getFilesDir()).size();
         card.addView(new PUi.Setting(a, "", "Miis", Feel.row(v -> a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.mii.MiiActivity"))))
-                .value(miis == 0 ? "No Miis yet, shared by every user" : miis == 1 ? "1 Mii, shared by every user" : miis + " Miis, shared by every user").chevron(a).view);
+                .value(miis == 0 ? "还没有 Mii，所有用户共用" : miis == 1 ? "1 个 Mii，所有用户共用" : miis + " 个 Mii，所有用户共用").chevron(a).view);
         UserFace.rowIcon(a, card.getChildAt(1), "mii");
         if (tail != null) {
             if (tail.getParent() instanceof ViewGroup) ((ViewGroup) tail.getParent()).removeView(tail);
@@ -155,7 +155,7 @@ public final class UsersPage {
         c.setBackground(cardBg(a, u.uid.equals(focused)));
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(u.name);
+        c.setContentDescription(dev.peanuts.ui.Zh.t(u.name));
         c.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, index), 84, 14, true));
         TextView name = PUi.text(a, u.name, 15, R.color.bn_text, 600);
         name.setSingleLine(true);
@@ -228,8 +228,8 @@ public final class UsersPage {
             } else card.addView(row);
         }
         if (users.size() < UsersPort.MAX) {
-            PUi.Setting add = new PUi.Setting(a, "", "Add a user", Feel.button(v -> addUser())).value("Up to " + UsersPort.MAX + ", each with saves of their own");
-            add.view.setContentDescription("Add a user");
+            PUi.Setting add = new PUi.Setting(a, "", "添加用户", Feel.button(v -> addUser())).value("最多 " + UsersPort.MAX + " 个，每个用户有各自的存档");
+            add.view.setContentDescription("添加用户");
             UserFace.rowIcon(a, add.view, "add");
             card.addView(add.view);
         }
@@ -244,7 +244,7 @@ public final class UsersPage {
         r.setBackground(PUi.ripple(a, PUi.round(0, PUi.dp(a, 14), 0, 0)));
         r.setFocusable(true);
         r.setClickable(true);
-        r.setContentDescription(u.name + (open ? ", open" : ""));
+        r.setContentDescription(u.name + (open ? "，已展开" : ""));
         r.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, index), open ? 56 : 46, 13, false));
         LinearLayout text = new LinearLayout(a);
         text.setOrientation(LinearLayout.VERTICAL);
@@ -338,15 +338,15 @@ public final class UsersPage {
         root.addView(who, new LinearLayout.LayoutParams(PUi.dp(c, 170), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout right = new LinearLayout(c);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(PUi.section(c, u.name + "'s saves"));
-        if (mine.isEmpty()) PUi.add(right, PUi.small(c, "No saves yet. Each game keeps a save for every user."), 8);
+        right.addView(PUi.section(c, u.name + " 的存档"));
+        if (mine.isEmpty()) PUi.add(right, PUi.small(c, "还没有存档。每个游戏都会为每个用户保存存档。"), 8);
         else {
             ScrollView sv = new ScrollView(c);
             LinearLayout card = PUi.listCard(c);
             sv.addView(card);
             for (dev.nxnative.android.UserSaves.Saved s : mine) {
                 View row = new PUi.Setting(c, "", s.name, Feel.row(v -> {
-                    if (!dev.nxnative.android.UserSaves.open(a, s.titleId, u.uid)) dev.peanuts.ui.Toasts.makeText(a, s.name + " is not in the library", Toast.LENGTH_SHORT).show();
+                    if (!dev.nxnative.android.UserSaves.open(a, s.titleId, u.uid)) dev.peanuts.ui.Toasts.makeText(a, s.name + " 不在资料库中", Toast.LENGTH_SHORT).show();
                 })).chevron(c).view;
                 android.graphics.Bitmap icon = android.graphics.BitmapFactory.decodeFile(new java.io.File(dev.peanuts.PeanutsPrefs.iconsDir(c), s.titleId + ".png").getPath());
                 if (icon != null) PUi.tileIcon((TextView) ((LinearLayout) row).getChildAt(0), icon);   // the game's own icon in the row's tile
@@ -364,11 +364,11 @@ public final class UsersPage {
     // ---- What a user's card or row says ----
 
     private String meta(UsersPort.User u) {
-        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) return "Playing now";
+        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) return "当前正在使用";
         return savesText(saves(a, u.uid));
     }
 
-    static String savesText(int n) { return n == 0 ? "No saves yet" : n == 1 ? "1 save" : n + " saves"; }
+    static String savesText(int n) { return n == 0 ? "还没有存档" : n + " 个存档"; }
 
     /**
      * How many games of the library keep a save for this user: their folder of each game's save (UserSaves.of: the game's own save folder for the first user, the
@@ -383,13 +383,13 @@ public final class UsersPage {
             for (int i = 0; i < items.length; i++) items[i] = mine.get(i).name + "\n" + dev.nxnative.android.UserSaves.size(dev.nxnative.android.UserSaves.bytes(mine.get(i).dir));
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(u.name + "'s saves")
+                AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(u.name + " 的存档")
                         .setItems(items, (x, w) -> {
                             Feel.picked(x);
                             if (!dev.nxnative.android.UserSaves.open(a, mine.get(w).titleId, u.uid))
-                                dev.peanuts.ui.Toasts.makeText(a, mine.get(w).name + " is not in the library", Toast.LENGTH_SHORT).show();
+                                dev.peanuts.ui.Toasts.makeText(a, mine.get(w).name + " 不在资料库中", Toast.LENGTH_SHORT).show();
                         })
-                        .setNegativeButton("Cancel", null).create();
+                        .setNegativeButton("取消", null).create();
                 Feel.dialog(d);
                 d.show();
                 if (d.getWindow() != null) dev.nxnative.android.PadFocus.watch(d.getWindow());
@@ -398,8 +398,7 @@ public final class UsersPage {
     }
 
     private void remove(UsersPort.User u) {
-        PUi.confirmDanger(a, "Remove " + u.name + "?", "Games no longer offer this user. Their saves stay on the phone: each game's Saves tab shows them as a removed "
-                + "user's, to back up, copy to another user or delete.", "Remove", () -> {
+        PUi.confirmDanger(a, "移除 " + u.name + "？", "游戏将不再提供此用户。其存档会保留在手机上：各游戏的“存档”标签会将其显示为已移除用户的存档，可备份、复制给其他用户或删除。", "移除", () -> {
             UsersPort.remove(a, u.uid);
             if (dev.peanuts.online.Nextendo.on()) dev.peanuts.online.OnlineAccount.removed(a, u.uid);   // their Nextendo account: deleted here and revoked (parked: kept as it is)
             try { UserPictures.remove(a.getFilesDir(), u.uid); } catch (IOException ignored) { }
@@ -410,9 +409,9 @@ public final class UsersPage {
     }
 
     private void addUser() {
-        name("Add a user", "", n -> {
+        name("添加用户", "", n -> {
             UsersPort.User u = UsersPort.add(a, n);
-            if (u == null) { dev.peanuts.ui.Toasts.makeText(a, "There are already " + UsersPort.MAX + " users", Toast.LENGTH_SHORT).show(); return; }
+            if (u == null) { dev.peanuts.ui.Toasts.makeText(a, "已有 " + UsersPort.MAX + " 个用户", Toast.LENGTH_SHORT).show(); return; }
             focused = u.uid;
             refresh();
             UsersPort.User added = find(u.uid);
@@ -446,10 +445,10 @@ public final class UsersPage {
         f.setSingleLine(true);
         f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        f.setText(initial);
+        f.setText(dev.peanuts.ui.Zh.t(initial));
         f.setSelection(f.getText().length());
         f.setHint(Zh.t("Name"));
-        f.setContentDescription("Name");
+        f.setContentDescription(dev.peanuts.ui.Zh.t("Name"));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         TextView label = PUi.section(a, "Name");
         label.setTextColor(PUi.col(a, R.color.bn_accent));
@@ -464,7 +463,7 @@ public final class UsersPage {
             tint.run();
             f.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int st, int c, int n) { }
-                @Override public void onTextChanged(CharSequence s, int st, int b, int c) { count.setText(NameHint.count(s.toString())); tint.run(); }
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) { count.setText(dev.peanuts.ui.Zh.t(NameHint.count(s.toString()))); tint.run(); }
                 @Override public void afterTextChanged(android.text.Editable e) { }
             });
             box.add(count, dev.peanuts.ui.Sheet.NOTE);

@@ -47,14 +47,14 @@ final class RomfsCheck {
             boolean ok = text != null && (main ? sameBuild(text, mainId) : text.equals(c[2]));
             if (ok) continue;
             boolean nup = Nup.parse(romfs) != null;
-            String what = version == 0 ? "the base game's RomFS" : "version " + version + "'s full update RomFS";
-            String found = text == null ? "missing" : "line " + line + " is \"" + (text.length() > 48 ? text.substring(0, 48) + "…" : text) + "\"";
-            String want = main ? "main's build ID " + mainId.substring(0, Math.min(16, mainId.length())) + "…" : "\"" + c[2] + "\"";
+            String what = version == 0 ? "基础游戏的 RomFS" : "版本 " + version + " 的完整更新 RomFS";
+            String found = text == null ? "缺失" : "第 " + line + " 行为 \"" + (text.length() > 48 ? text.substring(0, 48) + "…" : text) + "\"";
+            String want = main ? "main 的构建 ID " + mainId.substring(0, Math.min(16, mainId.length())) + "…" : "\"" + c[2] + "\"";
             String shown = prof.display(version);   // PEANUTS: build text in the player's words (0.1.8)
-            String whose = version == 0 ? "the base game's" : shown != null ? "version " + shown + "'s" : "this update's";
-            String say = "The game data in these game files is not " + whose + ". "
-                    + (version == 0 ? "Dump the game again" : "Dump the update again with its game data patched in") + (nup ? "." : ", or use a .nup file.");
-            return new Bad(say, c[0] + ": " + found + ", expected " + want + (text == null ? " on line " + line : "") + ". Checked as " + what + ": " + romfs);
+            String whose = version == 0 ? "基础游戏的" : shown != null ? "版本 " + shown + " 的" : "本次更新的";
+            String say = "这些游戏文件中的游戏数据不是" + whose + "。"
+                    + (version == 0 ? "请重新 dump 游戏" : "请附上已打补丁的游戏数据重新 dump 更新") + (nup ? "。" : "，或使用 .nup 文件。");
+            return new Bad(say, c[0] + "：" + found + "，应为 " + want + (text == null ? "（第 " + line + " 行）" : "") + "。按" + what + "校验：" + romfs);
         }
         return null;
     }

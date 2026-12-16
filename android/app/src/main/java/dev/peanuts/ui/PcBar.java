@@ -82,12 +82,12 @@ final class PcBar {
         boolean on = pc != null && pc.barText != null;
         v.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) return;
-        ((TextView) v.findViewWithTag("text")).setText(pc.barText);
-        ((TextView) v.findViewWithTag("from")).setText(pc.hold ? PUi.joined(pc.name, "Do not unplug") : pc.name);
+        ((TextView) v.findViewWithTag("text")).setText(dev.peanuts.ui.Zh.t(pc.barText));
+        ((TextView) v.findViewWithTag("from")).setText(dev.peanuts.ui.Zh.t(pc.hold ? PUi.joined(pc.name, "Do not unplug") : pc.name));
         ProgressBar bar = v.findViewWithTag("progress");
         bar.setVisibility(pc.progress == null ? View.GONE : View.VISIBLE);
         if (pc.progress != null) bar.setProgress((int) Math.round(pc.progress * 1000));
-        v.setContentDescription(pc.barText + ". " + pc.name + (pc.hold ? ". Do not unplug." : ""));
+        v.setContentDescription(dev.peanuts.ui.Zh.t(pc.barText + ". " + pc.name + (pc.hold ? ". Do not unplug." : "")));
     }
 
     /** Home's "On your PC" shelf (Library.render, at the end): the PC's offers of new games, each with Get it; hidden while there are none */
@@ -165,10 +165,10 @@ final class PcBar {
             PUi.add(card, PUi.small(a, "The PC is getting it ready"), 10);
             PUi.add(card, progressLine(a, o.titleId), 8);
             card.setFocusable(true);   // no button now: the controller's focus can still rest on the card
-            card.setContentDescription(o.name + ". The PC is getting it ready");
+            card.setContentDescription(dev.peanuts.ui.Zh.t(o.name + ". The PC is getting it ready"));
         } else {
             Button get = PUi.button(a, "Get it", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> PcWatch.request(a, o.titleId, COPY)));
-            get.setContentDescription("Get " + o.name + " from the PC");
+            get.setContentDescription(dev.peanuts.ui.Zh.t("Get " + o.name + " from the PC"));
             PUi.add(card, get, 10);
         }
         return card;
@@ -194,7 +194,7 @@ final class PcBar {
             boolean asked = waits(o, UPDATE);
             b.setEnabled(!asked);
             String what = (o.version != null ? "Version " + o.version : "An update") + (o.bytes > 0 ? ", " + Formatter.formatShortFileSize(a, o.bytes) : "");
-            line.setText(asked ? "The PC is getting it ready" : what + " on " + pc.name);
+            line.setText(dev.peanuts.ui.Zh.t(asked ? "The PC is getting it ready" : what + " on " + pc.name));
             progress(bar, o.progress);
         });
         return box;

@@ -76,7 +76,7 @@ public final class OnlineCard {
             line(card, c, NextendoText.cardFlag(cc == null ? null : new java.util.Locale.Builder().setRegion(cc).build().getDisplayCountry()), Look.TAN, 2);
             line(card, c, line, bad ? Look.BAD : Look.TAN, 6);
             card.setFocusable(true);
-            card.setContentDescription(NextendoText.CARD_ON + ". " + said + ". " + NextendoText.cardAccount(Nextendo.username(c, uid)) + ". " + line);
+            card.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.CARD_ON + ". " + said + ". " + NextendoText.cardAccount(Nextendo.username(c, uid)) + ". " + line));
             return card;
         }
         NextendoText.Say say = say(c, run, uid);
@@ -91,14 +91,14 @@ public final class OnlineCard {
             restart.setPadding(Look.dp(c, 14), Look.dp(c, 8), Look.dp(c, 14), Look.dp(c, 8));
             restart.setFocusable(true);
             restart.setClickable(true);
-            restart.setContentDescription(NextendoText.RESTART + ". " + NextendoText.RESTART_LINE);
+            restart.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.RESTART + ". " + NextendoText.RESTART_LINE));
             restart.setOnClickListener(v -> dev.nxnative.android.CheatsBridge.restart((Activity) c));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = Look.dp(c, 8);
             card.addView(restart, lp);
         } else {
             card.setFocusable(true);
-            card.setContentDescription(NextendoText.CARD_OFF + ". " + say.sentence);
+            card.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.CARD_OFF + ". " + say.sentence));
         }
         return card;
     }
@@ -154,7 +154,7 @@ public final class OnlineCard {
 
     private static TextView text(Context c, String s, float sp, int color, boolean medium) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         if (medium) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));

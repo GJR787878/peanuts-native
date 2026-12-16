@@ -41,14 +41,14 @@ public final class FrontendLaunch extends Activity {
         String path = pathOf(i);
         if (path == null) {
             fail(i.getData() != null
-                    ? "The frontend sent " + i.getData() + ", which is not a file on this phone's storage by a path the app can read. Set the frontend to send the file's path, or its storage (SAF) URI from the phone's own storage."
-                    : "The frontend sent no game: send the .nup (or the game folder) as the intent's data, or the extra \"game\" with its path.");
+                    ? "前端发送了 " + i.getData() + "，它不是应用能按路径读取的本机文件。请让前端发送文件路径，或手机本机存储的 SAF URI。"
+                    : "前端没有传来游戏：请将 .nup（或游戏文件夹）作为 intent 的 data 发送，或通过附加参数“game”传入其路径。");
             return;
         }
         File game = new File(Frontend.normal(path));
-        if (Nup.wrongCase(game)) { fail(game.getName() + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case); the game and the tools read only that name."); return; }
-        if (!game.exists()) { fail(game + " is not there (the frontend sent " + path + ")."); return; }
-        if (!game.canRead()) { fail(game + " cannot be read. Check that All files access is on."); return; }
+        if (Nup.wrongCase(game)) { fail(game.getName() + "：请重命名，使扩展名小写为 .nup 或 .nsp；游戏与工具只识别小写扩展名。"); return; }
+        if (!game.exists()) { fail(game + " 不存在（前端发送的是 " + path + "）。"); return; }
+        if (!game.canRead()) { fail(game + " 无法读取，请检查是否已开启“所有文件访问权限”。"); return; }
         new Thread(() -> {
             String id = null, err = null;
             try { id = Pack.playableIdOf(game); } catch (IOException e) { err = e.getMessage(); }   // a .nup's TOC is hashed: off the main thread
@@ -134,7 +134,7 @@ public final class FrontendLaunch extends Activity {
             byGame(g);
             return;
         }
-        fail("No game with title ID " + tid + " is on Home. Add it in " + getString(R.string.app_name) + " first, or send the game's file instead.");
+        fail("主页上没有 Title ID 为 " + tid + " 的游戏。请先在 " + getString(R.string.app_name) + " 中添加，或改发游戏文件。");
     }
 
     /** A card on the list: played when it can start now, else Home shows it (its Play says what is missing: a lost .nup offers to pick it again) */

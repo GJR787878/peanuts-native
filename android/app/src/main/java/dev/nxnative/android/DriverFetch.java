@@ -56,7 +56,7 @@ final class DriverFetch {
     static final class Asset {
         final String repo, tag, name, url; final long size;
         Asset(String repo, String tag, String name, String url, long size) { this.repo = repo; this.tag = tag; this.name = name; this.url = url; this.size = size; }
-        String label() { return tag + "\n  " + name + String.format(Locale.US, "  (%.1f MB)", size / 1048576.0); }
+        String label() { return tag + "\n  " + name + String.format(Locale.US, "  （%.1f MB）", size / 1048576.0); }
     }
 
     /** A message for the user, without a stack trace */

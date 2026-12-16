@@ -38,13 +38,13 @@ final class ResPresets {
         double scale() { return overlay() && outH > 0 ? (double) height / outH : 0; }
 
         /** The scene's size as the second line says it: "about 960x540" (open) or "960x540" (measured) */
-        String sceneSize() { return (measured ? "" : "about ") + Math.round(outW * scale()) + "x" + height; }
+        String sceneSize() { return (measured ? "" : "约 ") + Math.round(outW * scale()) + "x" + height; }
 
         /** The second line: "window 1280x720 · 3D about 960x540" */
         String detail() {
-            String w = window.equals("original") ? "the game's own" : window;
-            String scene = !overlay() ? "the game's own dynamic resolution" : mode.equals("floor") ? "dynamic, at least " + sceneSize() : sceneSize();
-            return "window " + w + " · 3D " + scene;
+            String w = window.equals("original") ? "游戏自身" : window;
+            String scene = !overlay() ? "游戏自身动态分辨率" : mode.equals("floor") ? "动态，至少 " + sceneSize() : sceneSize();
+            return "窗口 " + w + " · 3D " + scene;
         }
 
         @Override public String toString() { return id + "|" + label + "|" + window + "|" + mode + "|" + height + "|" + outW + "|" + outH + "|" + (measured ? "measured" : "open"); }
@@ -75,11 +75,11 @@ final class ResPresets {
     static List<Preset> presets(Profile p) { return p == null ? Collections.emptyList() : parse(p.presets); }
 
     /** The subtitle of the Resolution setting, the same in Game settings and the in-game panel: what it sets, and when each part applies */
-    static final String NOTE = "Window and 3D picture together; lower is faster and softer. In a running game the window changes at once, the 3D picture the next time the game starts.";
+    static final String NOTE = "同时设置窗口与 3D 画面；越低越快、越柔和。游戏运行时窗口立即改变，3D 画面在下次启动游戏时生效。";
 
     /** One choice as both lists show it: "Quality (game default, recommended for this phone)" over its second line */
     static String itemText(Preset p, boolean dflt, boolean recommended) {
-        String tag = recommended ? " (recommended)" : dflt ? " (the game's own)" : "";
+        String tag = recommended ? "（推荐）" : dflt ? "（游戏自身）" : "";
         return p.label + tag + "\n" + p.detail();
     }
 
@@ -147,6 +147,6 @@ final class ResPresets {
     /** The choice's label in Game settings: "Balanced · window 1920x1080 · 3D dynamic, at least about 1280x720", or "Advanced" */
     static String label(List<Preset> ps, String choice) {
         Preset p = of(ps, choice);
-        return p != null ? p.label + " · " + p.detail() : "Advanced";
+        return p != null ? p.label + " · " + p.detail() : "高级";
     }
 }

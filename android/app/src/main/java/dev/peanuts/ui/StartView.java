@@ -82,16 +82,16 @@ public final class StartView extends FrameLayout implements Choreographer.FrameC
     View info() { return info; }
 
     public void bind(String gameName, Bitmap icon) {
-        name.setText(gameName);
+        name.setText(dev.peanuts.ui.Zh.t(gameName));
         String n = gameName == null ? "" : gameName.trim();
-        tile.setText(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
+        tile.setText(dev.peanuts.ui.Zh.t(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT)));
         PUi.tileIcon(tile, null);
         if (icon != null) PUi.tileIcon(tile, icon);
     }
 
     public void icon(Bitmap b) { if (b != null) Motion.cover(tile, b); }
 
-    public void status(CharSequence s) { status.setText(s); }
+    public void status(CharSequence s) { status.setText(dev.peanuts.ui.Zh.t(s)); }
 
     /** Now playing: no light, no ring */
     public void quiet(boolean on) {

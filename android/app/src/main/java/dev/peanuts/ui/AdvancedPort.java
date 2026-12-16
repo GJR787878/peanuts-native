@@ -63,7 +63,7 @@ final class AdvancedPort {
             return false;
         }
         EditText q = firstEdit(a.findViewById(android.R.id.content));
-        if (q != null && query != null) { q.setText(query.trim()); q.setSelection(q.getText().length()); }
+        if (q != null && query != null) { q.setText(dev.peanuts.ui.Zh.t(query.trim())); q.setSelection(q.getText().length()); }
         return true;
     }
 

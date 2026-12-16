@@ -109,7 +109,7 @@ final class SaveStore {
             FileChannel c = CHANNELS.get(key);
             if (c == null || !c.isOpen()) {
                 File p = f.getParentFile();
-                if (p != null && !p.isDirectory() && !p.mkdirs()) throw new IOException("cannot create " + p);
+                if (p != null && !p.isDirectory() && !p.mkdirs()) throw new IOException("无法创建 " + p);
                 c = new RandomAccessFile(f, "rw").getChannel();
                 CHANNELS.put(key, c);
             }
@@ -128,7 +128,7 @@ final class SaveStore {
     /** The lock, or IOException with a sentence when the save is in use */
     static Lock lock(File save) throws IOException {
         Lock l = tryLock(save);
-        if (l == null) throw new IOException("the save " + save + " is in use: its game is running (stop it first) or a backup or restore of it is working");
+        if (l == null) throw new IOException("存档 " + save + " 正在使用中：游戏正在运行（请先停止），或正在进行备份/恢复");
         return l;
     }
 
@@ -163,10 +163,10 @@ final class SaveStore {
             Map<String, String> a = keyed(ignoreCase), b = o.keyed(ignoreCase);
             for (Map.Entry<String, String> e : a.entrySet()) {
                 String v = b.get(e.getKey());
-                if (v == null) return e.getKey() + " is missing";
-                if (!v.equals(e.getValue())) return e.getKey() + " differs";
+                if (v == null) return "缺少 " + e.getKey();
+                if (!v.equals(e.getValue())) return e.getKey() + " 不一致";
             }
-            for (String k : b.keySet()) if (!a.containsKey(k)) return k + " is extra";
+            for (String k : b.keySet()) if (!a.containsKey(k)) return "多出 " + k;
             return null;
         }
 
@@ -199,7 +199,7 @@ final class SaveStore {
 
     static Manifest scan(File root) throws IOException {
         Manifest m = new Manifest();
-        if (!root.isDirectory()) throw new IOException(root + " is not a folder");
+        if (!root.isDirectory()) throw new IOException(root + " 不是文件夹");
         scan(root, "", m);
         return m;
     }
@@ -213,12 +213,12 @@ final class SaveStore {
 
     private static void scan(File dir, String rel, Manifest m) throws IOException {
         String[] names = dir.list();
-        if (names == null) throw new IOException("cannot list " + dir);
+        if (names == null) throw new IOException("无法列出 " + dir);
         Arrays.sort(names);
         for (String n : names) {
             File f = new File(dir, n);
             String r = rel.isEmpty() ? n : rel + "/" + n;
-            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " is a link: a save folder holds files and folders only");
+            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " 是链接：存档文件夹只能包含文件和文件夹");
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 m.entries.put(r, "d");
                 scan(f, r, m);
@@ -227,7 +227,7 @@ final class SaveStore {
                 m.entries.put(r, "f " + sha256(f) + " " + size);
                 m.bytes += size;
                 m.files++;
-            } else throw new IOException(r + " is neither a file nor a folder");
+            } else throw new IOException(r + " 既不是文件也不是文件夹");
         }
     }
 
@@ -252,12 +252,12 @@ final class SaveStore {
         for (Map.Entry<String, String> e : m.entries.entrySet()) s.append(e.getValue().replace(' ', '\t')).append('\t').append(e.getKey()).append('\n');
         File tmp = new File(to.getPath() + ".tmp");
         writeSynced(tmp, s.toString().getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(to)) throw new IOException("cannot write " + to);
+        if (!tmp.renameTo(to)) throw new IOException("无法写入 " + to);
     }
 
     static Manifest readManifest(File f) throws IOException {
         List<String> lines = Files.readAllLines(f.toPath(), StandardCharsets.UTF_8);
-        if (lines.isEmpty() || !lines.get(0).equals(HEAD)) throw new IOException(f + " is not a save backup manifest");
+        if (lines.isEmpty() || !lines.get(0).equals(HEAD)) throw new IOException(f + " 不是存档备份清单");
         Manifest m = new Manifest();
         m.layout = 1;
         for (String l : lines.subList(1, lines.size())) {
@@ -372,13 +372,13 @@ final class SaveStore {
     }
 
     private static Backup copyLocked(File save, File backups, String name, boolean running) throws IOException {
-        if (running && pending(save)) throw new IOException("the save changed while it was copied (the game is saving it)");
+        if (running && pending(save)) throw new IOException("复制时存档发生了变化（游戏正在保存）");
         // PEANUTS end
         Map<String, File> parts = parts(save);
-        if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
+        if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("存档位置不存在：" + save);
         if (!save.isDirectory()) parts.remove(MAIN);
-        if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("cannot create " + backups);
-        for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("the backups folder " + backups + " and the save folder " + p + " overlap");
+        if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("无法创建 " + backups);
+        for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("备份文件夹 " + backups + " 与存档文件夹 " + p + " 重叠");
         cleanStale(backups, System.currentTimeMillis());
         String n = freeName(backups, name);
         File tmp = new File(backups, PARTIAL + n), dir = new File(backups, n);
@@ -386,17 +386,17 @@ final class SaveStore {
         want.source = save.getAbsolutePath();
         want.user = userOf(save); want.who = userName(want.user);   // PEANUTS: whose save (userOf)
         try {
-            if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+            if (!tmp.mkdirs()) throw new IOException("无法创建 " + tmp);
             for (Map.Entry<String, File> e : parts.entrySet()) copyTree(e.getValue(), new File(tmp, e.getKey()));
             String d = want.diff(scan(tmp));
-            if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("the save changed while it was copied (" + d + ")");   // PEANUTS: a Commit, not a bad copy (backupRunning)
-            if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
+            if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("复制时存档发生了变化（" + d + "）");   // PEANUTS: a Commit, not a bad copy (backupRunning)
+            if (d != null) throw new IOException("副本与存档不一致（" + d + "）");
             Manifest again = scanParts(parts);
             String changed = want.diff(again);
-            if (changed != null) throw new IOException("the save changed while it was copied (" + changed + "): is the game running?");
-            if (running && pending(save)) throw new IOException("the save changed while it was copied (the game started saving it)");   // PEANUTS: a Commit began meanwhile (backupRunning)
+            if (changed != null) throw new IOException("复制时存档发生了变化（" + changed + "）：游戏是否正在运行？");
+            if (running && pending(save)) throw new IOException("复制时存档发生了变化（游戏开始保存）");   // PEANUTS: a Commit began meanwhile (backupRunning)
             writeManifest(want, new File(backups, n + MANIFEST));
-            if (!tmp.renameTo(dir)) { new File(backups, n + MANIFEST).delete(); throw new IOException("cannot name the backup " + dir); }
+            if (!tmp.renameTo(dir)) { new File(backups, n + MANIFEST).delete(); throw new IOException("无法命名备份 " + dir); }
         } finally {
             if (tmp.exists()) deleteTree(tmp);   // a partial copy (never a finished backup: it has its own name by now)
         }
@@ -415,7 +415,7 @@ final class SaveStore {
         if (mf.isFile()) {
             Manifest want = readManifest(mf);
             String d = want.diff(scan(from));
-            if (d != null) throw new IOException("the backup " + from + " does not match its manifest (" + d + "): it is damaged, so it is not restored");
+            if (d != null) throw new IOException("备份 " + from + " 与其清单不一致（" + d + "）：备份已损坏，无法恢复");
             if (want.layout >= 2) {
                 for (String p : new String[] {MAIN, DEVICE}) if (want.entries.containsKey(p)) s.parts.put(p, new File(from, p));
                 s.manifest = want;
@@ -442,7 +442,7 @@ final class SaveStore {
     /** Why a folder may not be restored from into this save (it is the save, inside it, holds it, or is one of the working folders beside it); null when it may */
     static String refuseSource(File from, File save) {
         for (File t : new File[] {save, device(save)}) {
-            if (inside(from, t) || inside(t, from)) return "the folder to restore from (" + from + ") and the save folder (" + t + ") overlap";
+            if (inside(from, t) || inside(t, from)) return "用于恢复的文件夹（" + from + "）与存档文件夹（" + t + "）重叠";
             for (String x : SIBLINGS) if (same(from, new File(t.getPath() + x))) return from + " is a working folder of the save (" + x + "), not a save to restore";
         }
         return null;
@@ -461,10 +461,10 @@ final class SaveStore {
             // PEANUTS: another user's save is their account save alone, so a backup's device save is not restored into it; and the first user's save takes another
             // user's without one and keeps its device save, which that other save was played with too (the device save is the game's, every user's: userOf)
             if (accountOnly(save)) src.parts.remove(DEVICE);
-            if (src.parts.isEmpty()) throw new IOException(from + " holds only a device save, which is every user's: nothing of this user's save to restore");   // PEANUTS
+            if (src.parts.isEmpty()) throw new IOException(from + " 仅包含设备存档（所有用户共用）：没有此用户的存档可恢复");   // PEANUTS
             if (!src.parts.containsKey(DEVICE) && hasFiles(device(save)) && !fromUser(from, src.manifest))   // PEANUTS: fromUser
-                throw new IOException(from + " has no device save, but " + device(save) + " has one: restoring only the main save would pair it with another device save, so it is not "
-                        + "restored. A backup made by this app holds both");
+                throw new IOException(from + " 没有设备存档，但 " + device(save) + " 有设备存档：仅恢复主存档会与另一个设备存档配对，因此不会恢复。"
+                        + "由本应用制作的备份同时包含两者");
             Restored r = new Restored();
             boolean any = false;
             for (File p : parts(save).values()) { String[] c = p.list(); if (c != null && c.length > 0) any = true; }
@@ -475,12 +475,12 @@ final class SaveStore {
                     File target = e.getKey().equals(MAIN) ? save : device(save);
                     File a = new File(target.getAbsoluteFile().getParentFile(), target.getName() + RESTORE_SUFFIX);
                     if (a.exists()) deleteTree(a);   // left by a restore stopped before its set file: nothing names it (recover ran)
-                    if (a.exists()) throw new IOException("cannot clear " + a);
+                    if (a.exists()) throw new IOException("无法清空 " + a);
                     copyTree(e.getValue(), a);
                     pairs.put(target, a);
                     String d = src.manifest.sub(e.getKey()).diff(scan(a));
-                    if (d != null) throw new IOException("the copy beside the save does not match the backup (" + d + "): the save was not changed");
-                    if (!target.isDirectory() && !target.mkdirs()) throw new IOException("cannot create " + target);
+                    if (d != null) throw new IOException("存档旁的副本与备份不一致（" + d + "）：存档未被更改");
+                    if (!target.isDirectory() && !target.mkdirs()) throw new IOException("无法创建 " + target);
                     r.parts.add(e.getKey());
                 }
             } catch (IOException | RuntimeException e) {
@@ -493,7 +493,7 @@ final class SaveStore {
             for (Map.Entry<File, File> e : pairs.entrySet()) set.append(e.getKey().getAbsolutePath()).append('\t').append(e.getValue().getAbsolutePath()).append('\n');
             writeSynced(setFile(save), set.toString().getBytes(StandardCharsets.UTF_8));
             for (Map.Entry<File, File> e : pairs.entrySet()) writeSynced(marker(e.getKey(), 1), e.getValue().getAbsolutePath().getBytes(StandardCharsets.UTF_8));
-            if (!setFile(save).delete()) throw new IOException("cannot remove " + setFile(save));
+            if (!setFile(save).delete()) throw new IOException("无法移除 " + setFile(save));
             for (Map.Entry<File, File> e : pairs.entrySet()) { apply(e.getValue(), e.getKey(), true); deleteTree(e.getValue()); }
             Map<String, File> now = new LinkedHashMap<>();
             for (String p : r.parts) now.put(p, p.equals(MAIN) ? save : device(save));
@@ -501,7 +501,7 @@ final class SaveStore {
             Manifest want = new Manifest();
             for (String p : r.parts) want.add(p, src.manifest.sub(p));
             String d = want.diff(r.now, true);
-            if (d != null) throw new IOException("the save does not match the backup after the restore (" + d + ")");
+            if (d != null) throw new IOException("恢复后的存档与备份不一致（" + d + "）");
             return r;
         }
     }
@@ -537,10 +537,10 @@ final class SaveStore {
             writeSynced(marker(b, 2), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
             dirSync(marker(b, 2));   // PEANUTS: .pend2's directory entry on the storage before .pend1 goes
         }
-        if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("cannot remove " + marker(b, 1));
+        if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("无法移除 " + marker(b, 1));
         dirSync(b);
         stage2(a, b, true);   // PEANUTS
-        if (!marker(b, 2).delete() && marker(b, 2).exists()) throw new IOException("cannot remove " + marker(b, 2));
+        if (!marker(b, 2).delete() && marker(b, 2).exists()) throw new IOException("无法移除 " + marker(b, 2));
         settleAside(b);   // PEANUTS: the journal is done (#1270)
     }
 
@@ -569,11 +569,11 @@ final class SaveStore {
                 if (c.length != 2) continue;
                 File b = new File(c[0]), a = new File(c[1]);
                 if (!(same(b, save) || same(b, device(save))) || !a.getName().equals(b.getName() + RESTORE_SUFFIX) || !markerOk(a, b))
-                    throw new IOException(set + " names " + line.replace('\t', ' ') + ", not this save's parts: the save is left as it is; move that file away to use the save");
+                    throw new IOException(set + " 中写的是 " + line.replace('\t', ' ') + "，不是此存档的分区：存档保持原样；请移走该文件后再使用此存档");
                 // no swap has started while the set file is there: a part whose .pend1 is missing, empty or names anything but this pair's copy gets it written again
                 if (a.isDirectory() && !marker(b, 2).exists() && !names(marker(b, 1), a, b)) writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
             }
-            if (!set.delete()) throw new IOException("cannot remove " + set);
+            if (!set.delete()) throw new IOException("无法移除 " + set);
             did = true;
         }
         for (File b : new File[] {save, device(save)}) did |= recoverPart(b);
@@ -613,7 +613,7 @@ final class SaveStore {
         boolean did = false;
         File old = new File(b.getPath() + ".old");   // the host's earlier three-directory-rename scheme (b -> b.old, a -> b), as plat_swap_recover handles it
         if (Files.exists(old.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-            if (!Files.exists(b.toPath(), LinkOption.NOFOLLOW_LINKS)) { if (!old.renameTo(b)) throw new IOException("cannot move " + old + " back to " + b); }
+            if (!Files.exists(b.toPath(), LinkOption.NOFOLLOW_LINKS)) { if (!old.renameTo(b)) throw new IOException("无法将 " + old + " 移回 " + b); }
             else deleteTree(old);
             did = true;
         }
@@ -623,16 +623,16 @@ final class SaveStore {
             String a = new String(Files.readAllBytes(m.toPath()), StandardCharsets.UTF_8).trim();
             if (a.isEmpty()) { m.delete(); did = true; continue; }   // written but empty: that stage had not started; the other marker may hold the swap
             File af = new File(a);
-            if (!markerOk(af, b)) throw new IOException(m + " names " + a + ", not " + b.getName() + ".new / .re / .restore: the save is left as it is; move that marker away to use the save");
+            if (!markerOk(af, b)) throw new IOException(m + " 指向 " + a + "，而不是 " + b.getName() + " 的 .new / .re / .restore：存档保持原样；请移走该标记后再使用存档");
             // stage 1 deletes from b whatever a lacks: with a gone it would empty b, so it is never run then
-            if (k == 1 && !af.isDirectory()) throw new IOException(m + " names " + a + ", which is gone: the save is left as it is; move that marker away to use the save");
+            if (k == 1 && !af.isDirectory()) throw new IOException(m + " 指向 " + a + "，但该存档已不存在：存档保持原样；请移走该标记后再使用存档");
             if (k == 1 && !hasFiles(af) && hasFiles(b)) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
-                if (!m.delete()) throw new IOException("cannot remove " + m);
+                if (!m.delete()) throw new IOException("无法移除 " + m);
                 dirSync(b);
                 deleteTree(af);
                 return true;
             }
-            if (!b.isDirectory() && !b.mkdirs()) throw new IOException("cannot create " + b);
+            if (!b.isDirectory() && !b.mkdirs()) throw new IOException("无法创建 " + b);
             apply(af, b, k == 1);
             if (af.exists()) deleteTree(af);
             return true;
@@ -677,7 +677,7 @@ final class SaveStore {
             boolean db = Files.isDirectory(pb.toPath(), LinkOption.NOFOLLOW_LINKS);
             if (Files.isDirectory(pa.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 if (!db && Files.exists(pb.toPath(), LinkOption.NOFOLLOW_LINKS)) deleteTree(pb);
-                if (!pb.isDirectory() && !pb.mkdir()) throw new IOException("cannot create " + pb);
+                if (!pb.isDirectory() && !pb.mkdir()) throw new IOException("无法创建 " + pb);
                 stage2(pa, pb, false);
                 pa.delete();
             } else {
@@ -697,11 +697,11 @@ final class SaveStore {
 
     private static void replace(File pa, File pb, File b, String n) throws IOException {
         if (!Files.isRegularFile(pb.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-            if (!pa.renameTo(pb)) throw new IOException("cannot move " + pa + " to " + pb);
+            if (!pa.renameTo(pb)) throw new IOException("无法将 " + pa + " 移到 " + pb);
             return;
         }
         File old = new File(b, ASIDE + n);
-        if (!pb.renameTo(old) || !pa.renameTo(pb)) throw new IOException("cannot move " + pa + " to " + pb);
+        if (!pb.renameTo(old) || !pa.renameTo(pb)) throw new IOException("无法将 " + pa + " 移到 " + pb);
         old.delete();
     }
 
@@ -734,11 +734,11 @@ final class SaveStore {
 
     /** Copies a folder (files and folders only; no attributes: shared storage keeps none), each file synced */
     static void copyTree(File from, File to) throws IOException {
-        if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " is a link");
+        if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " 是链接");
         if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
             String[] l = from.list();
-            if (l == null) throw new IOException("cannot list " + from);
+            if (l == null) throw new IOException("无法列出 " + from);
             for (String n : l) copyTree(new File(from, n), new File(to, n));
             return;
         }
@@ -780,7 +780,7 @@ final class SaveStore {
 
     /** "1.2 MB" */
     static String size(long b) {
-        if (b < 1024) return b + " bytes";
+        if (b < 1024) return b + " 字节";
         if (b < 1 << 20) return String.format(Locale.ROOT, "%.1f KB", b / 1024.0);
         if (b < 1L << 30) return String.format(Locale.ROOT, "%.1f MB", b / 1048576.0);
         return String.format(Locale.ROOT, "%.2f GB", b / 1073741824.0);
@@ -814,10 +814,10 @@ final class SaveStore {
         }
         for (File o : others) if (hasFiles(o) && !sameAsNewest(o, backups)) made.add(backup(o, backups, name + BEFORE_UPDATE));
         File p = stamp.getParentFile();
-        if (p != null && !p.isDirectory() && !p.mkdirs()) throw new IOException("cannot create " + p);
+        if (p != null && !p.isDirectory() && !p.mkdirs()) throw new IOException("无法创建 " + p);
         File tmp = new File(stamp.getPath() + ".tmp");
         writeSynced(tmp, (start.trim() + "\n").getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(stamp)) throw new IOException("cannot write " + stamp);
+        if (!tmp.renameTo(stamp)) throw new IOException("无法写入 " + stamp);
         return made;
     }
 

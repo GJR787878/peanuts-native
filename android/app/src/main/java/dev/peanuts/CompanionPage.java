@@ -189,7 +189,7 @@ final class CompanionPage {
             StringBuilder sb = new StringBuilder();
             if (v.isEmpty()) sb.append("waiting for the host…");
             for (Map.Entry<String, String> e : v.entrySet()) sb.append(String.format("%-12s %s\n", e.getKey(), e.getValue()));
-            values.setText(sb.toString());
+            values.setText(dev.peanuts.ui.Zh.t(sb.toString()));
         }
         ui.postDelayed(this::poll, POLL_MS);
     }
@@ -321,7 +321,7 @@ final class CompanionPage {
 
     private TextView text(String s, int sp, int color, Typeface face) {
         TextView t = new TextView(getContext());
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTypeface(face);

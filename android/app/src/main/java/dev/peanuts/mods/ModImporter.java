@@ -79,9 +79,9 @@ public final class ModImporter {
         File dest = null;   // the mod's folder once it is being written: taken away again when the install does not end well
         try {
             Layout layout = detect(staging, titleId);
-            if (layout == null) return Result.fail("No romfs, exefs or cheats folder found. Point to the mod's own folder (with romfs/exefs inside), "
-                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a Ryujinx-layout folder with one mod (mods/contents/<title ID>/<mod>/...), or its zip.");
-            if (layout.mismatchedTitleId != null) return Result.fail("This mod is for title ID " + layout.mismatchedTitleId + ", not this game ("
+            if (layout == null) return Result.fail("未找到 romfs、exefs 或 cheats 文件夹。请选择 Mod 自身的文件夹（内含 romfs/exefs）、"
+                    + "Atmosphère 布局文件夹（atmosphere/contents/<title ID>/...）、含单个 Mod 的 Ryujinx 布局文件夹（mods/contents/<title ID>/<mod>/...），或其 zip。");
+            if (layout.mismatchedTitleId != null) return Result.fail("此 Mod 属于 Title ID " + layout.mismatchedTitleId + "，而不是此游戏（"
                     + titleId.toUpperCase(Locale.ROOT) + "). Not imported.");
             // A pick named after one of the game's add-ons (atmosphere/contents/<add-on ID>/ picked on its own) holds that add-on's files, which went over the
             // game's own RomFS instead (#2569)
@@ -94,18 +94,17 @@ public final class ModImporter {
                     && ModStore.list(modsRoot, titleId).stream().noneMatch(m -> m.hasCode() || m.hasNros())) {
                 List<String> names = new ArrayList<>();
                 for (File d : layout.sdcard) names.add(d.getName());
-                return Result.fail("No romfs, exefs or cheats folder for the game is in it. Its folders (" + String.join(", ", names) + ") would be SD card files, which only a mod "
-                        + "with code reads, and this game has no such mod. If they are the game's own files, put them in a folder named romfs and add that folder. Not installed.");
+                return Result.fail("其中没有此游戏的 romfs、exefs 或 cheats 文件夹。其文件夹（" + String.join(", ", names) + "）会被视为 SD 卡文件，只有带代码的 Mod 才能读取，而此游戏没有此类 Mod。若它们是游戏自身文件，请放入名为 romfs 的文件夹后再添加该文件夹。未安装。");
             }
             String npdmId = layout.exefs == null ? null : npdmTitleId(new File(layout.exefs, "main.npdm"));
-            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("This mod is for another game: its exefs/main.npdm is for title ID "
+            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("此 Mod 属于另一个游戏：其 exefs/main.npdm 的 Title ID 为 "
                     + npdmId + ", not this game (" + titleId.toUpperCase(Locale.ROOT) + "). Not installed.");
             ModPort port = ModPort.find(ports, layout.root);
             // a port's install picked as it lies, with its record (another build folder's, a copy): taken with the record, so its mod kit updates it (PortInstall.carried)
             PortInstall.Receipt carried = port == null ? PortInstall.carried(layout.root, titleId) : null;
             if (port == null && layout.exefs != null && npdm32(new File(layout.exefs, "main.npdm")))
-                return Result.fail("This mod's code is made for a 32-bit version of the game (its exefs/main.npdm says so). This app plays only the game's 64-bit "
-                        + "versions, so that code cannot run here. Not installed.");
+                return Result.fail("此 Mod 的代码面向 32 位游戏版本（其 exefs/main.npdm 已注明）。此应用仅运行游戏的 64 位版本，"
+                        + "因此该代码无法在此运行。未安装。");
             String wrongBuild = port != null ? null : buildIdProblem(layout, gameBuilds);
             if (wrongBuild != null) return Result.fail(wrongBuild);
             // The Yuzu/Eden "load" layout's wrapper folder name is the mod's real name (that is how those tools organize mods); it wins over whatever
@@ -115,7 +114,7 @@ public final class ModImporter {
                     : displayName != null && !displayName.isBlank() ? displayName : staging.getName();
             String name = ModStore.freeName(modsRoot, titleId, preferred);
             File made = new File(ModStore.gameDir(modsRoot, titleId), name);
-            if (!made.mkdirs()) throw new IOException("could not create " + made);
+            if (!made.mkdirs()) throw new IOException("无法创建 " + made);
             dest = made;
             // Marked until it is complete: a process that ends in the middle of the copy (GBs, minutes) leaves a folder no list shows (it has no mod.json yet),
             // and ModStore.sweepDeleted knows it by this file
@@ -147,7 +146,7 @@ public final class ModImporter {
             if (!new File(dest, "romfs").isDirectory() && !new File(dest, "exefs").isDirectory() && !new File(dest, "exefs_patches").isDirectory()
                     && !new File(dest, "cheats").isDirectory() && !new File(dest, "aoc").isDirectory() && !new File(dest, "sdcard").isDirectory()) {
                 deleteTree(dest);
-                return Result.fail("The mod's folders were all empty once copied; nothing was imported.");
+                return Result.fail("复制后 Mod 的所有文件夹均为空，未导入任何内容。");
             }
             ModStore.Mod m = new ModStore.Mod(dest);
             if (m.hasNros()) anyCode = true;   // PEANUTS: plugins its code loads at run time: they need the build with mods (ModStore.Mod.nros)
@@ -166,7 +165,7 @@ public final class ModImporter {
             // import's thread without a result, and the section showed "Installing a mod" until the app was closed. What was copied goes: a failed copy
             // (the storage is full, most often) left GBs in a folder without a manifest, which no list shows and no delete reaches
             if (dest != null) deleteTree(dest);
-            return Result.fail("Could not import the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            return Result.fail("无法导入 Mod：" + (e.getMessage() == null ? e.toString() : e.getMessage()));
         }
     }
 
@@ -394,7 +393,7 @@ public final class ModImporter {
             for (String n : named) if (n.length() == 16 ? game.startsWith(n) : build32(n).equals(game)) return null;
         }
         String main = gameBuilds.containsKey("main") ? gameBuilds.get("main") : gameBuilds.values().iterator().next();
-        return "This mod is for another game or another version of this game: its patches are for build " + build32(named.get(0)).substring(0, 16)
+        return "此 Mod 属于另一个游戏或此游戏的另一个版本：其补丁面向构建 " + build32(named.get(0)).substring(0, 16)
                 + ", and this game's build is " + build32(main).substring(0, 16) + ". Not installed. Use the mod made for this game and version.";
     }
 
@@ -517,7 +516,7 @@ public final class ModImporter {
         while (probe != null && !probe.exists()) probe = probe.getParentFile();
         long free = probe == null ? Long.MAX_VALUE : probe.getUsableSpace();
         if (free >= need) return null;
-        return "Needs about " + words(need) + " free; only " + words(free) + " is available.";
+        return "需要约 " + words(need) + " 可用空间，目前仅有 " + words(free) + "。";
     }
 
     private static String words(long bytes) {
@@ -547,9 +546,9 @@ public final class ModImporter {
             while ((e = zin.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');   // a zip written with Windows' separators: folders here too, not one file named "romfs\Data\…"
                 // by part: a file such as "notes..txt" is no traversal (any ".." in the name refused the whole mod)
-                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("zip 中包含不安全的条目名：" + e.getName());
                 File out = new File(staging, name);
-                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("zip 中包含不安全的条目名：" + e.getName());
                 if (e.isDirectory() || name.endsWith("/")) { out.mkdirs(); continue; }   // name: a folder entry written with a backslash
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();

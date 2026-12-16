@@ -131,7 +131,7 @@ public final class PrepareCover extends FrameLayout {
         if (done > total) done = total;
         bar.setMax(total);
         bar.setProgress(done);
-        count.setText(PUi.joined("Preparing shaders", String.format(Locale.US, "%,d of %,d", done, total), (int) (100L * done / total) + "%"));
+        count.setText(dev.peanuts.ui.Zh.t(PUi.joined("Preparing shaders", String.format(Locale.US, "%,d / %,d", done, total), (int) (100L * done / total) + "%")));
         peanut.open(done / (float) total);
     }
 

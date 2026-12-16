@@ -106,7 +106,7 @@ public final class StatsView extends FrameLayout {
     private FrameLayout popup;
     private LinearLayout fgPill;      // frame generation's pill (GameControls.frameGen) and the game's own rate under the number while it makes images
     private TextView fgText, fpsGame;
-    private Runnable fgRefresh;       // the open frame generation pop-up's "Now:" line
+    private Runnable fgRefresh;       // the open frame generation pop-up's "当前：" line
     private int fpsCol;
     private static final int CAP = 0, MODE = 1, FG = 2;   // openControl's pop-ups
     private boolean bento;            // Simple's cards (build): its tiles name their reading in their own header, so the labels under the numbers change
@@ -365,7 +365,7 @@ public final class StatsView extends FrameLayout {
             graphNote.setTextColor(labelCol);
             PUi.add(gbox, graphNote, 3, PUi.wrap());
             gbox.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); graph.toggle(); frameStats(); });
-            gbox.setContentDescription("Frame-time graph. Tap to switch between Live and Last 30 s.");
+            gbox.setContentDescription(dev.peanuts.ui.Zh.t("Frame-time graph. Tap to switch between Live and Last 30 s."));
         } else graphNote = new TextView(c);   // not shown: the tick writes to a view that is not on the page
 
         // the tiles: every one made, the shown ones (StatsConfig.tiles) laid out in rows of four at most, or two (Simple's 2 x 2)
@@ -540,7 +540,7 @@ public final class StatsView extends FrameLayout {
     public void buildTag(CharSequence t) {
         if (t == null ? buildTagText == null : buildTagText != null && t.toString().contentEquals(buildTagText)) return;
         buildTagText = t;
-        if (buildTag != null) { buildTag.setText(t); buildTag.setVisibility(t == null ? GONE : VISIBLE); }
+        if (buildTag != null) { buildTag.setText(dev.peanuts.ui.Zh.t(t)); buildTag.setVisibility(t == null ? GONE : VISIBLE); }
     }
 
     /** The game's name and cover; the run's clock starts at {@code since} (SystemClock.elapsedRealtime) */
@@ -559,9 +559,9 @@ public final class StatsView extends FrameLayout {
     }
 
     private void bindHeader() {
-        name.setText(gameName);
+        name.setText(dev.peanuts.ui.Zh.t(gameName));
         String n = gameName.trim();
-        tile.setText(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
+        tile.setText(dev.peanuts.ui.Zh.t(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT)));
         PUi.tileIcon(tile, null);
         if (cover != null) PUi.tileIcon(tile, cover);
     }
@@ -688,10 +688,10 @@ public final class StatsView extends FrameLayout {
         fps.set(Float.isNaN(shown) ? rate : shown);
         fps.view.setTextColor(Float.isNaN(shown) ? fpsCol : accent);
         fpsGame.setVisibility(Float.isNaN(shown) ? View.GONE : View.VISIBLE);
-        if (!Float.isNaN(shown)) fpsGame.setText(String.format(Locale.ROOT, "game %.0f fps", rate));
+        if (!Float.isNaN(shown)) fpsGame.setText(dev.peanuts.ui.Zh.t(String.format(Locale.ROOT, "游戏 %.0f fps", rate)));
         // the pill names the cap in effect while a game runs ("120 FPS", "Game owned": what its pop-up changes), else the target the frames are measured against
         boolean named = h != null && cap != -1;
-        target.setText(named ? capText(h) : aim > 0 ? "/" + aim : "");
+        target.setText(dev.peanuts.ui.Zh.t(named ? capText(h) : aim > 0 ? "/" + aim : ""));
         capUnit.setVisibility(named ? View.GONE : View.VISIBLE);
         capCaret.setVisibility(h != null ? View.VISIBLE : View.GONE);
         paceNow = fresh ? GameStats.onPace(frames, n, PACE_FRAMES, tgt) : Float.NaN;
@@ -702,15 +702,15 @@ public final class StatsView extends FrameLayout {
         frame.set(ft);
         frame.view.setTextColor(Float.isNaN(ft) || Float.isNaN(tgt) ? text : warn(FrameStats.level(ft, tgt)));
         float low = fresh ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
-        vLow.setText(Float.isNaN(low) ? "—" : String.format(Locale.ROOT, "%.0f", low));
-        vRun.setText(GameStats.clock(SystemClock.elapsedRealtime() - startedAt));
+        vLow.setText(dev.peanuts.ui.Zh.t(Float.isNaN(low) ? "—" : String.format(Locale.ROOT, "%.0f", low)));
+        vRun.setText(dev.peanuts.ui.Zh.t(GameStats.clock(SystemClock.elapsedRealtime() - startedAt)));
         graph.aim(tgt, Float.isNaN(low) ? Float.NaN : 1000f / low);
         if (graph.longView) graphNote.setText(Zh.t("Last 30 s"));
         else {
             int shownBars = Math.min(BARS, n);
             float span = 0f;
             for (int i = n - shownBars; i < n; i++) span += frames[i];
-            graphNote.setText(shownBars == 0 ? "Waiting for frames" : "Live");
+            graphNote.setText(dev.peanuts.ui.Zh.t(shownBars == 0 ? "Waiting for frames" : "Live"));
         }
     }
 
@@ -725,7 +725,7 @@ public final class StatsView extends FrameLayout {
         // the menu's solid icons are light grey: on a light theme the launcher's icon in the theme's ink
         android.graphics.drawable.Drawable d = dark ? Look.icon(getContext(), name, Look.Ink.MENU) : Icons.get(getContext(), name, Icons.Ink.NORMAL);
         if (d != null) pauseBtn.setImageDrawable(d);
-        pauseBtn.setContentDescription(p == 1 ? "Continue the game" : "Pause the game");
+        pauseBtn.setContentDescription(dev.peanuts.ui.Zh.t(p == 1 ? "Continue the game" : "Pause the game"));
     }
 
     /** The GPU, the CPU, the console mode and the state pill, once a second */
@@ -741,18 +741,18 @@ public final class StatsView extends FrameLayout {
         mGpu.peak(gpuPeak < 0 ? -1f : gpuPeak / 100f);
         long cur = device.cpuKHz(), max = device.cpuMaxKHz();
         float cap = device.cpuCap();
-        vCpu.setText(cur <= 0 ? "—" : unit(String.format(Locale.ROOT, "%.1f", cur / 1e6f), max > 0 ? String.format(Locale.ROOT, "/%.1fGHz", max / 1e6f) : "GHz"));
+        vCpu.setText(dev.peanuts.ui.Zh.t(cur <= 0 ? "—" : unit(String.format(Locale.ROOT, "%.1f", cur / 1e6f), max > 0 ? String.format(Locale.ROOT, "/%.1fGHz", max / 1e6f) : "GHz")));
         // the cap (scaling_max_freq) is information, not a warning: a performance mode sets it as well as heat (slowStats)
-        ((TextView) vCpu.getTag()).setText(!Float.isNaN(cap) && cap < 0.99f ? "CPU cap " + Math.round(cap * 100) + "%" : "CPU");
+        ((TextView) vCpu.getTag()).setText(dev.peanuts.ui.Zh.t(!Float.isNaN(cap) && cap < 0.99f ? "CPU cap " + Math.round(cap * 100) + "%" : "CPU"));
         mCpu.set(cur > 0 && max > 0 ? (float) cur / max : 0f, cCpu);
         int mode = Bridge.opModeSafe();   // the in-game panel can change it while the game runs
-        modeText.setText((mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") + (GameControls.host() != null && GameControls.host().consoleMode() >= 0 ? " \u25BE" : ""));
+        modeText.setText(dev.peanuts.ui.Zh.t((mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") + (GameControls.host() != null && GameControls.host().consoleMode() >= 0 ? " \u25BE" : "")));
         String fg = GameControls.host() != null ? GameControls.host().frameGen() : null;
         fgPill.setVisibility(fg != null ? View.VISIBLE : View.GONE);
-        if (fg != null) { fgText.setText(fg + " \u25BE"); fgText.setTextColor(fg.endsWith("off") ? labelCol : accent); }
+        if (fg != null) { fgText.setText(dev.peanuts.ui.Zh.t(fg + " \u25BE")); fgText.setTextColor(fg.endsWith("off") ? labelCol : accent); }
         if (fgRefresh != null) fgRefresh.run();
         state();
-        if (infoLine != null) infoLine.setText(cause >= 0 ? PUi.joined(driver.getText(), thrText.getText()) : driver.getText());   // PEANUTS: PUi.joined, not a middle dot (test_separators)
+        if (infoLine != null) infoLine.setText(dev.peanuts.ui.Zh.t(cause >= 0 ? PUi.joined(driver.getText(), thrText.getText()) : driver.getText()));   // PEANUTS: PUi.joined, not a middle dot (test_separators)
     }
 
     /** The state pill (GameStats.cause). A new cause shows once it has held two readings in a row, so a single slow second does not flash it */
@@ -765,7 +765,7 @@ public final class StatsView extends FrameLayout {
         View p = (View) thrText.getParent();
         p.setVisibility(now < 0 || !shown.contains(StatsConfig.PILLS) ? View.GONE : View.VISIBLE);
         if (now < 0) return;
-        thrText.setText(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound");
+        thrText.setText(dev.peanuts.ui.Zh.t(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound"));
         int col = now == GameStats.COOL ? good : now == GameStats.THROTTLING ? warnRed : warnYellow;
         thrDot.setBackground(PUi.round(col, PUi.dp(getContext(), 3), 0, 0));
     }
@@ -773,7 +773,7 @@ public final class StatsView extends FrameLayout {
     private void slowStats() {
         Context c = getContext();
         String d = Hud.driverName();
-        driver.setText(d == null ? "" : d);
+        driver.setText(dev.peanuts.ui.Zh.t(d == null ? "" : d));
         ((View) driver.getParent()).setVisibility(d == null || !shown.contains(StatsConfig.PILLS) ? View.GONE : View.VISIBLE);
 
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
@@ -793,7 +793,7 @@ public final class StatsView extends FrameLayout {
         mSoc.peak(socPeak == SocTemp.NONE ? -1f : socPeak / 100f);
         // the peak named when it is 3 degrees above now: a run that warmed and cooled again
         boolean peaked = t != SocTemp.NONE && socPeak >= t + 3;
-        ((TextView) soc.view.getTag()).setText(bento ? (peaked ? "\u25B2" + socPeak + "\u00B0 peak" : "Now") : peaked ? "Temp \u25B2" + socPeak + "\u00B0" : "Temp");
+        ((TextView) soc.view.getTag()).setText(dev.peanuts.ui.Zh.t(bento ? (peaked ? "▲" + socPeak + "° 峰值" : "当前") : peaked ? "温度 ▲" + socPeak + "°" : "温度"));
 
         battery(c);
         memory(c);
@@ -837,10 +837,10 @@ public final class StatsView extends FrameLayout {
         String until = charging || left < 0 ? "" : GameStats.shortDuration(left);
         if (Float.isNaN(w)) {   // no current on this phone: the level is the value, as before
             watts.clear(level + "%");
-            lab.setText(charging ? "Charging" : left < 0 ? "Battery" : PUi.joined("Bat", until));
+            lab.setText(dev.peanuts.ui.Zh.t(charging ? "Charging" : left < 0 ? "Battery" : PUi.joined("Bat", until)));
         } else {
             watts.set(w);
-            lab.setText(charging ? level + "% ⚡︎" : PUi.joined(level + "%", until));
+            lab.setText(dev.peanuts.ui.Zh.t(charging ? level + "% ⚡︎" : PUi.joined(level + "%", until)));
         }
         watts.view.setTextColor(warn(FrameStats.batteryLevel(temp)));   // the battery's temperature colours it
     }
@@ -857,20 +857,20 @@ public final class StatsView extends FrameLayout {
         long cpu = device.appCpuBytes(pid), gpuMem = device.appGpuBytes(pid);
         long game = cpu < 0 ? -1 : cpu + Math.max(0, gpuMem);
         if (game > ramPeak) ramPeak = game;
-        vRam.setText(game < 0 ? unit(String.format(Locale.ROOT, "%.1f", used / GIB), String.format(Locale.ROOT, "/%.0fGB", mi.totalMem / GIB))
-                : unit(String.format(Locale.ROOT, "%.1f", game / GIB), "GB"));
-        vRam.setContentDescription(String.format(Locale.ROOT, "Game RAM %.1f GB, at most %.1f GB this run; the phone %.1f of %.1f GB in use",
-                Math.max(0, game) / GIB, Math.max(0, ramPeak) / GIB, used / GIB, mi.totalMem / GIB));
+        vRam.setText(dev.peanuts.ui.Zh.t(game < 0 ? unit(String.format(Locale.ROOT, "%.1f", used / GIB), String.format(Locale.ROOT, "/%.0fGB", mi.totalMem / GIB))
+                : unit(String.format(Locale.ROOT, "%.1f", game / GIB), "GB")));
+        vRam.setContentDescription(dev.peanuts.ui.Zh.t(String.format(Locale.ROOT, "游戏内存 %.1f GB，本次运行最高 %.1f GB；手机已用 %.1f / %.1f GB",
+                Math.max(0, game) / GIB, Math.max(0, ramPeak) / GIB, used / GIB, mi.totalMem / GIB)));
         // the value is the game's; the label the phone's RAM in use over all of it, coloured when it runs short (the run's peak is the meter's tick)
         int lv = FrameStats.ramLevel(used, mi.totalMem, mi.lowMemory);
         TextView lab = (TextView) vRam.getTag();
-        lab.setText(game < 0 ? "RAM" : String.format(Locale.ROOT, "%.1f/%.0fGB", used / GIB, mi.totalMem / GIB));
+        lab.setText(dev.peanuts.ui.Zh.t(game < 0 ? "RAM" : String.format(Locale.ROOT, "%.1f/%.0fGB", used / GIB, mi.totalMem / GIB)));
         lab.setTextColor(game >= 0 && lv > 0 ? warn(lv) : labelCol);
         vRam.setTextColor(game < 0 ? warn(lv) : text);
         int col = lv > 0 ? warn(lv) : cMem;
         mRam.set(game < 0 ? (float) used / mi.totalMem : (float) game / mi.totalMem, col, (float) used / mi.totalMem);
         mRam.peak(game < 0 ? -1f : (float) ramPeak / mi.totalMem);
-        if (gpuMem > 0) ((TextView) gpu.view.getTag()).setText(String.format(Locale.ROOT, "VRAM %.1fGB", gpuMem / GIB));
+        if (gpuMem > 0) ((TextView) gpu.view.getTag()).setText(dev.peanuts.ui.Zh.t(String.format(Locale.ROOT, "VRAM %.1fGB", gpuMem / GIB)));
     }
 
     /** The pixel shifter and the dim and black stages after a while without a touch */
@@ -903,16 +903,16 @@ public final class StatsView extends FrameLayout {
     // ---- the guide: what each number means, in the sheet and on a long press of its tile ----
 
     private static final String[][] GUIDE = {
-            {"fps", "FPS", "Frames each second. The pill under it sets the frame rate cap.", "Frames each second. The pill sets the cap."},
-            {"pace", "On pace", "The share of the latest frames that came on time. 90 % or more feels smooth.", "Frames on time. 90 % or more feels smooth."},
-            {StatsConfig.FRAME, "Frame", "How long one frame takes. 16.7 ms is 60 FPS; lower is faster.", "Time per frame. 16.7 ms is 60 FPS."},
-            {StatsConfig.LOW, "1% low", "The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.", "Slowest 1 % of frames. Close to FPS: no stutter."},
-            {StatsConfig.GPU, "GPU", "How busy the graphics chip is, its clock, and the video memory the game uses (VRAM).", "Graphics chip load, clock and VRAM."},
-            {StatsConfig.CPU, "CPU", "The main cores' clock now and at most. CPU cap: how far the system lets them run.", "Main cores' clock. Cap: what the system allows."},
-            {StatsConfig.SOC, "Temp", "The chip's temperature. The ▲ number is the highest this run.", "Chip temperature; ▲ is this run's highest."},
-            {StatsConfig.BAT, "Power", "The battery's charge, or the power drawn in watts, and the time left.", "Charge or watts, and time left."},
-            {StatsConfig.RAM, "RAM", "The memory the game uses, and the phone's memory in use of all of it.", "Game memory, and the phone's in use."},
-            {StatsConfig.RUN, "Time", "How long this game has been running.", "How long this game has run."},
+            {"fps", "FPS", "每秒帧数。下方胶囊可设置帧率上限。", "每秒帧数。胶囊用于设置上限。"},
+            {"pace", "按时率", "最近帧中按时完成的占比。90% 以上感觉流畅。", "按时完成的帧。90% 以上感觉流畅。"},
+            {StatsConfig.FRAME, "帧时间", "一帧耗时。16.7 ms 相当于 60 FPS，越低越快。", "每帧耗时。16.7 ms 相当于 60 FPS。"},
+            {StatsConfig.LOW, "1% 低帧", "最慢 1% 帧的帧率。接近 FPS 表示没有卡顿。", "最慢的 1% 帧。接近 FPS 表示不卡顿。"},
+            {StatsConfig.GPU, "GPU", "图形芯片占用、频率及游戏使用的显存（VRAM）。", "图形芯片负载、频率和显存。"},
+            {StatsConfig.CPU, "CPU", "主核心当前与最高频率。CPU 上限：系统允许的最高频率。", "主核心频率。上限：系统允许的范围。"},
+            {StatsConfig.SOC, "温度", "芯片温度。▲ 数值是本次运行的最高温度。", "芯片温度；▲ 为本次运行最高值。"},
+            {StatsConfig.BAT, "电量", "电池电量或当前功耗（瓦），以及剩余时间。", "电量或瓦数，以及剩余时间。"},
+            {StatsConfig.RAM, "内存", "游戏使用的内存，以及手机已用内存占全部内存的比例。", "游戏内存，以及手机已用内存。"},
+            {StatsConfig.RUN, "时长", "此游戏已运行的时间。", "此游戏已运行时间。"},
     };
 
     /** A tile's line of the guide in a pop-up, as the console mode's; a tap anywhere closes it */
@@ -963,7 +963,7 @@ public final class StatsView extends FrameLayout {
             box.addView(section(c, "Console mode"));
             int cur = h.consoleMode();
             PUi.add(box, choices(c, new String[] {"Docked", "Handheld"}, cur, new boolean[] {cur >= 0, cur >= 0},
-                    m -> { h.consoleMode(m); modeText.setText((m == 0 ? "Docked" : "Handheld") + " \u25BE"); closeControl(); }), 8);
+                    m -> { h.consoleMode(m); modeText.setText(dev.peanuts.ui.Zh.t((m == 0 ? "Docked" : "Handheld") + " \u25BE")); closeControl(); }), 8);
             if (cur < 0) { TextView n = PUi.small(c, "This game's Resolution sets the mode (Game settings)."); n.setTextColor(labelCol); PUi.add(box, n, 8); }
         } else {
             box.addView(section(c, "Frame rate cap"));
@@ -974,7 +974,7 @@ public final class StatsView extends FrameLayout {
             for (int i = 0; i < caps.length; i++) { labels[i] = h.capLabel(caps[i]); offered[i] = h.capOffered(caps[i]); if (caps[i] == cur) at = i; }
             PUi.add(box, choices(c, labels, at, offered, i -> {
                 h.cap(caps[i]);
-                target.setText(capText(h));
+                target.setText(dev.peanuts.ui.Zh.t(capText(h)));
                 closeControl();
                 // a pick the game takes only at its next start (to or from Game owned, a limited game's 120): the pop-up opens again with its note,
                 // "Restart the game to apply 60 fps.", so the game running on at its old rate does not read as the pick not taken
@@ -1019,7 +1019,7 @@ public final class StatsView extends FrameLayout {
             int k = i;
             android.widget.RadioButton b = new android.widget.RadioButton(c);
             b.setId(View.generateViewId());
-            b.setText(labels[i]);
+            b.setText(dev.peanuts.ui.Zh.t(labels[i]));
             b.setTextSize(15);
             b.setTextColor(enabled[i] ? text : text2);
             g.addView(b);
@@ -1056,13 +1056,13 @@ public final class StatsView extends FrameLayout {
         PUi.add(col, section(c, "Preset"), 16);
         android.widget.RadioGroup seg = new android.widget.RadioGroup(c);   // PanelPolish makes it one track, the picked one brown
         String now = StatsConfig.match(shown);
-        String[] names = {"Simple", "Full"};   // two presets; what each shows is fixed (no picking items by hand)
+        String[] names = {"简洁", "完整"};   // two presets; what each shows is fixed (no picking items by hand)
         String[] keys = {StatsConfig.SIMPLE, StatsConfig.FULL};
         for (int i = 0; i < keys.length; i++) {
             String k = keys[i];
             android.widget.RadioButton b = new android.widget.RadioButton(c);
             b.setId(View.generateViewId());
-            b.setText(names[i]);
+            b.setText(dev.peanuts.ui.Zh.t(names[i]));
             b.setTextSize(15);
             seg.addView(b);
             b.setChecked(k.equals(now));
@@ -1096,7 +1096,7 @@ public final class StatsView extends FrameLayout {
             @Override public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
                 if (!user) return;
                 PeanutsPrefs.statsBrightness(getContext(), p + 30);
-                bl.setText((p + 30) + " %");
+                bl.setText(dev.peanuts.ui.Zh.t((p + 30) + " %"));
                 if (stage == 0) dim.setAlpha(veil());
             }
             @Override public void onStartTrackingTouch(android.widget.SeekBar s) {}
@@ -1204,7 +1204,7 @@ public final class StatsView extends FrameLayout {
     /** A switch row, as the top screen panel's (PanelPolish draws the switch): its name at the left, the switch at the right */
     private android.widget.CheckBox toggle(Context c, String label, boolean on, View.OnClickListener l) {
         android.widget.CheckBox b = new android.widget.CheckBox(c);
-        b.setText(label);
+        b.setText(dev.peanuts.ui.Zh.t(label));
         b.setTextSize(16);
         b.setTextColor(text);
         b.setChecked(on);
@@ -1427,7 +1427,7 @@ public final class StatsView extends FrameLayout {
 
         Num(TextView view, java.util.function.Function<Float, CharSequence> fmt, String none, float step) {
             this.view = view; this.fmt = fmt; this.none = none; this.step = step;
-            view.setText(none);
+            view.setText(dev.peanuts.ui.Zh.t(none));
             nums.add(this);
         }
 
@@ -1455,7 +1455,7 @@ public final class StatsView extends FrameLayout {
         /** The view's text, set only when it is other text (a TextView draws again at every setText) */
         private void write(CharSequence s) {
             CharSequence now = view.getText();
-            if (now == null || !TextUtils.equals(now.toString(), s.toString())) view.setText(s);
+            if (now == null || !TextUtils.equals(now.toString(), s.toString())) view.setText(dev.peanuts.ui.Zh.t(s));
         }
 
         /** Shows other text (the battery's level where there is no current) and forgets the value, so the next one does not roll from it */

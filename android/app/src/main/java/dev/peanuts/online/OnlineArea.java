@@ -137,8 +137,8 @@ public final class OnlineArea {
             TextView line = PUi.body(a, say.sentence);
             state.addView(line);
             Button out = say.action == null ? null : PUi.button(a, say.action, PUi.Kind.PRIMARY, Feel.button(v -> wayOut(a, uid, say.way, titleId, again, openArea)));
-            if (out != null) { out.setContentDescription(say.sentence + " " + say.action); PUi.add(state, out, 10); }
-            else { state.setFocusable(true); state.setContentDescription(say.sentence); }
+            if (out != null) { out.setContentDescription(dev.peanuts.ui.Zh.t(say.sentence + " " + say.action)); PUi.add(state, out, 10); }
+            else { state.setFocusable(true); state.setContentDescription(dev.peanuts.ui.Zh.t(say.sentence)); }
         }
         PUi.add(body, state, 6);
 
@@ -148,7 +148,7 @@ public final class OnlineArea {
         sw.toggle(a, on(a, titleId), (b, checked) -> { on(a, titleId, checked); Log.i(TAG, "Online play " + (checked ? "on" : "off") + " for " + titleId); again.run(); });
         sw.view.setOnClickListener(Feel.row(v -> sw.toggle.toggle()));
         dev.peanuts.users.UserFace.rowIcon(a, sw.view, "globe");
-        sw.view.setContentDescription(NextendoText.SWITCH + ". " + NextendoText.SWITCH_LINE);
+        sw.view.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.SWITCH + ". " + NextendoText.SWITCH_LINE));
         card.addView(sw.view);
 
         // who plays

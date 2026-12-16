@@ -26,9 +26,9 @@ public final class FolderKind {
         /** The folder's line under its path in Settings, or null for the path alone */
         default CharSequence state(Context c, String path) { return null; }
         /** The word on the folder sheet's remove button */
-        default String removeLabel() { return "Remove"; }
+        default String removeLabel() { return "移除"; }
         /** What the folder sheet says of its remove button, under the folder */
-        default CharSequence removeNote() { return "Remove takes the folder off the list. The files in it stay where they are."; }
+        default CharSequence removeNote() { return "移除只会将文件夹从列表中删去，其中的文件保持原样。"; }
         /** What the folder sheet says about the folder, under its path; null for the kind's own line */
         default CharSequence sheetLine(Context c, String path) { return null; }
         /** Settings › Library built its rows: refresh redraws them, for a kind whose state line changes by itself (a folder it fills in the background) */
@@ -36,7 +36,7 @@ public final class FolderKind {
         /** The launcher is in front again (LibrarySettings.resume: back from Android's All files access page, say) */
         default void resumed(Activity a) {}
         /** Why the app asks for All files access after the folder was picked without it */
-        default CharSequence accessNeed(String path) { return "The app needs All files access to read " + path + ". Allow it, then come back."; }
+        default CharSequence accessNeed(String path) { return "应用需要“所有文件访问权限”才能读取 " + path + "。请允许权限后再回来。"; }
     }
 
     /** No hooks: the list is all there is */

@@ -191,7 +191,7 @@ public final class FrontendFolder {
             else failed++;
         }
         entries = have;
-        problem = failed == 0 ? null : "Could not add " + (failed == 1 ? "1 game" : failed + " games") + " to the folder. Check that it can be written to, or pick another one.";
+        problem = failed == 0 ? null : "无法将 " + failed + " 个游戏添加到该文件夹。请检查其是否可写，或选择其他文件夹。";
     }
 
     /** The folders turned off or swapped for another lose this app's entries; a folder that cannot be cleared yet waits for a later run */

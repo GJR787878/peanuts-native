@@ -51,12 +51,12 @@ public final class TouchSkins extends Activity {
         String all = name(a, p.getString("skin", ""));
         if (titleId == null) return all;
         String own = p.getString(ControllerSettings.gameKey("skin", titleId), null);
-        return own == null ? "As for all games: " + all : name(a, own);
+        return own == null ? "与所有游戏相同：" + all : name(a, own);
     }
 
     private static String name(Activity a, String folder) {
         SkinZip.Skin s = folder == null || folder.isEmpty() ? null : SkinZip.load(Skins.root(a), folder);
-        return s == null ? "Default" : s.name;
+        return s == null ? "默认" : s.name;
     }
 
     @Override protected void onCreate(Bundle saved) {
@@ -68,12 +68,12 @@ public final class TouchSkins extends Activity {
         LinearLayout content = PUi.page(this, frame, 900);
         titleId = getIntent().getStringExtra("title_id");
         String game = getIntent().getStringExtra("name");
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Skin",
-                titleId == null ? "For all games" : game != null ? game + ": its own" : "This game's own", null));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "皮肤",
+                titleId == null ? "适用于所有游戏" : game != null ? game + "：独立皮肤" : "此游戏的独立皮肤", null));
         preview = TouchControls.withoutHost(this);
         if (titleId != null) preview.setGame(titleId);
         PUi.add(content, TouchPage.previewBox(this, preview), 8);
-        PUi.add(content, PUi.small(this, "A skin changes how the controls look. Where they are, their size and what they press stay."), 6);
+        PUi.add(content, PUi.small(this, "皮肤只改变触控控件的外观。它们的位置、大小和触发功能保持不变。"), 6);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
@@ -86,19 +86,19 @@ public final class TouchSkins extends Activity {
         rows.removeAllViews();
         SharedPreferences p = prefs();
         String now = p.getString(key(), null);   // a game's page: null is as for all games
-        LinearLayout list = TouchPage.card(this, rows, "Skins");
+        LinearLayout list = TouchPage.card(this, rows, "皮肤");
         if (titleId != null)
-            list.addView(TouchPage.row(this, "undo", "As for all games", null, v -> use(null)).value(PUi.joined(now == null ? "In use" : null, name(this, p.getString("skin", "")))).view);
+            list.addView(TouchPage.row(this, "undo", "与所有游戏相同", null, v -> use(null)).value(PUi.joined(now == null ? "使用中" : null, name(this, p.getString("skin", "")))).view);
         boolean plain = now != null ? now.isEmpty() : titleId == null;
-        list.addView(TouchPage.row(this, "touch_controls", "Default", null, v -> use("")).value(PUi.joined(plain ? "In use" : null, "Without a skin")).view);
+        list.addView(TouchPage.row(this, "touch_controls", "默认", null, v -> use("")).value(PUi.joined(plain ? "使用中" : null, "不使用皮肤")).view);
         for (SkinZip.Skin s : SkinZip.list(Skins.root(this))) {
             String[] about = s.parts();
-            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "In use" : null, about[0], about[1], about[2])).chevron(this);
+            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "使用中" : null, about[0], about[1], about[2])).chevron(this);
             thumb(row, s);
             list.addView(row.view);
         }
-        LinearLayout add = TouchPage.card(this, rows, "Add");
-        add.addView(TouchPage.row(this, "download", "Import a skin (.zip)", "A .zip with skin.json and pictures of the controls, from this device", v -> startActivityForResult(
+        LinearLayout add = TouchPage.card(this, rows, "添加");
+        add.addView(TouchPage.row(this, "download", "导入皮肤（.zip）", "包含 skin.json 和触控图片的 .zip 文件，从本设备选择", v -> startActivityForResult(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT)).view);
         preview.reload();
     }
@@ -119,9 +119,9 @@ public final class TouchSkins extends Activity {
 
     private void sheet(SkinZip.Skin s) {
         new dev.peanuts.ui.Sheet(this).setTitle(s.name).setMessage(PUi.joined(s.parts()))
-                .setPositiveButton("Use", (d, b) -> use(s.folder))
-                .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + s.name + "?",
-                        "The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.", "Delete", () -> delete(s)))
+                .setPositiveButton("使用", (d, b) -> use(s.folder))
+                .setNeutralButton("删除", (d, b) -> Ui.confirmDanger(this, "删除 " + s.name + "？",
+                        "此皮肤将从本设备移除。正在使用它的地方会恢复默认外观，游戏则会改用适用于所有游戏的皮肤。", "删除", () -> delete(s)))
                 .setNegativeButton("Cancel", null).show();
     }
 
@@ -160,7 +160,7 @@ public final class TouchSkins extends Activity {
                 why = e.getMessage();
             } catch (IOException | SecurityException e) {
                 android.util.Log.w("nxnative", "on-screen controls: skin import failed: " + e);
-                why = "It could not be read as a .zip.";
+                why = "无法作为 .zip 文件读取。";
             }
             if (why != null) SkinZip.discard(root);
             SkinZip.Skin got = s;
@@ -188,9 +188,9 @@ public final class TouchSkins extends Activity {
         File root = Skins.root(this);
         SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;
         if (old == null) { keep(s); return; }
-        new dev.peanuts.ui.Sheet(this).setTitle("Replace " + old.name + "?")
-                .setMessage("The skin " + old.name + (old.version != null ? " " + old.version : "") + " on this device becomes " + s.name + (s.version != null ? " " + s.version : "") + ".")
-                .setPositiveButton("Replace", (d, b) -> keep(s))
+        new dev.peanuts.ui.Sheet(this).setTitle("替换 " + old.name + "？")
+                .setMessage("本设备上的皮肤 " + old.name + (old.version != null ? " " + old.version : "") + " 将替换为 " + s.name + (s.version != null ? " " + s.version : "") + "。")
+                .setPositiveButton("替换", (d, b) -> keep(s))
                 .setNegativeButton("Cancel", null)
                 .setOnDismissListener(d -> SkinZip.discard(root))   // kept: nothing is left to throw away
                 .show();
@@ -202,14 +202,14 @@ public final class TouchSkins extends Activity {
         catch (IOException e) {
             android.util.Log.w("nxnative", "on-screen controls: skin not kept: " + e);
             SkinZip.discard(root);
-            failed("It could not be kept on this device (" + e.getMessage() + ").");
+            failed("无法保存在本设备上（" + e.getMessage() + "）。");
             return;
         }
         use(s.folder);
-        dev.peanuts.ui.Toasts.makeText(this, s.name + " imported and in use", android.widget.Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(this, s.name + " 已导入并启用", android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void failed(String why) {
-        new dev.peanuts.ui.Sheet(this).setTitle("The skin was not imported").setMessage(why + " Nothing was changed.").setPositiveButton("OK", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("皮肤未导入").setMessage(why + " 未做任何更改。").setPositiveButton("确定", null).show();
     }
 }

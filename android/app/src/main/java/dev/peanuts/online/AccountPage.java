@@ -100,7 +100,7 @@ final class AccountPage {
         Runnable[] picked = new Runnable[1];
         Second second = new Second();
         picked[0] = () -> {   // a new flag: the row, the pill and the second screen say it, then the question about Nextendo's profile
-            flagValue[0].setText(flagName(a, uid));
+            flagValue[0].setText(dev.peanuts.ui.Zh.t(flagName(a, uid)));
             flagPill(a, flagPill, uid);
             showSecond(a, p, u, index, sink, account, second, picked[0]);
             profileFlag(a, uid);
@@ -114,7 +114,7 @@ final class AccountPage {
             List<String[]> ready = SignInPage.ready(a);
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                gamesValue.setText(ready.isEmpty() ? NextendoText.GAMES_NONE : String.valueOf(ready.size()));
+                gamesValue.setText(dev.peanuts.ui.Zh.t(ready.isEmpty() ? NextendoText.GAMES_NONE : String.valueOf(ready.size())));
                 if (!ready.isEmpty()) opens(a, gamesRow, Feel.row(v -> games(a, p, u.name, ready)));
             });
         }, "pn-online-account-games").start();
@@ -192,7 +192,7 @@ final class AccountPage {
         globe.setBackground(dot);   // round, on a ring of the passport's colour (the tile's own background is a square)
         int b = PUi.dp(c, Math.max(30, sizeDp * 9 / 25));
         f.addView(globe, new FrameLayout.LayoutParams(b, b, Gravity.BOTTOM | Gravity.END));
-        f.setContentDescription(u.name);
+        f.setContentDescription(dev.peanuts.ui.Zh.t(u.name));
         return f;
     }
 
@@ -226,7 +226,7 @@ final class AccountPage {
         LinearLayout.LayoutParams lp = PUi.wrap();
         lp.leftMargin = PUi.dp(c, cc != null ? 7 : 6);
         pill.addView(n, lp);
-        pill.setContentDescription(NextendoText.FLAG_PICK + ": " + flagName(c, uid));
+        pill.setContentDescription(dev.peanuts.ui.Zh.t(NextendoText.FLAG_PICK + ": " + flagName(c, uid)));
     }
 
     /** After a new flag: whether Nextendo's profile shows it too, when the sign-in allows the profile (Not now keeps the profile's own flag) */
@@ -283,7 +283,7 @@ final class AccountPage {
         LinearLayout.LayoutParams vl = PUi.wrap();
         vl.leftMargin = PUi.dp(c, 12);
         r.addView(v, vl);
-        r.setContentDescription(label + ". " + (value == null ? "" : value));
+        r.setContentDescription(dev.peanuts.ui.Zh.t(label + ". " + (value == null ? "" : value)));
         card.addView(r, PUi.fill());
         if (click != null) opens(c, r, click);
         return r;
@@ -320,7 +320,7 @@ final class AccountPage {
         r.setBackground(ThemeParts.pressable(c, ThemeParts.Part.ROW, Color.TRANSPARENT, PUi.dp(c, 14), 0, 0));
         r.setFocusable(true);
         r.setClickable(true);
-        r.setContentDescription(label);
+        r.setContentDescription(dev.peanuts.ui.Zh.t(label));
         r.setStateDescription(on ? NextendoText.ON : NextendoText.OFF);
         r.setOnClickListener(Feel.row(v -> {
             boolean to = !s.isChecked();

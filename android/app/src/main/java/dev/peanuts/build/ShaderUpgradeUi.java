@@ -145,7 +145,7 @@ public final class ShaderUpgradeUi {
                 if (p != null && p[1] > 0 && log.lastModified() >= t0 - 1000) {
                     bar.setIndeterminate(false);
                     bar.setProgress((int) Math.min(1000, p[0] * 1000 / p[1]));
-                    text.setText(ShaderUpgrade.progressText(p));
+                    text.setText(dev.peanuts.ui.Zh.t(ShaderUpgrade.progressText(p)));
                 }
                 ui.postDelayed(this, POLL_MS);
             }

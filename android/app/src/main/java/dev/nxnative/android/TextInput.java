@@ -115,9 +115,9 @@ final class TextInput {
         if (r.max > 0) field.setFilters(new InputFilter[] {new InputFilter.LengthFilter(r.max)});
         String text = r.typed != null ? r.typed : r.initial;
         if (r.max > 0 && text.length() > r.max) text = text.substring(0, r.max);
-        field.setText(text);
+        field.setText(dev.peanuts.ui.Zh.t(text));
         field.setSelection(field.getText().length());
-        if (!r.guide.isEmpty()) field.setHint(r.guide);
+        if (!r.guide.isEmpty()) field.setHint(dev.peanuts.ui.Zh.t(r.guide));
         FrameLayout box = new FrameLayout(a);
         box.addView(field);
 

@@ -80,7 +80,7 @@ public final class PUi {
     public static TextView text(Context c, CharSequence s, float sp, int colorRes, int weight) {
         s = Zh.t(s);   // PEANUTS: Chinese table (assets/zh.tsv, Zh.java); unmapped strings stay as they are
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Zh.t(s));
         t.setTextSize(sp);
         t.setTextColor(col(c, colorRes));
         t.setTypeface(face(weight));
@@ -162,8 +162,8 @@ public final class PUi {
     }
 
     public static void status(TextView t, CharSequence s, int colorRes) {
-        t.setText(TextUtils.concat("●  ", s));   // keeps spans (PUi.joined)
-        t.setContentDescription(s);   // the dot is decoration: a screen reader says the state only
+        t.setText(dev.peanuts.ui.Zh.t(TextUtils.concat("●  ", s)));   // keeps spans (PUi.joined)
+        t.setContentDescription(dev.peanuts.ui.Zh.t(s));   // the dot is decoration: a screen reader says the state only
         t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);   // the state changes while the screen shows (Checking… → Ready): said when it does
         t.setTextColor(col(t.getContext(), colorRes));
     }
@@ -203,14 +203,14 @@ public final class PUi {
         public void open(boolean on) {
             text.setVisibility(on ? VISIBLE : GONE);
             copy.setVisibility(on ? VISIBLE : GONE);
-            toggle.setText(on ? "Hide details" : "Details");
-            toggle.setContentDescription(on ? "Hide details" : "Show details");
+            toggle.setText(dev.peanuts.ui.Zh.t(on ? "Hide details" : "Details"));
+            toggle.setContentDescription(dev.peanuts.ui.Zh.t(on ? "Hide details" : "Show details"));
         }
 
         /** The details to show (the view hides when there are none); an open view stays open */
         public Details set(CharSequence s) {
             boolean none = s == null || s.length() == 0;
-            if (!none && !s.toString().contentEquals(text.getText())) text.setText(s);
+            if (!none && !s.toString().contentEquals(text.getText())) text.setText(dev.peanuts.ui.Zh.t(s));
             setVisibility(none ? GONE : VISIBLE);
             return this;
         }
@@ -235,7 +235,7 @@ public final class PUi {
         t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setContentDescription(s + ": tap for details");
+        t.setContentDescription(dev.peanuts.ui.Zh.t(s + ": tap for details"));
         t.setOnClickListener(v -> new Sheet(a).setTitle(title).setMessage(message).setPositiveButton("OK", null).show());
         return t;
     }
@@ -433,7 +433,7 @@ public final class PUi {
         Button b = new Button(c) {
             @Override public void setEnabled(boolean on) { super.setEnabled(on); setAlpha(on ? 1f : 0.42f); }
         };
-        b.setText(s);
+        b.setText(dev.peanuts.ui.Zh.t(s));
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setTypeface(face(k == Kind.PRIMARY ? 700 : 600));
@@ -485,7 +485,7 @@ public final class PUi {
             setOnClickListener(l);
         }
 
-        public void setText(CharSequence s) { label.setText(s); setContentDescription(s); }
+        public void setText(CharSequence s) { label.setText(dev.peanuts.ui.Zh.t(s)); setContentDescription(s); }
 
         public void setIcon(int drawable) {
             icon.setImageDrawable(drawable == 0 ? null : PUi.icon(getContext(), drawable, textColor(kind)));
@@ -504,7 +504,7 @@ public final class PUi {
         v.setImageDrawable(icon(c, drawable, R.color.bn_text));
         v.setScaleType(ImageView.ScaleType.CENTER);
         style(c, v, k, 14);
-        v.setContentDescription(description);
+        v.setContentDescription(dev.peanuts.ui.Zh.t(description));
         v.setClickable(true);
         v.setFocusable(true);
         v.setOnClickListener(l);
@@ -600,7 +600,7 @@ public final class PUi {
             return this;
         }
 
-        public Setting value(CharSequence s) { value.setText(s); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        public Setting value(CharSequence s) { s = Zh.t(s); value.setText(dev.peanuts.ui.Zh.t(s)); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
     }
 
     /** A choice of a few words side by side in one rounded track (Recommended | Custom): the picked one on banana yellow. pick gets the index when the player picks another */

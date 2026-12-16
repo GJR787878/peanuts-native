@@ -98,7 +98,7 @@ final class HomeDock extends FrameLayout {
         x.setImageDrawable(CoverMarks.icon(c, "close", PUi.col(c, R.color.bn_text)));
         x.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         x.setPadding(PUi.dp(c, 11), PUi.dp(c, 11), PUi.dp(c, 11), PUi.dp(c, 11));
-        x.setContentDescription("Clear");
+        x.setContentDescription(dev.peanuts.ui.Zh.t("Clear"));
         x.setClickable(true);
         x.setFocusable(true);
         x.setBackground(ThemeParts.pressable(c, ThemeParts.Part.BUTTON, PUi.col(c, R.color.bn_tint), PUi.dp(c, 999), 0, 0));
@@ -227,7 +227,7 @@ final class HomeDock extends FrameLayout {
     /** The dock turns into the search field with text in it, the keyboard up; typed hears every change, closed the field's end */
     void find(String text, Consumer<String> typed, Runnable closed) {
         this.typed = null;
-        edit.setText(text);
+        edit.setText(dev.peanuts.ui.Zh.t(text));
         edit.setSelection(edit.getText().length());
         this.typed = typed;
         this.closed = closed;

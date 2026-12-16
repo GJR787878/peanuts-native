@@ -107,8 +107,8 @@ public final class AmiiboPage {
         PUi.add(body, switchRow(a), 14);
         PUi.add(body, PUi.section(a, "Yours"), 18);
         if (mine.isEmpty()) {
-            TextView none = PUi.add(body, PUi.small(a, all.isEmpty() ? "None of yours yet. Import .bin files, a folder or a ZIP pack of your own amiibo, or pick one in the game."
-                    : "None of yours fits this game yet."), 8);
+            TextView none = PUi.add(body, PUi.small(a, all.isEmpty() ? "你还没有 amiibo。请导入 .bin 文件、文件夹或自己的 amiibo ZIP 包，或在游戏中选择一个。"
+                    : "你的 amiibo 中还没有适用于此游戏的。"), 8);
             none.setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
         } else {
             List<Item> items = new ArrayList<>();
@@ -167,7 +167,7 @@ public final class AmiiboPage {
         EditText e = new EditText(a);
         e.setSingleLine(true);
         e.setHint(Zh.t("Search all amiibo"));
-        e.setText(query);
+        e.setText(dev.peanuts.ui.Zh.t(query));
         e.setTextSize(15);
         e.setTextColor(PUi.col(a, R.color.bn_text));
         e.setHintTextColor(PUi.col(a, R.color.bn_text_2));
@@ -230,7 +230,7 @@ public final class AmiiboPage {
         card.setBackground(PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 18), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
         card.setFocusable(true);
         card.setClickable(true);
-        card.setContentDescription(x.title() + (key != null ? ", yours" : ""));
+        card.setContentDescription(dev.peanuts.ui.Zh.t(x.title() + (key != null ? ", yours" : "")));
         card.setOnClickListener(Feel.row(v -> open.run()));
         picture(a, card, x.id, PUi.dp(a, 150));
         col.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -311,12 +311,12 @@ public final class AmiiboPage {
         data.addView(PUi.section(a, "Game data on it"));
         boolean has = own != null && AmiiboStore.hasData(own, titleId), keeps = db.keepsData(titleId, id);
         boolean fromFile = own != null && !has && AmiiboStore.dumpData(own);
-        String words = has ? game + " keeps its data on this amiibo."
-                : fromFile ? "It came with game data from its file. " + game + " reads it when it shares that data, as on a console."
-                : own == null ? (keeps ? game + " keeps data on an amiibo. It starts once you place this one." : game + " keeps no data on an amiibo.")
-                : game + " keeps no data on this amiibo.";
+        String words = has ? game + " 在此 amiibo 上保存数据。"
+                : fromFile ? "它随文件带有游戏数据；" + game + " 共享数据时会像主机一样读取。"
+                : own == null ? (keeps ? game + " 会在 amiibo 上保存数据；放置此 amiibo 后即可开始。" : game + " 不会在 amiibo 上保存数据。")
+                : game + " 不会在此 amiibo 上保存数据。";
         if (own != null && !has && !fromFile && own.encryptedDump())
-            words += " Its file was encrypted, so game data on the figure stayed behind. A decrypted dump of it brings that data along.";
+            words += " 其文件已加密，所以玩偶上的游戏数据未能带入；使用解密后的 dump 可一并带入。";
         PUi.add(data, PUi.body(a, words), 6);
         if (own != null) {
             View reset = PUi.button(a, "Reset game data", PUi.Kind.TONAL, Feel.button(v -> resetData(a, own)));
@@ -380,14 +380,14 @@ public final class AmiiboPage {
     private static void importSheet(Activity a) {
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("Your own amiibo, from this device. Peanuts reads which amiibo each file is; it needs no keys and never downloads any.");
-        PUi.Setting files = new PUi.Setting(a, "", "Files", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value(".bin files, or ZIP packs of them").chevron(a);
+        box.text("来自本设备的你自己的 amiibo。Peanuts 会识别每个文件是哪种 amiibo，无需密钥，也绝不下载任何内容。");
+        PUi.Setting files = new PUi.Setting(a, "", "Files", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value(".bin 文件或其 ZIP 包").chevron(a);
         Icons.tile((TextView) files.view.getChildAt(0), "list");
         box.row(files.view);
-        PUi.Setting folder = new PUi.Setting(a, "", "A folder", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("Every .bin in it and its folders").chevron(a);
+        PUi.Setting folder = new PUi.Setting(a, "", "A folder", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("其中及其各文件夹下的所有 .bin 文件").chevron(a);
         Icons.tile((TextView) folder.view.getChildAt(0), "folder");
         box.row(folder.view);
-        d[0] = PUi.sheet(a, "Import amiibo", box).setNegativeButton("Cancel", null).create();
+        d[0] = PUi.sheet(a, "导入 amiibo", box).setNegativeButton("取消", null).create();
         Feel.dialog(d[0]);
         d[0].show();
     }

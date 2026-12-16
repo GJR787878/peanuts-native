@@ -308,7 +308,7 @@ public final class MiiEditor extends Activity {
         ImageView b = PUi.iconButton(this, R.drawable.ic_more, label, kind, l);
         android.graphics.drawable.Drawable d = dev.peanuts.ui.Icons.get(this, icon, kind == PUi.Kind.PRIMARY ? dev.peanuts.ui.Icons.Ink.ON_BANANA : dev.peanuts.ui.Icons.Ink.NORMAL);
         if (d != null) b.setImageDrawable(d);
-        b.setTooltipText(label);
+        b.setTooltipText(dev.peanuts.ui.Zh.t(label));
         return b;
     }
 
@@ -491,7 +491,7 @@ public final class MiiEditor extends Activity {
         countLine.setVisibility(style ? View.VISIBLE : View.GONE);
         if (!style) return;
         Group g = currentGroup();
-        countLine.setText((g.label != null ? g.label : TABS[tab].name) + " " + (m.get(g.field) + 1) + " of " + g.count);
+        countLine.setText(dev.peanuts.ui.Zh.t((g.label != null ? g.label : TABS[tab].name) + " " + (m.get(g.field) + 1) + " of " + g.count));
     }
 
     // ---- Style ----
@@ -556,7 +556,7 @@ public final class MiiEditor extends Activity {
         f.setClipToOutline(true);
         f.setFocusable(true);
         f.setClickable(true);
-        f.setContentDescription((g.label != null ? g.label : TABS[tab].name) + " " + (k + 1));
+        f.setContentDescription(dev.peanuts.ui.Zh.t((g.label != null ? g.label : TABS[tab].name) + " " + (k + 1)));
         f.setOnClickListener(Feel.row(v -> { group = g.field; change(g.field, k, true); count(); }));
         if (!parts) {
             TextView n = PUi.text(this, String.valueOf(k + 1), 15, R.color.bn_text_2, 600);
@@ -838,7 +838,7 @@ public final class MiiEditor extends Activity {
         r.addView(PUi.text(this, label, 14, R.color.bn_text, 600), new LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView value = PUi.text(this, "", 14, R.color.bn_text_2, 700);
         value.setGravity(Gravity.CENTER);
-        Runnable show = () -> value.setText((m.get(field) - fd.min + 1) + " of " + (fd.max - fd.min + 1));
+        Runnable show = () -> value.setText(dev.peanuts.ui.Zh.t((m.get(field) - fd.min + 1) + " of " + (fd.max - fd.min + 1)));
         show.run();
         values.add(show);
         View lower = PUi.button(this, less, PUi.Kind.TONAL, Feel.button(v -> change(field, m.get(field) - 1, true)));
@@ -912,7 +912,7 @@ public final class MiiEditor extends Activity {
 
     private void rename() {
         EditText e = new EditText(this);
-        e.setText(m.name);
+        e.setText(dev.peanuts.ui.Zh.t(m.name));
         e.setSingleLine(true);
         e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(MiiStore.NAME_MAX)});
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);   // the field in a column: PUi.sheet clears the padding of the view it gets, the field keeps its own

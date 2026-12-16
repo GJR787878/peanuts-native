@@ -81,14 +81,14 @@ public final class PlayersList {
 
     /** The sentence under the list */
     public static String note(RoomState r) {
-        return r.host ? "Removing someone takes them out of the game's session, as if their connection dropped. They can join again."
-                : "To leave, use the game's own menu. If the host's game stops, the room closes for everyone.";
+        return r.host ? "移除玩家会将其踢出游戏会话，如同连接中断；对方可以重新加入。"
+                : "离开房间请使用游戏自己的菜单。若房主游戏停止，房间会对所有人关闭。";
     }
 
-    public static String ask(Row w) { return "Remove " + (w.node.name.isEmpty() ? "this player" : w.node.name) + " from the room?"; }
-    public static String removed(Row w) { return (w.node.name.isEmpty() ? "The player" : w.node.name) + " was removed from the room."; }
-    public static String gone(Row w) { return (w.node.name.isEmpty() ? "The player" : w.node.name) + " already left the room."; }
-    public static String notRemoved(Row w) { return "Couldn't remove " + (w.node.name.isEmpty() ? "the player" : w.node.name) + ". They are still in the room. Try again."; }
+    public static String ask(Row w) { return "将" + (w.node.name.isEmpty() ? "此玩家" : w.node.name) + "移出房间？"; }
+    public static String removed(Row w) { return (w.node.name.isEmpty() ? "该玩家" : w.node.name) + " 已被移出房间。"; }
+    public static String gone(Row w) { return (w.node.name.isEmpty() ? "该玩家" : w.node.name) + " 已离开房间。"; }
+    public static String notRemoved(Row w) { return "无法移除" + (w.node.name.isEmpty() ? "此玩家" : w.node.name) + "，对方仍在房间中，请重试。"; }
 
     /** The same player: one node index can go to someone else once its player left */
     public static boolean same(RoomState.Node a, RoomState.Node b) { return a != null && b != null && a.index == b.index && a.address.equals(b.address) && a.name.equals(b.name); }
@@ -115,15 +115,15 @@ public final class PlayersList {
         Long at = r.host && !w.self ? SEEN.get(id(w.node)) : null;
         if (at == null) return null;
         long min = Math.max(0, now - at) / 60000;
-        if (min < 1) return "Joined just now";
-        if (min < 60) return "Joined " + min + " min ago";
-        return min < 120 ? "Joined 1 hour ago" : "Joined " + min / 60 + " hours ago";
+        if (min < 1) return "刚刚加入";
+        if (min < 60) return min + " 分钟前加入";
+        return min < 120 ? "1 小时前加入" : min / 60 + " 小时前加入";
     }
 
     /** The game's notification while this device hosts an open room (P8): "2 of 8 players. Room code C1CH2" (no code: no LAN address); null: the normal text */
     public static String hosting(RoomState r, String code) {
         if (!r.host || !r.inRoom() || r.max < 1) return null;
-        return count(r) + " players." + (code != null ? " Room code " + code : "");
+        return count(r) + " 名玩家。" + (code != null ? "房间码 " + code : "");
     }
 
     /** Everything the tab shows of r, so the tab is built again only when it changed (a rebuild moves the controller's focus) */
