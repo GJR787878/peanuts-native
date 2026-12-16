@@ -36,7 +36,7 @@ final class UpdateHint {
             Offer o = Updates.offer();
             if (o != null) {
                 b.word.setText(dev.peanuts.ui.Zh.t(word()));
-                b.setContentDescription(dev.peanuts.ui.Zh.t("Update " + o.version + ". " + line()));
+                b.setContentDescription(dev.peanuts.ui.Zh.t("Update " + UpdatePage.offered(o.version) + ". " + line()));
             }
         });
         return b;
@@ -55,7 +55,7 @@ final class UpdateHint {
     static String line() {
         Offer o = Updates.offer();
         if (o == null) return "";
-        String v = "版本 " + o.version + (o.beta ? "（测试版）" : ""), part = Math.round(Updates.done() / 1048576.0) + " / " + Problem.mb(Updates.total());
+        String v = "版本 " + UpdatePage.offered(o.version) + (o.beta ? "（测试版）" : ""), part = Math.round(Updates.done() / 1048576.0) + " / " + Problem.mb(Updates.total());
         switch (Updates.phase()) {
             case RUNNING: return v + "，正在下载 " + part;
             case PAUSED: return v + "，已暂停于 " + part;

@@ -192,6 +192,13 @@ public final class TouchPage extends Activity {
     @Override protected void onResume() {
         super.onResume();
         refresh();
+        String msg = getIntent().getStringExtra("import_toast");
+        if (msg != null) {
+            getIntent().removeExtra("import_toast");
+            getWindow().getDecorView().post(() -> {
+                if (!isDestroyed() && !isFinishing()) dev.peanuts.ui.Toasts.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 
     /** What may have changed since the rows were built (the editor, Colors, a game's quick menu, Import): read again */
@@ -553,10 +560,10 @@ public final class TouchPage extends Activity {
             }
             String w = why;
             runOnUiThread(() -> {
-                if (isDestroyed()) return;
+                if (isDestroyed() || isFinishing()) return;
                 if (w != null) { failed("文件未导入", "无法保存在本设备上（" + w + "）。"); return; }
-                refresh();
-                dev.peanuts.ui.Toasts.makeText(this, b.layout == null ? "皮肤已导入并启用" : "布局已导入", android.widget.Toast.LENGTH_SHORT).show();
+                getIntent().putExtra("import_toast", b.layout == null ? "皮肤已导入并启用" : "布局已导入");
+                recreate();
             });
         }, "controls-import").start();
     }

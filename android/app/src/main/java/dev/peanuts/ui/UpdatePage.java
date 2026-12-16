@@ -44,7 +44,7 @@ public final class UpdatePage extends Activity {
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
         Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); });   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
-        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + BuildConfig.VERSION_NAME + " 已安装。更新日志位于 设置 › 应用。", "updated"));
+        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + " 已安装。更新日志位于 设置 › 应用。", "updated"));
         return true;
     }
 
@@ -152,7 +152,7 @@ public final class UpdatePage extends Activity {
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View back = PUi.back(this, v -> finish());
         if (notesOnly) back.setFocusedByDefault(true);   // else a controller starts on the first text and the page has scrolled to it
-        LinearLayout header = PUi.header(this, back, notesOnly ? "Changelog" : "Update", notesOnly ? "Peanuts Native " + BuildConfig.VERSION_NAME : null, null);
+        LinearLayout header = PUi.header(this, back, notesOnly ? "Changelog" : "Update", notesOnly ? "Peanuts Native " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) : null, null);
         TextView whats = PUi.section(this, "What's new");
         notes = PUi.card(this);
         int p = PUi.dp(this, 10);
@@ -249,9 +249,15 @@ public final class UpdatePage extends Activity {
         return c;
     }
 
-    private static String version(Offer o) { return o.version + (o.beta ? "（Beta）" : ""); }
+    /** An offered version as the screens say it: the release, and "补丁" beside it when it differs from this app only in the hotfix number */
+    static String offered(String v) {
+        String s = dev.peanuts.update.Shown.version(v);
+        return dev.peanuts.update.Shown.patch(v, BuildConfig.VERSION_NAME) ? PUi.joined(s, "补丁").toString() : s;
+    }
 
-    private static String have() { return "当前版本为 " + BuildConfig.VERSION_NAME + (Updates.runningBeta() ? "（Beta）。" : "。"); }
+    private static String version(Offer o) { return offered(o.version) + (o.beta ? "（Beta）" : ""); }
+
+    private static String have() { return "当前版本为 " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + (Updates.runningBeta() ? "（Beta）。" : "。"); }
 
     /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
     private String newest() {
@@ -267,7 +273,7 @@ public final class UpdatePage extends Activity {
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {
-            headTitle.setText(dev.peanuts.ui.Zh.t(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "Version " + version(o)));
+            headTitle.setText(dev.peanuts.ui.Zh.t(o == null ? "Peanuts Native " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) : "版本 " + version(o)));
             headLine.setText(dev.peanuts.ui.Zh.t(o == null ? "" : facts(o)));
             headLine.setVisibility(o == null ? View.GONE : View.VISIBLE);
         }
@@ -301,10 +307,10 @@ public final class UpdatePage extends Activity {
                 break;
             case FOUND:
                 if (wide) words("Version " + version(o), facts(o));   // else the card over the notes says it
-                buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other("Skip " + o.version, () -> { Updates.skip(this); finish(); }));
+                buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other("Skip " + offered(o.version), () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
-                words("Downloading " + o.version, null);
+                words("Downloading " + offered(o.version), null);
                 progress();
                 PUi.add(state, PUi.small(this, "You can leave this page. The download goes on while the app is open."), 10);
                 buttons(other("Pause", Updates::pause));
@@ -316,7 +322,7 @@ public final class UpdatePage extends Activity {
                 buttons(main("Go on", () -> Updates.download(this, false)), other("Delete download", () -> Updates.discard(this)));
                 break;
             case READY:
-                words("已下载并校验", "Android 会询问一次，随后应用关闭，下次启动即为 " + o.version + "。");
+                words("已下载并校验", "Android 会询问一次，随后应用关闭，下次启动即为 " + offered(o.version) + "。");
                 buttons(main("Install", () -> Updates.install(this)), other("Later", this::finish));
                 break;
             case INSTALLING:
@@ -436,11 +442,11 @@ public final class UpdatePage extends Activity {
                 e.text = (o.beta ? "Beta 测试版：约一天后会转为正式版。" : "") + "将下载 " + Problem.mb(o.apk.size) + " 并校验文件。随后 Android 会询问一次再安装，未经你同意不会安装。";
                 break;
             case RUNNING:
-                e.title = "正在下载 " + o.version;
+                e.title = "正在下载 " + offered(o.version);
                 e.value = Updates.done() * 100 / Math.max(1, Updates.total()) + " %";
                 e.text = "若应用或网络中断，下次会从这里继续下载。文件交给 Android 前会进行校验。";
                 break;
-            case READY: e.title = "安装 " + o.version; e.text = "游戏、构建、存档、Mod 与设置均保留。应用会关闭，下次启动即为新版本。"; break;
+            case READY: e.title = "安装 " + offered(o.version); e.text = "游戏、构建、存档、Mod 与设置均保留。应用会关闭，下次启动即为新版本。"; break;
             case FAILED: e.title = p.why.title; e.text = p.text; break;
             case PAUSED: e.title = "已暂停"; e.text = "已下载的部分会保留，关闭应用也不受影响。"; break;
             case INSTALLING: e.title = "等待 Android 确认"; e.text = "请在系统弹窗中确认安装，未经你同意不会安装。"; break;
