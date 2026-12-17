@@ -1,7 +1,7 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-16 -->
 # Assassin's Creed Rogue (`010044700DEB0001`)
 
-PEANUTS: program 1 of the multi-program package *Assassin's Creed: The Rebel Collection*. Display version 1.0.0, SDK 8.2.0, **Scimitar engine**, rendering with **NVN**. Modules `main` and `sdk`; `main` build `3def0e36aa8c659218c86f040cba74e0`, `sdk` build `3ae34e689d7a35f13cbf42bfd672af8b`. Its base RomFS holds mostly videos (`videos/secretfiles/Cross.bik` is the marker); the game's shader archives are in add-on `010044700DEB1001` (about 7.15 GB, tagged `aoc/1`), with video add-on `010044700DEB1009` (`aoc/9`).
+PEANUTS: program 1 of the multi-program package *Assassin's Creed: The Rebel Collection*. It is paired with **Assassin's Creed IV: Black Flag** (`010044700DEB0000`, companion profile PR #3311, program 0): the two games are one *Assassin's Creed: The Rebel Collection* collection and share the same collection launcher/application package and add-on layout (add-ons 1 and 9); keep both profiles together.  Display version 1.0.0, SDK 8.2.0, **Scimitar engine**, rendering with **NVN**. Modules `main` and `sdk`; `main` build `3def0e36aa8c659218c86f040cba74e0`, `sdk` build `3ae34e689d7a35f13cbf42bfd672af8b`. Its base RomFS holds mostly videos (`videos/secretfiles/Cross.bik` is the marker); the game's shader archives are in add-on `010044700DEB1001` (about 7.15 GB, tagged `aoc/1`), with video add-on `010044700DEB1009` (`aoc/9`).
 
 ## Status
 
