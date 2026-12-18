@@ -1,5 +1,6 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-18 -->
 # Wolfenstein II: The New Colossus (`01009040091E0000`)
+<!-- games table row: sdk=4.4.0 | engine=id Tech 6 (GLSLC) -->
 
 Update 1.2 (v131072). id Tech 6 (GLSLC) on NVN, SDK 4.4.0; modules `main` and `sdk`. NPDM: 39-bit address space, 0 MB system resource. Shaders are IDCL v12 (Oodle Kraken) `.resources` archives: 4,366 shaders (583 compute, 543 geometry, 1,577 pixel, 1,663 vertex) split from `base/gameresources.resources`, `base/patch_1.resources` and `base/patch_2.resources`; 1,628 variation pairs. Provisional profile.
 
