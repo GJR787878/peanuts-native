@@ -1,4 +1,5 @@
 # Resident Evil Revelations (`0100643002136000`)
+<!-- games table row: sdk=1.6.0 | engine=Capcom MT Framework -->
 
 Update 1.0.1 (v65536), the complete package (full RomFS, 16,275 files, 12.02 GB), SDK 1.6.0. Capcom's MT Framework on NVN. Modules `main`, `subsdk0` (NintendoSDK_libcurl), `subsdk1` (NintendoSDK_movie), `subsdk2` (nn::swkbd), `subsdk3` (NintendoSDK_NVN), `subsdk4` (nn::sf) and `sdk`; the NPDM declares a 39-bit address space and 0 MB of system resource. All files are under `nativeNXx64/` (2,853 MT Framework ARC archives, 9,677 Opus sound files, 915 `.gmd` texts, 85 movies).
 
