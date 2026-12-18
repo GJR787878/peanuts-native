@@ -1,5 +1,6 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-16 -->
 # Pummel Party (`01007BA01B9B2000`)
+<!-- games table row: sdk=16.2.4 | engine=Unity 2021.3.30f1 IL2CPP, FMOD -->
 
 Update v65536 (the phone launcher reads the package's display version as 1.14.1i; the dump folder's control data is not in the dump here). SDK 16.2.4, **Unity 2021.3.30f1 IL2CPP**, rendering with **NVN**, FMOD. Modules `main`, `subsdk0` (NintendoSDK_movie, the movie playback module) and `sdk`. The profile started from the NSP script's provisional one, whose survey ran on Linux, so the heap check did not run and the memory keys are still the survey's guess ([Memory](#memory)).
 
@@ -17,7 +18,7 @@ Surveyed, split, packed and played on the phone. No engine change, no memory wri
   - The session report of the 826 s run: **76.3 fps average, 1 % low 29.2 fps, 72 stutters, 7.15 W average, 1.60 Wh used, SoC peak 103 °C**; the average and the low mix the five caps and the loads.
   - **Game speed per cap was not measured** with a clock or an idle animation, which is why every cap is experimental.
   - The cap changes are in the log (`main: frame limit 90 fps`, …) around frames 28,800 (90), 42,300 (60), 52,700 (45) and 57,150 (30).
-- **Open: `shader_seen.tsv` was not built yet.** The run above used the full 276,367-shader library built before the file was added (the finished pack answered "Already built"). The file lists 703 keys from this run's `vk_pipelines.keys` (see [Files and shaders](#files-and-shaders)) and waits for a rebuild and more play through the other modes.
+- **Open: `shader_seen.tsv` was not built yet.** The run above used the full 276,367-shader library from the fork's split (whose 58 MB `shader_map.tsv` is omitted here under the 10 MB limit). The file lists 703 keys from this run's `vk_pipelines.keys` (see [Files and shaders](#files-and-shaders)) and waits for a rebuild and more play through the other modes.
 
 ## Tested on
 
@@ -40,7 +41,7 @@ The base game alone (v0) is listed in the package but was not surveyed.
 - RomFS is 1.63 GB over 4,168 files, all under `Data/`: 3,855 UnityFS `.bundle` files under `Data/StreamingAssets/aa/Switch` (Addressables), plus the player's serialized files (`globalgamemanagers`, `resources.assets`, `sharedassets0.assets`, `level0`) and `Data/Managed/Metadata/global-metadata.dat`.
 - The split reads the bundles and the player's serialized files with `unityfs.py` and finds **276,367 stage shaders** (138,129 vertex, 138,133 pixel, 9 geometry, 96 compute; 276,356 in `Data/`, 11 in `main`), with 138,045 vertex–pixel variation pairs, 96 compute answers and 3 single-stage vertex covers (`pso_pairs.tsv`). All 276,367 translated (283,797 modules, 1,255.3 MB library, 4,026.4 MB of SPIR-V before compression); the phone built and ran the full library.
 - Fast Prepare: `shader_files.tsv` comes from one full split with `DM_SPLIT_FILES` — **163 of the 4,168 files** hold shaders. The full split took about 2 minutes on this Linux machine; on the phone, 1 min 34 s.
-- **`shader_seen.tsv`** (provisional): 703 keys — the 338 frame-path graphics pipelines of the phone's `vk_pipelines.keys` (299 vertex + 299 pixel shaders, all found in `shader_map.tsv`) plus all 96 compute and 9 geometry shaders of the profile. It covers the menus and the modes this run played; the rest of the 276,367 is still in `shader_map.tsv` for a full build, and keys from later runs are added as play covers more. Why: the map (58 MB, 276,367 shaders, about 6 minutes to build on the phone) is far larger than what play reaches (338 pipelines), and no tool makes a selected set without the keys real play used.
+- **`shader_seen.tsv`** (provisional): 703 keys — the 338 frame-path graphics pipelines of the phone's `vk_pipelines.keys` (299 vertex + 299 pixel shaders) plus all 96 compute and 9 geometry shaders of the profile. It covers the menus and the modes this run played; keys from later runs are added as play covers more. Why: the full split's `shader_map.tsv` is 58 MB and 276,367 shaders (about 6 minutes to build on the phone), far larger than what play reaches (338 pipelines); it is omitted from the PR under the 10 MB limit, while `shader_files.tsv` and `shader_seen.tsv` stay here.
 
 ## Memory
 
