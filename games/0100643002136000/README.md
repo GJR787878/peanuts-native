@@ -6,7 +6,7 @@ Update 1.0.1 (v65536), the complete package (full RomFS, 16,275 files, 12.02 GB)
 
 Boots and plays on a phone. The PC rewrite finishes all seven modules with the jump-table recognizer in pull request #856 (`jump_masked_tbnz`: `main+0x8bb5fc` is `tbnz w17,#3; and x18,x17,#0xf; ldrsw x18,[x13,x18,lsl #2]; add x18,x18,x13; br x18`; without it `patch_nso.py` stops at `assert tgt`).
 
-Frame rate on the phone (OPPO Pad 4 Pro, 2026-12-18): in the outdoor scene the game holds 60 fps with the 60 cap, frame time p50 16.67 ms, p95 16.7-18.6 ms, GPU busy 3.4-8.1 ms (p50 3.2-8.0 ms over the 5 s windows), render thread 2-3 ms/frame. Before pull request #3441 it sat at about 40 fps there: `nvnBufferGetAddress` took 24-32 ms/frame (7143-9756 ms per 300 frames) on the render thread while the GPU was only 8-11 ms. At the 120 Hz panel with the host presenting every 8.33 ms the game still held 60.0 fps, which is its own FrameWork limiter, not the host.
+Frame rate on the phone (OPPO Pad 4 Pro, 2026-12-18): in the outdoor scene the game holds 60 fps with the 60 cap, frame time p50 16.67 ms, p95 16.7-18.6 ms, GPU busy 3.4-8.1 ms (p50 3.2-8.0 ms over the 5 s windows), render thread 2-3 ms/frame. Before pull request #3441 it sat at about 40 fps there: `nvnBufferGetAddress` took 24-32 ms/frame (7143-9756 ms per 300 frames) on the render thread while the GPU was only 8-11 ms. At the 120 Hz panel with the host presenting every 8.33 ms the game still held 60.0 fps, which is its own FrameWork limiter, not the host. 90/120 fps are not supported.
 
 ## Tested on
 
@@ -35,16 +35,16 @@ The survey's provisional guesses: `mem_reserve 0x100000000`, `mem_alias 0x100000
 
 ## Frame rate
 
-`present_interval display`, `fps_target 60`, `fps_modes 20,30,40,45,60,90,120`, and an engine frame-limit row (`fps_lock`, `fps_f32`).
+`present_interval display`, `fps_target 60`, `fps_modes 20,30,40,45,60`, and an engine frame-limit row (`fps_lock`, `fps_f32`).
 
-The FrameWork object (`main+0x14a2f68` -> the pointer at its +0x0) holds two floats: `+0x48` is the time-base rate (30 Hz) and `+0x4c` is the render/pacing target (60 Hz). `main+0x973fe8` accumulates elapsed ns * `+0x48` into frame units and stores the frame's progress in `+0x78`, then computes the minimum progress `+0x48/+0x4c` and sleeps until it is reached. Game time deltas use `+0x78/+0x48`, so at +0x48=30 and +0x4c=60 a 60 Hz frame has `+0x78=0.5`, dt=0.5/30=1/60 s. Writing the cap to `+0x4c` keeps the 30 Hz time base intact and paces the game at 90/120 fps with real-time 1x speed.
+The FrameWork object (`main+0x14a2f68` -> the pointer at its +0x0) holds two floats: `+0x48` is the time-base rate (30 Hz) and `+0x4c` is the render/pacing target (60 Hz). `main+0x973fe8` accumulates elapsed ns * `+0x48` into frame units and stores the frame's progress in `+0x78`, then computes the minimum progress `+0x48/+0x4c` and sleeps until it is reached. Game time deltas use `+0x78/+0x48`, so at +0x48=30 and +0x4c=60 a 60 Hz frame has `+0x78=0.5`, dt=0.5/30=1/60 s. Writing the cap to `+0x4c` keeps the 30 Hz time base intact; the supported cap range is up to 60 fps, and 90/120 fps are not supported.
 
-The row is `fps_f32 0x14a2f68/0x0/0x4c` (the pointer at `main+0x14a2f68`, then the pointer at that +0x0, then the float at +0x4c). Writing +0x48 instead changed the time base without changing the pacing target and desynchronised cinematics and subtitles. The host's fps_target list currently offers rates up to 60 only; 90/120 need the launcher/host to expose those targets (the engine itself accepts any rate at +0x4c).
+The row is `fps_f32 0x14a2f68/0x0/0x4c` (the pointer at `main+0x14a2f68`, then the pointer at that +0x0, then the float at +0x4c). Writing +0x48 instead changed the time base without changing the pacing target and desynchronised cinematics and subtitles. 90/120 fps are not supported: the host fps_target list offers rates up to 60 only, and no verified 90/120 mode exists for this game.
 
 ## Open
 
 - `smoke.tsv` (boot smoke route: save, keys, reach) is not written yet: the phone runs loaded an existing save with manual controller input.
-- 90 and 120 fps: the engine frame-limit row is in place and `fps_modes` offers them, but no phone run has yet confirmed the unlocked rate or that game speed stays 1x. Until measured they are experimental.
+- **90 and 120 fps are not supported.** The profile offers `fps_modes 20,30,40,45,60` only; the host `fps_target` list covers rates up to 60, and no 90/120 mode is exposed or verified for this game.
 - Device evidence tier B: a run past 10 minutes of gameplay with its log, frame times and game speed at each cap, memory peak, and `vk_pipelines.keys` files for the prewarm seed.
 - Memory rows are still the survey's guesses; run the heap check.
 - Depends on pull request #856 (the `jump_masked_tbnz` jump-table recognizer) and #3441 (bounded unsized storage-buffer write tracking; the 60 fps outdoor result needs it).

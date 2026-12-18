@@ -40,8 +40,8 @@ shader_note	MT Framework NVN shaders from ARC v9 archives (headed SPK) in update
 # MT Framework's FrameWork keeps two floats: +0x48 is the 30 Hz time base (elapsed ns accumulate as *30 frame units; dt = +0x78 / +0x48),
 # and +0x4c is the 60 fps display/pacing target (FrameWork update at main+0x973fe8 computes target progress fps/+0x4c and sleeps to it).
 # On Switch +0x48=30 and +0x4c=60 give 60 fps with real-time dt (+0x78=0.5, 0.5/30=1/60 s). The row writes the render target at +0x4c;
-# writing +0x48 changed the time base and desynchronised cinematics and subtitles.
+# writing +0x48 changed the time base and desynchronised cinematics and subtitles; 90/120 fps are not supported.
 present_interval	display
 fps_target	60
 fps_lock	99e56e5136a1316b0fe9e3fb6dd2dd2f	fps_f32	0x14a2f68/0x0/0x4c	1	0	MT Framework render frame-rate target
-fps_modes	20,30,40,45,60,90,120
+fps_modes	20,30,40,45,60
