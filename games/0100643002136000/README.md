@@ -35,9 +35,11 @@ The survey's provisional guesses: `mem_reserve 0x100000000`, `mem_alias 0x100000
 
 ## Frame rate
 
-`present_interval display`, `fps_target 60`, `fps_modes 20,30,40,45,60,90,120`, and an engine frame-limit row (`fps_lock`, `fps_f32`) that writes the selected cap into the game's own FrameWork limiter. The Switch game runs 60 fps; MT Framework is time-based on PC (the PC build's Frame Rate offers 30/60/120/Variable, so higher rates are expected to keep 1x game speed, not yet measured here).
+`present_interval display`, `fps_target 60`, `fps_modes 20,30,40,45,60,90,120`, and an engine frame-limit row (`fps_lock`, `fps_f32`).
 
-The 60 is the game's own limiter, not the host: at a 120 Hz panel the host presents every 8.33 ms (acquire pacer 8.334 ms, ADPF 8.3 ms) yet the game holds 60.0 fps with the GPU only 3.4 ms busy. The limiter is the FrameWork pacing wait at `main+0x98f784`: it reads a float fps target from the global `main+0x14a2f68` -> the pointer at its +0x0 -> the float field at +0x48, and waits to `1000/fps` ms (gated by the object's `+0x2f`/`+0x29`/`+0x2a` flags). The static default there is 30.0. The `fps_lock` row writes the selected cap over it; the 90 and 120 caps are offered for testing but have not yet been measured on the phone (see Open).
+The FrameWork object (`main+0x14a2f68` -> the pointer at its +0x0) holds two floats: `+0x48` is the time-base rate (30 Hz) and `+0x4c` is the render/pacing target (60 Hz). `main+0x973fe8` accumulates elapsed ns * `+0x48` into frame units and stores the frame's progress in `+0x78`, then computes the minimum progress `+0x48/+0x4c` and sleeps until it is reached. Game time deltas use `+0x78/+0x48`, so at +0x48=30 and +0x4c=60 a 60 Hz frame has `+0x78=0.5`, dt=0.5/30=1/60 s. Writing the cap to `+0x4c` keeps the 30 Hz time base intact and paces the game at 90/120 fps with real-time 1x speed.
+
+The row is `fps_f32 0x14a2f68/0x0/0x4c` (the pointer at `main+0x14a2f68`, then the pointer at that +0x0, then the float at +0x4c). Writing +0x48 instead changed the time base without changing the pacing target and desynchronised cinematics and subtitles. The host's fps_target list currently offers rates up to 60 only; 90/120 need the launcher/host to expose those targets (the engine itself accepts any rate at +0x4c).
 
 ## Open
 

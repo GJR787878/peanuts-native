@@ -37,11 +37,11 @@ shader_groups	/nativeNXx64/=nativenxx64
 shader_note	MT Framework NVN shaders from ARC v9 archives (headed SPK) in update 1.0.1
 
 # ---- Frame rate ----
-# MT Framework is time-based on PC (the PC build's Frame Rate offers 30/60/120/Variable, so higher rates keep 1x game speed); Switch runs 60 fps.
-# The 60 is the game's own FrameWork limiter, not the host: at a 120 Hz panel the host presents every 8.33 ms (acquire pacer 8.334 ms, ADPF 8.3 ms) yet the
-# game still holds 60.0 fps with the GPU only ~3.5 ms busy. The limiter is the FrameWork pacing wait at main+0x98f784: it reads a float fps target from the
-# global main+0x14a2f68 -> +0x48 and waits to 1000/fps ms (gated by the object's +0x2f/+0x29/+0x2a flags). The fps_lock row writes the selected cap there.
+# MT Framework's FrameWork keeps two floats: +0x48 is the 30 Hz time base (elapsed ns accumulate as *30 frame units; dt = +0x78 / +0x48),
+# and +0x4c is the 60 fps display/pacing target (FrameWork update at main+0x973fe8 computes target progress fps/+0x4c and sleeps to it).
+# On Switch +0x48=30 and +0x4c=60 give 60 fps with real-time dt (+0x78=0.5, 0.5/30=1/60 s). The row writes the render target at +0x4c;
+# writing +0x48 changed the time base and desynchronised cinematics and subtitles.
 present_interval	display
 fps_target	60
-fps_lock	99e56e5136a1316b0fe9e3fb6dd2dd2f	fps_f32	0x14a2f68/0x0/0x48	1	0	MT Framework frame rate target
+fps_lock	99e56e5136a1316b0fe9e3fb6dd2dd2f	fps_f32	0x14a2f68/0x0/0x4c	1	0	MT Framework render frame-rate target
 fps_modes	20,30,40,45,60,90,120
