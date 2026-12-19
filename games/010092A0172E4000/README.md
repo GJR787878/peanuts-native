@@ -1,4 +1,5 @@
 # It Takes Two (`010092A0172E4000`)
+<!-- games table row: sdk=13.3.5 | engine=Unreal Engine 4 (NVN RHI) -->
 
 Update 1.0.2 (v131072) over the base game; Unreal Engine 4 with Nintendo's NVN RHI. Modules
 `main`, `subsdk0` (NintendoSDK movie library) and `sdk`. The RomFS is one 10 GB Unreal pak,
