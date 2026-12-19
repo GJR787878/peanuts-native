@@ -38,11 +38,9 @@ app_pool	0xCD500000
 sys_resource	0x4000000
 
 # ---- Frame rate ----
-# The game steps by elapsed frame time (main+0x25a1d60), so display pacing can lift play to the frame limit (20-120).
-# The rewriter cut (patches.py) makes play ask interval 1 and keeps interval 2 for cutscenes; nvn_present.c (cutscene_30_pacing)
-# paces those at the native 30 fps cadence, since presenting them at the cap breaks the game's cutscene code.
+# The game steps by elapsed frame time (main+0x25a1d60), so display pacing can lift play and cutscenes to the frame limit (20-120).
+# The rewriter cut (patches.py) makes play ask interval 1 and keeps interval 2 for cutscenes; display pacing presents both at the display tick.
 present_interval	display
-cutscene_30	on
 fps_limit	60
 fps_limit_max	120
 

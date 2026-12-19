@@ -9,7 +9,7 @@ Update v65536 (1.01), SDK 18.3.2. RGG Studio's engine from before the Dragon Eng
 Started from the NSP script's provisional profile (survey on Linux, so the heap check did not run and the memory keys but the alias region are the survey's guess).
 
 - **Plays on Android** on both drivers below, with the same APK: Kamurocho's streets, street fights with Heat Actions, the Peace Finance office and its boss fight, cutscenes, the pause and main menus. No crash, no shader missing from the library.
-- **Frame rate:** 60 fps in streets, fights and a minigame, 30 in cutscenes, as the PC version plays, at the interval the game sets (a rewriter cut, see [Frame rate](#frame-rate)); the profile also offers 20-120 fps in play, and a street fight at the 120 cap ran 119 to 120 fps at the right speed. Figures per 5-second window; single frames up to about 1 s are scene loads.
+- **Frame rate:** 60 fps in streets, fights and a minigame at the interval the game sets (a rewriter cut, see [Frame rate](#frame-rate)), and the profile offers 20-120 fps through display pacing; cutscenes follow the same display pacing and run at the frame limit too (no cutscene cap). At the 120 cap the 822 s run reported 115.57 fps average, 1% low 53.33 fps, 36 stutters and 10.77 W average; a street fight ran 119 to 120 fps at the right speed. Figures per 5-second window; single frames up to about 1 s are scene loads.
 
 | Driver | Play | Median fps | Median frame time | Slowest window | Windows under 95 % of 60 | GPU busy (median) |
 |---|---|---|---|---|---|---|
@@ -24,6 +24,7 @@ Started from the NSP script's provisional profile (survey on Linux, so the heap 
 - Motorola Signature (Adreno 829, 12 GB, Android 17), 2026-12-03, test APK at host commit `56d4b67987ac`, `PN_BUILD_ID=AE90FD64E7B2FE1E…`.
 - Turnip Gen8 V39 (Mesa 27.0.0-devel, git-2648b2059f): `0100C9801FEE6000-20261203-122214.log`, cold caches; peak footprint 1,839 MiB. Turnip 27.0.0-R2 was not run: it draws broken images on Adreno 829.
 - Qualcomm's driver 512.842.43 (Vulkan 1.4.295): `0100C9801FEE6000-20261203-152103.log`, cold caches; peak footprint 3,346 MiB.
+- OPPO OPD2409 (Adreno 830, 15.1 GiB, Android 17 / SDK 37), 2026-12-20, v1.3.64 (1000077, host `4d3f37bdbb4d`, `cutscene_30` removed): Turnip Gen8 patched V41 (Mesa 27.0.0-devel, git-da3f9ea9b1, driver 0x6863063): `0100C9801FEE6000-20261220-051734.log`, 822 s at the 120 fps cap; report 115.57 fps average, 1% low 53.33, 36 stutters, 10.77 W average, 2.45 Wh; peak footprint 1,461 MiB.
 
 ## Builds
 
@@ -55,7 +56,7 @@ The game's logic steps by a frame time in a global (`main+0x25a1d60`, read by ab
 | A minigame | 2 | `0x00000002` | 2 |
 | A story cutscene | 2 | `0x80000002` | 2 |
 
-The game asks for 2 in play as well as in cutscenes, and 1 in menus. The PC version plays at 60 fps but for its cutscenes (its `FullFramerateCutscenes` setting; on the Switch the setting's code is there but nothing reads it). A rewriter cut in the hook (`patches.py`, 9 instructions in place) keeps the game's value only for a sequence request of 2 or more stacked above the base (index 2 or more, bit 31 set: the cutscenes) and returns 1 otherwise. The automatic interval path (`main+0x4d6fc`) uses that hook answer only while `[main+0x25a1d90]` is 0; when the flag is set it ignores the hook and computes the interval from the previous frame time (`main+0x25a1d60 * 60`, rounded up). After a 30 fps cutscene frame that asks 2, the host's 30 fps cadence keeps the next frame at 33 ms, so without the second cut play stayed at 30 fps afterwards. A second cut (`main+0x4d754`, `csel w8, w0, w8, eq` to `mov w8, w0`) always takes the hook's answer (1 in play and menus, 2 for the sequence-manager cutscenes). `present_interval display` with `cutscene_30 on`, `fps_limit 60`, `fps_limit_max 120` then offers the frame limits 20-120 in play. Under plain display pacing, cutscenes at 60 judder and characters vanish until a camera cut; `nvn_present.c` `cutscene_30_pacing` keeps the game's interval-2 frames (cutscenes only, through the cuts) on a native 30 fps present cadence (`1e9 / 30`), while play follows the display tick and the frame limit. A street fight at the 120 cap ran 119 to 120 fps with the game's speed normal.
+The game asks for 2 in play as well as in cutscenes, and 1 in menus. The PC version plays at 60 fps but for its cutscenes (its `FullFramerateCutscenes` setting; on the Switch the setting's code is there but nothing reads it). A rewriter cut in the hook (`patches.py`, 9 instructions in place) keeps the game's value only for a sequence request of 2 or more stacked above the base (index 2 or more, bit 31 set: the cutscenes) and returns 1 otherwise. The automatic interval path (`main+0x4d6fc`) uses that hook answer only while `[main+0x25a1d90]` is 0; when the flag is set it ignores the hook and computes the interval from the previous frame time (`main+0x25a1d60 * 60`, rounded up). After a 30 fps cutscene frame that asks 2, the host's 30 fps cadence keeps the next frame at 33 ms, so without the second cut play stayed at 30 fps afterwards. A second cut (`main+0x4d754`, `csel w8, w0, w8, eq` to `mov w8, w0`) always takes the hook's answer (1 in play and menus, 2 for the sequence-manager cutscenes). `present_interval display` with `fps_limit 60`, `fps_limit_max 120` offers the frame limits 20-120 and presents both play and cutscenes at the display tick (no cutscene cap). On the 2026-12-20 run the eight interval-2 sequence-manager segments (the cutscenes) averaged 116.3-119.4 fps, matching the 119-120 fps play around them, and play stayed at 119-120 fps after each cutscene; no visual anomaly was seen. A street fight at the 120 cap ran 119 to 120 fps with the game's speed normal.
 
 ## Rewriter
 
@@ -63,7 +64,8 @@ The game asks for 2 in play as well as in cutscenes, and 1 in menus. The PC vers
 
 ## Open
 
-- Frame limits 20-120 are offered through display pacing. Cutscenes stay at the native 30 fps cadence (`cutscene_30 on`, `cutscene_30_pacing`), so the cap applies to play only; the 120 cap was measured in a street fight (119 to 120 fps, speed normal), while the other intermediate caps have not each been measured on a phone.
+- Frame limits 20-120 are offered through display pacing for play and cutscenes alike; the 120 cap was measured over the 822 s run (115.57 fps average, 1% low 53.33, play 119-120 fps, cutscenes 116.3-119.4 fps), while the other intermediate caps have not each been measured on a phone.
+- Not tested on Qualcomm's driver with the high-frame-rate cutscene profile (the 2026-12-03 Qualcomm runs were at the game's own 60 fps pacing).
 - Not tested: every minigame (one was run at 60), Turnip 27.0.0-R2 (see Tested on).
 - `[RED] [nvn] shader-code pools: more than 1024 live`: past 1,024 shader-code pools the host places later ones as before, which costs memory, not the picture.
 - On Qualcomm's driver, `[RED] vk: graphics pipeline library (pre-rasterization): -13` three times: those pipelines are made whole instead.
