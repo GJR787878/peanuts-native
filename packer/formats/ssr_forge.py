@@ -1,5 +1,6 @@
-# Ubisoft Scimitar .forge archives (Assassin's Creed: The Ezio Collection): jobs makes ranges of each archive's entries of about equal stored size, and scan decodes
-# a range's Oodle blocks (forge.py, through ss.oodle: the ooz worker, DM_OODLE_OOZ) into control section / code area pairs, one stage each. The Scimitar records in
+# Ubisoft Scimitar .forge archives (Assassin's Creed: The Ezio Collection v25/v31; Black Flag and Rogue v27): jobs makes ranges of each archive's entries of about
+# equal stored size, and scan decodes a range's blocks (forge.py; Oodle through ss.oodle: the ooz worker, DM_OODLE_OOZ; v27's LZO1X blocks through forge.lzo1x).
+# Versions 25/31 hold control section / code area pairs; v27 entries hold whole BNSH shader archives, scanned through ss.scan_blob. The Scimitar records in
 # main are ssr_scimitar_main's.
 # A reader of shader_split.py: shader_readers.py has the contract and the order
 
@@ -46,7 +47,7 @@ def jobs(ss, files, parts=64):
 
 
 def shaders(ss, path, rel, ver, ents, out):
-    """Decode a range of forge entries (v25, v31): adjacent control section / code area pairs in Oodle blocks (the game's own compressor)"""
+    """Decode a range of forge entries: v25/v31 adjacent control section / code area pairs in Oodle blocks; v27 BNSH shader archives in LZO1X blocks"""
     import forge
     from romfs import mmap
     with ss.open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
@@ -55,6 +56,9 @@ def shaders(ss, path, rel, ver, ents, out):
             try: blobs = forge.read(d, off, size, ss.oodle, label)
             except (ValueError, SystemExit) as e: red(e); continue
             for b in blobs:
+                if ver == 27 and b'BNSH\0\0\0\0' in b:
+                    ss.scan_blob(b, label, out)
+                    continue
                 found, bad = forge.nvn_shaders(b)
                 for c, why in bad: print(f'[RED] {label}@{c:#x}: {why}; left out', flush=True)
                 for c, ctl, code in found:

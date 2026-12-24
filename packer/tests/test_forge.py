@@ -10,11 +10,11 @@ import forge
 
 
 def make_scimitar_block(chunks, typ=6, ver=1):
-    """Build a Scimitar v25/v31 compressed block from [(raw_len, payload_bytes)]."""
+    """Build a Scimitar compressed block from [(raw_len, payload_bytes)]."""
     out = bytearray(forge.BLOCK)
     out += struct.pack('<HBHHH', ver, typ, 0x8000, 0x8000, len(chunks))
     for raw_len, data in chunks:
-        out += struct.pack('<HH', raw_len, len(data))
+        out += struct.pack('<HH' if ver == 1 else '<II', raw_len, len(data))
     for _, data in chunks:
         out += struct.pack('<I', 0x12345678) + data
     return bytes(out)
@@ -55,6 +55,34 @@ def make_scimitar_forge(ver, items):
     return bytes(buf)
 
 
+def make_scimitar_forge_v27(items):
+    """Build a minimal Scimitar v27 forge: table offset +0x24, 20-byte rows, 0xc0 name records, full entry size."""
+    buf = bytearray(forge.MAGIC + struct.pack('<Iq', 27, 0x20))
+    buf += b'\0' * (0x20 - len(buf))
+    hdr_pos = len(buf)
+    buf += b'\0' * 0x40
+    rows, payload_locs = [], []
+    for i, (name, body) in enumerate(items):
+        off = len(buf)
+        buf += body
+        payload_locs.append((off, len(body), name))
+    idx_off = len(buf)
+    for i, (off, size, name) in enumerate(payload_locs):
+        buf += struct.pack('<qIII', off, i + 1, 0, size)
+    names_off = len(buf)
+    for name in (n for _, _, n in payload_locs):
+        rec = bytearray(forge.NAME_REC_V27)
+        nb = name.encode('latin1')
+        rec[forge.NAME_AT:forge.NAME_AT + len(nb)] = nb
+        buf += rec
+    tab_off = len(buf)
+    buf += struct.pack('<IIqqIIqq', len(items), 2, idx_off, -1, 0, len(items) - 1, names_off, 0)
+    struct.pack_into('<I', buf, hdr_pos, len(items))
+    struct.pack_into('<I', buf, hdr_pos + 0x20, 1)
+    struct.pack_into('<q', buf, hdr_pos + 0x24, tab_off)
+    return bytes(buf)
+
+
 def make_nvn_blob(nctl=0x880, code_magic=forge.GFX_MAGIC, code_len=0x100):
     ctl = bytearray(nctl)
     ctl[0:4] = forge.CTL_MAGIC
@@ -79,6 +107,26 @@ class ForgeTests(unittest.TestCase):
             self.assertEqual(got0, [b'helloXXXXXX'])
             got1 = forge.read(f, ents[1][0], ents[1][1], lambda c, n: c)
             self.assertEqual(got1, [b'test'])
+
+    def test_scimitar_v27_layout_and_lzo_blocks(self):
+        b0 = make_scimitar_block([(5, b'hello'), (2, b'XX')], typ=0)
+        b1 = make_scimitar_block([(4, b'test')], typ=0)
+        f = make_scimitar_forge_v27([('mat_a', b'\0' * 8 + b0), ('mat_b', b'\0' * 8 + b1)])
+        self.assertTrue(forge.is_forge(f))
+        self.assertEqual(forge.version(f), 27)
+        ents = forge.entries(f)
+        self.assertEqual([e[2] for e in ents], ['mat_a', 'mat_b'])
+        self.assertEqual(ents[0][1], 8 + len(b0))
+        self.assertEqual(forge.read(f, ents[0][0], ents[0][1], lambda c, n: (_ for _ in ()).throw(AssertionError('oodle called'))),
+                         [b'helloXX'])
+        self.assertEqual(forge.read(f, ents[1][0], ents[1][1], lambda c, n: c), [b'test'])
+        # Block version 2 (Rogue) uses u32 chunk sizes; stored chunks still decode directly.
+        b2 = make_scimitar_block([(5, b'hello'), (2, b'XX')], typ=0, ver=2)
+        f2 = make_scimitar_forge_v27([('rogue', b'\0' * 8 + b2)])
+        e2 = forge.entries(f2)[0]
+        self.assertEqual(forge.read(f2, e2[0], e2[1], lambda c, n: c), [b'helloXX'])
+        # The shared LZO1X decoder (liblzo2 when present, else hvp.lzo1x) decodes a real stream.
+        self.assertEqual(forge.lzo1x(bytes([21]) + b'abcd' + b'\x6c\0\x11\0\0', 8), b'abcdabcd')
 
     def test_nvn_shaders_gfx_compute_and_bad(self):
         ctl1, code1 = make_nvn_blob(0x880, forge.GFX_MAGIC, 0x80)
@@ -106,9 +154,9 @@ class ForgeTests(unittest.TestCase):
         # Truncated block
         with self.assertRaises(ValueError):
             forge.blocks(forge.BLOCK + b'\0' * 4, 0, len(forge.BLOCK) + 4)
-        # A block version or type this reader does not know (an LZO1X block of version 27)
+        # A block type this reader does not know
         with self.assertRaises(ValueError):
-            forge.blocks(make_scimitar_block([(4, b'BNSH')], typ=0), 0, 30)
+            forge.blocks(make_scimitar_block([(4, b'BNSH')], typ=9), 0, 30)
 
 
     def test_scimitar_records_in_main(self):
